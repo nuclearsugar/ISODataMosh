@@ -6,6 +6,11 @@ This FFGL plugin datamoshes your visuals in real-time to create glitchy smearing
 - https://www.patreon.com/c/isoscelesVJ
 <br><br>
 
+## Behind the scenes
+- It’s been a long-term dream of mine to create a real-time datamoshing tool for VJing. I had a ton of ideas that I experimented with throughout the development of this FFGL plugin. The foundation of this FFGL plugin is the [FFglitch](https://github.com/ramiropolla/ffglitch-core) and [FFedit](https://github.com/Edesem/FFedit) codebases. For many years I've used [dd_GlitchAssist](https://dazdisley.co.uk/dd_GlitchAssist/) in my [VJ packs](https://www.jasonfletcher.info/vjloops/datamosh-madness.html) and I was thrilled to discover that the [Daz Disley's scripts](https://github.com/ramiropolla/ffglitch-scripts/tree/main/free-for-all/dd-glitch-assist-scriptsv10) had been open-sourced. Those scripts served as a springboard for creating a collection of 143 Mosh Mods. Over the course of 39 days and 267 iterations, I used ChatGPT 6.3 Astra Pro to develop this codebase, refine its features, fix bugs, and optimize the GPU engine.
+- Many thanks to the team of beta testers: CB1116, Christian Craigen, Dragoo, Firecat, Gpot, Kevin Von Krol, Optic Tempo, Panopticon.Party, RexAffects, RooTxVisualS, SnacknPack, Visional, zzyzz
+<br><br>
+
 ## Build from source
 Use a short checkout path without spaces. FFglitch requires this for out-of-tree builds. Run the commands from the repository root in Bash.
 
@@ -49,10 +54,6 @@ python3 -B scripts/generate_help.py --check
 ```
 
 The [parameter reference](docs/help/attribute_contract.txt) preserves the original IDs and labels used by the generator to check Help routing. The generator maps them to the current layout. Rebuilding the embedded Metal shaders after changing shader code also requires `glslangValidator`, `spirv-val`, and `spirv-cross`.
-<br><br>
-
-## Behind the scenes
-It has been a long term dream of mine to create a real-time datamoshing tool for VJing. So I had a ton of different ideas that I tested out during the production process of this FFGL plugin. The foundation of this FFGL plugin is the [FFglitch](https://github.com/ramiropolla/ffglitch-core) and [FFedit](https://github.com/Edesem/FFedit) codebases. For many years I've used [dd_GlitchAssist](https://dazdisley.co.uk/dd_GlitchAssist/) in my VJ packs and I was thrilled to see that the [Daz Disley's scripts](https://github.com/ramiropolla/ffglitch-scripts/tree/main/free-for-all/dd-glitch-assist-scriptsv10) had been open-sourced. So those scripts served as a springboard for creating a collection of 143 Mosh Mods. I utilized ChatGPT 6.3 Astra Pro to create this codebase. I refined the features, fixed bugs, and optimized the GPU engine over the course of 39 days and 267 versions of the codebase.
 <br><br>
 
 ## License
