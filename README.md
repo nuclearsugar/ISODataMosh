@@ -7,15 +7,14 @@ This FFGL plugin datamoshes your visuals in real-time to create glitchy smearing
 <br><br>
 
 ## Build from source
+Use a short checkout path without spaces. FFglitch requires this for out-of-tree builds. Run the commands from the repository root in Bash.
+
+Install CMake 3.20 or later, Ninja, GNU Make, and NASM. Python 3.10 or later is recommended for the source checks. The repository includes the library sources and generated shaders. The dependency scripts build the patched FFglitch libraries and zlib locally. Keep the supplied headers and libraries together because the plugin uses private codec callbacks.
+
 | Target | GPU engine | Build output |
 | --- | --- | --- |
 | Windows x64 | OpenGL 4.3 | `build/windows-x64/ISODataMosh.dll` |
 | MacOS 11 and later (Apple Silicon & Intel) | Metal | `build/macos/universal/ISODataMosh.bundle` |
-
-Use a short checkout path without spaces. FFglitch requires this for out-of-tree builds. Run the commands from the repository root in Bash.
-
-Install CMake 3.20 or later, Ninja, GNU Make, and NASM. Python 3.10 or later is recommended for the source checks. The repository includes the library sources and generated shaders. The dependency scripts build the patched FFglitch libraries and zlib locally. Keep the supplied headers and libraries together because the plugin uses private codec callbacks.
-<br><br>
 
 ### Windows x64
 Use a Linux build host with GCC, G++, and a MinGW-w64 x86-64 POSIX-thread toolchain on `PATH`. Include the target binutils and `windres`. The scripts recognize the `x86_64-w64-mingw32-gcc-posix` and `x86_64-w64-mingw32-g++-posix` executables and their unsuffixed POSIX equivalents.
@@ -26,7 +25,6 @@ bash scripts/build_windows.sh
 ```
 
 The first command builds zlib and FFglitch. The second builds the unsigned DLL. After editing just the plugin, rerun the second command. For dependency errors, check `build/ffglitch-windows/configure.log` and `build/ffglitch-windows/build.log`.
-<br><br>
 
 ### MacOS universal
 Use a Mac with Xcode Command Line Tools, a macOS SDK, and the build tools above. NASM is needed for the Intel slice even when building on Apple silicon.
