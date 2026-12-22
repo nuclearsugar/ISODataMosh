@@ -56,11 +56,3 @@ python3 -B scripts/generate_help.py --check
 ```
 
 The [parameter reference](docs/help/attribute_contract.txt) preserves the original IDs and labels used by the generator to check Help routing. The generator maps them to the current layout. Rebuilding the embedded Metal shaders after changing shader code also requires `glslangValidator`, `spirv-val`, and `spirv-cross`.
-<br><br>
-
-## License
-ISO DataMosh is free software. You may redistribute it and modify it under the [GNU Lesser General Public License](LICENSE) as published by the Free Software Foundation, either version 2.1 or, at your option, any later version (`LGPL-2.1-or-later`). ISO DataMosh comes without warranty, including any implied warranty of merchantability or fitness for a particular purpose.
-
-Both builds statically link modified FFglitch libraries based on FFmpeg under LGPL-2.1-or-later. To rebuild with your own changes, edit the bundled library sources and follow the build instructions from a clean checkout. Use the source that matches your binary release.
-
-Third-party components retain their own licenses and copyright notices. See [Third-party notices](THIRD_PARTY_NOTICES.md) for component terms.
