@@ -3,8 +3,6 @@
 ## Signal Chain Breakdown
 This FFGL plugin begins by analyzing the incoming video using either the MPEG-4 Part 2 or MPEG-2 codec to extract motion vectors and residual image data. Scene cut detection manages the transition of motion and residuals between cuts. The motion vectors are manipulated by the Mosh Core before passing through three stages: Mosh Drift, Mosh Mods, and Mosh Looper. The codec then reconstructs the datamoshed visuals using previous frames, modified motion vectors, and residual data. Live Refresh techniques selectively reintroduce source imagery throughout the process to control the digital decay. Finally the Output section determines how the datamoshed visuals are composited with the synchronized source video.
 
-Minimum version of Resolume required: v7.03.0
-
 ## Tips
 - **Low frame rate?** Open up the "Engine" section. Make sure you're using "Engine Type: GPU". Then reduce the "Engine Rez" slider until your frame rate stabilizes. Then reduce to "Motion Quality: Fast".
 - **Visuals getting too datamoshed?** Open up the "Live Refresh" section. The Stale sliders will refresh any pixels which zero movement. The Detect sliders will refresh any pixels which have movement. The Blocks slider will refresh chunks randomly. The Frame slider will refresh the whole canvas. The Slice slider will sweep the canvas to refresh it.
