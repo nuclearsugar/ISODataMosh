@@ -1,5 +1,5 @@
 # ISO DataMosh
-This FFGL plugin datamoshes your visuals in real-time to create glitchy smearing and digital decay. Combine 143 Mosh Mods across 3 mod bays to manipulate motion vectors and create complex glitch effects. Includes 5 different live refresh techniques to help keep your visuals from glitching out too much. Automatically detect scene cuts so that the motion vectors transition between cuts. Choose between the MPEG-4 Part 2 codec for traditional datamoshing or the MPEG-2 codec for a DVD-style glitch flavor. Built with a GPU-powered engine and automatic CPU fallback. Check out the [user manual](USER_MANUAL.md) for more info.
+This FFGL plugin datamoshes your visuals in real-time to create glitchy smearing and digital decay. Combine 143 Mosh Mods across 3 mod bays to manipulate the motion vectors and create complex glitch effects. Includes 5 different live refresh techniques to help keep your visuals from glitching out too much. Automatically detect scene cuts so that the motion vectors transition between cuts. Choose between the MPEG-4 Part 2 codec for traditional datamoshing or the MPEG-2 codec for a DVD-style glitch flavor. Built with a GPU-powered engine and automatic CPU fallback. Check out the [user manual](USER_MANUAL.md) for more info.
 <br><br>
 
 ## Download the FFGL plugin
