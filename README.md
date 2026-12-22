@@ -51,6 +51,10 @@ python3 -B scripts/generate_help.py --check
 The [parameter reference](docs/help/attribute_contract.txt) preserves the original IDs and labels used by the generator to check Help routing. The generator maps them to the current layout. Rebuilding the embedded Metal shaders after changing shader code also requires `glslangValidator`, `spirv-val`, and `spirv-cross`.
 <br><br>
 
+## Behind the scenes
+It has been a long term dream of mine to create a real-time datamoshing tool for VJing. So I had a ton of different ideas that I tested out during the production process of this FFGL plugin. The foundation of this FFGL plugin is the [FFglitch](https://github.com/ramiropolla/ffglitch-core) and [FFedit](https://github.com/Edesem/FFedit) codebases. For many years I've used [dd_GlitchAssist](https://dazdisley.co.uk/dd_GlitchAssist/) in my VJ packs and I was thrilled to see that the [Daz Disley's scripts](https://github.com/ramiropolla/ffglitch-scripts/tree/main/free-for-all/dd-glitch-assist-scriptsv10) had been open-sourced. So those scripts served as a springboard for creating a collection of 143 Mosh Mods. I utilized ChatGPT 6.3 Astra Pro to create this codebase. I refined the features, fixed bugs, and optimized the GPU engine over the course of 39 days and 267 versions of the codebase.
+<br><br>
+
 ## License
 ISO DataMosh is free software. You may redistribute it and modify it under the [GNU Lesser General Public License](LICENSE) as published by the Free Software Foundation, either version 2.1 or, at your option, any later version (`LGPL-2.1-or-later`). ISO DataMosh comes without warranty, including any implied warranty of merchantability or fitness for a particular purpose.
 
