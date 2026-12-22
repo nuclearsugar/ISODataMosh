@@ -1,0 +1,548 @@
+[
+  {
+    "id": 1,
+    "name": "Motion Compass",
+    "category": "Direction and orientation",
+    "effort": "Direct"
+  },
+  {
+    "id": 2,
+    "name": "Vector Rotate",
+    "category": "Direction and orientation",
+    "effort": "Direct"
+  },
+  {
+    "id": 3,
+    "name": "Angle Fold",
+    "category": "Direction and orientation",
+    "effort": "Direct"
+  },
+  {
+    "id": 4,
+    "name": "Angle Multiply",
+    "category": "Direction and orientation",
+    "effort": "Direct"
+  },
+  {
+    "id": 5,
+    "name": "Radial / Tangent Motion",
+    "category": "Direction and orientation",
+    "effort": "Direct"
+  },
+  {
+    "id": 6,
+    "name": "Speed Turn",
+    "category": "Direction and orientation",
+    "effort": "Direct"
+  },
+  {
+    "id": 7,
+    "name": "Dominant Heading",
+    "category": "Direction and orientation",
+    "effort": "Stateful"
+  },
+  {
+    "id": 8,
+    "name": "Heading Gate",
+    "category": "Direction and orientation",
+    "effort": "Direct"
+  },
+  {
+    "id": 9,
+    "name": "Speed Palette",
+    "category": "Speed and response curves",
+    "effort": "Direct"
+  },
+  {
+    "id": 11,
+    "name": "Speed Inversion",
+    "category": "Speed and response curves",
+    "effort": "Direct"
+  },
+  {
+    "id": 12,
+    "name": "Constant Speed",
+    "category": "Speed and response curves",
+    "effort": "Direct"
+  },
+  {
+    "id": 13,
+    "name": "Speed Fold",
+    "category": "Speed and response curves",
+    "effort": "Direct"
+  },
+  {
+    "id": 15,
+    "name": "Speed Window",
+    "category": "Speed and response curves",
+    "effort": "Direct"
+  },
+  {
+    "id": 16,
+    "name": "Speed Rank Remap",
+    "category": "Speed and response curves",
+    "effort": "Stateful"
+  },
+  {
+    "id": 17,
+    "name": "Vortex",
+    "category": "Localized force fields",
+    "effort": "Direct"
+  },
+  {
+    "id": 18,
+    "name": "Spiral Drain",
+    "category": "Localized force fields",
+    "effort": "Direct"
+  },
+  {
+    "id": 19,
+    "name": "Vortex Lattice",
+    "category": "Localized force fields",
+    "effort": "Direct"
+  },
+  {
+    "id": 21,
+    "name": "Dipole",
+    "category": "Localized force fields",
+    "effort": "Direct"
+  },
+  {
+    "id": 22,
+    "name": "Orbit Attractor",
+    "category": "Localized force fields",
+    "effort": "Direct"
+  },
+  {
+    "id": 24,
+    "name": "Tunnel Bands",
+    "category": "Localized force fields",
+    "effort": "Direct"
+  },
+  {
+    "id": 26,
+    "name": "Checker Counterflow",
+    "category": "Regions and seams",
+    "effort": "Direct"
+  },
+  {
+    "id": 27,
+    "name": "Stripe Conveyor",
+    "category": "Regions and seams",
+    "effort": "Direct"
+  },
+  {
+    "id": 30,
+    "name": "Tile Spin",
+    "category": "Regions and seams",
+    "effort": "Direct"
+  },
+  {
+    "id": 31,
+    "name": "Fault Lines",
+    "category": "Regions and seams",
+    "effort": "Direct"
+  },
+  {
+    "id": 32,
+    "name": "Adaptive Motion Tiles",
+    "category": "Regions and seams",
+    "effort": "Stateful"
+  },
+  {
+    "id": 36,
+    "name": "Field Scroll",
+    "category": "Spatial routing",
+    "effort": "Stateful"
+  },
+  {
+    "id": 39,
+    "name": "Heading Transplant",
+    "category": "Spatial routing",
+    "effort": "Stateful"
+  },
+  {
+    "id": 40,
+    "name": "Motion Relay",
+    "category": "Spatial routing",
+    "effort": "Stateful"
+  },
+  {
+    "id": 41,
+    "name": "Motion Sort",
+    "category": "Spatial routing",
+    "effort": "Stateful"
+  },
+  {
+    "id": 42,
+    "name": "Motion Weave",
+    "category": "Spatial routing",
+    "effort": "Stateful"
+  },
+  {
+    "id": 43,
+    "name": "Motion Magnifier",
+    "category": "Coordinate remapping",
+    "effort": "Stateful"
+  },
+  {
+    "id": 44,
+    "name": "Motion Kaleidoscope",
+    "category": "Coordinate remapping",
+    "effort": "Stateful"
+  },
+  {
+    "id": 45,
+    "name": "Address Scramble",
+    "category": "Coordinate remapping",
+    "effort": "Stateful"
+  },
+  {
+    "id": 46,
+    "name": "Polar Field Remap",
+    "category": "Coordinate remapping",
+    "effort": "Stateful"
+  },
+  {
+    "id": 48,
+    "name": "Recursive Motion Tiles",
+    "category": "Coordinate remapping",
+    "effort": "Stateful"
+  },
+  {
+    "id": 49,
+    "name": "Spatial Smear",
+    "category": "Neighborhood processing",
+    "effort": "Stateful"
+  },
+  {
+    "id": 50,
+    "name": "Vector Median",
+    "category": "Neighborhood processing",
+    "effort": "Stateful"
+  },
+  {
+    "id": 51,
+    "name": "Motion Contour",
+    "category": "Neighborhood processing",
+    "effort": "Stateful"
+  },
+  {
+    "id": 52,
+    "name": "Curl Boost",
+    "category": "Neighborhood processing",
+    "effort": "Stateful"
+  },
+  {
+    "id": 53,
+    "name": "Divergence Shape",
+    "category": "Neighborhood processing",
+    "effort": "Stateful"
+  },
+  {
+    "id": 54,
+    "name": "Coherent Motion",
+    "category": "Neighborhood processing",
+    "effort": "Stateful"
+  },
+  {
+    "id": 55,
+    "name": "Motion Spread",
+    "category": "Neighborhood processing",
+    "effort": "Stateful"
+  },
+  {
+    "id": 56,
+    "name": "Motion Erode",
+    "category": "Neighborhood processing",
+    "effort": "Stateful"
+  },
+  {
+    "id": 57,
+    "name": "Local Motion Contrast",
+    "category": "Neighborhood processing",
+    "effort": "Stateful"
+  },
+  {
+    "id": 58,
+    "name": "Coherent Noise",
+    "category": "Noise and traveling waves",
+    "effort": "Direct"
+  },
+  {
+    "id": 59,
+    "name": "Curl Noise",
+    "category": "Noise and traveling waves",
+    "effort": "Direct"
+  },
+  {
+    "id": 60,
+    "name": "Cell Boundary Flow",
+    "category": "Noise and traveling waves",
+    "effort": "Stateful"
+  },
+  {
+    "id": 61,
+    "name": "Band Noise",
+    "category": "Noise and traveling waves",
+    "effort": "Stateful"
+  },
+  {
+    "id": 62,
+    "name": "Traveling Ripple",
+    "category": "Noise and traveling waves",
+    "effort": "Stateful"
+  },
+  {
+    "id": 63,
+    "name": "Wave Interference",
+    "category": "Noise and traveling waves",
+    "effort": "Stateful"
+  },
+  {
+    "id": 65,
+    "name": "Vector XOR",
+    "category": "Digital vector corruption",
+    "effort": "Direct"
+  },
+  {
+    "id": 66,
+    "name": "Bit Permutation",
+    "category": "Digital vector corruption",
+    "effort": "Direct"
+  },
+  {
+    "id": 67,
+    "name": "Stuck Bit Patches",
+    "category": "Digital vector corruption",
+    "effort": "Direct"
+  },
+  {
+    "id": 68,
+    "name": "Carry Bleed",
+    "category": "Digital vector corruption",
+    "effort": "Direct"
+  },
+  {
+    "id": 69,
+    "name": "Vector Wrap",
+    "category": "Digital vector corruption",
+    "effort": "Direct"
+  },
+  {
+    "id": 70,
+    "name": "Sign Fault Map",
+    "category": "Digital vector corruption",
+    "effort": "Direct"
+  },
+  {
+    "id": 71,
+    "name": "Differential Drift",
+    "category": "Digital vector corruption",
+    "effort": "Stateful"
+  },
+  {
+    "id": 72,
+    "name": "Bit Memory",
+    "category": "Digital vector corruption",
+    "effort": "Stateful"
+  },
+  {
+    "id": 73,
+    "name": "Gray-Code Motion",
+    "category": "Digital vector corruption",
+    "effort": "Direct"
+  },
+  {
+    "id": 74,
+    "name": "Vector Bit Planes",
+    "category": "Digital vector corruption",
+    "effort": "Direct"
+  },
+  {
+    "id": 75,
+    "name": "Axis Cross Modulation",
+    "category": "Digital vector corruption",
+    "effort": "Direct"
+  },
+  {
+    "id": 76,
+    "name": "Vector Hash Remap",
+    "category": "Digital vector corruption",
+    "effort": "Direct"
+  },
+  {
+    "id": 77,
+    "name": "Polar Misread",
+    "category": "Digital vector corruption",
+    "effort": "Direct"
+  },
+  {
+    "id": 78,
+    "name": "Motion Spring",
+    "category": "Dynamics and rhythm",
+    "effort": "Stateful"
+  },
+  {
+    "id": 79,
+    "name": "Acceleration Punch",
+    "category": "Dynamics and rhythm",
+    "effort": "Stateful"
+  },
+  {
+    "id": 80,
+    "name": "Jerk Bursts",
+    "category": "Dynamics and rhythm",
+    "effort": "Stateful"
+  },
+  {
+    "id": 81,
+    "name": "Peak Motion Memory",
+    "category": "Dynamics and rhythm",
+    "effort": "Stateful"
+  },
+  {
+    "id": 84,
+    "name": "Motion Ratchet",
+    "category": "Dynamics and rhythm",
+    "effort": "Stateful"
+  },
+  {
+    "id": 85,
+    "name": "Motion Hysteresis",
+    "category": "Dynamics and rhythm",
+    "effort": "Stateful"
+  },
+  {
+    "id": 87,
+    "name": "Motion Sequencer",
+    "category": "Dynamics and rhythm",
+    "effort": "Stateful"
+  },
+  {
+    "id": 88,
+    "name": "Multi-Tap Motion Echo",
+    "category": "Delays and motion history",
+    "effort": "Stateful"
+  },
+  {
+    "id": 89,
+    "name": "Temporal Comb",
+    "category": "Delays and motion history",
+    "effort": "Stateful"
+  },
+  {
+    "id": 90,
+    "name": "Axis Desync",
+    "category": "Delays and motion history",
+    "effort": "Stateful"
+  },
+  {
+    "id": 91,
+    "name": "Motion Tape Flutter",
+    "category": "Delays and motion history",
+    "effort": "Stateful"
+  },
+  {
+    "id": 93,
+    "name": "Staggered Hold",
+    "category": "Delays and motion history",
+    "effort": "Stateful"
+  },
+  {
+    "id": 94,
+    "name": "Scan Delay",
+    "category": "Delays and motion history",
+    "effort": "Stateful"
+  },
+  {
+    "id": 96,
+    "name": "Temporal Quilt",
+    "category": "Delays and motion history",
+    "effort": "Stateful"
+  },
+  {
+    "id": 98,
+    "name": "Heading Archive",
+    "category": "Delays and motion history",
+    "effort": "Stateful"
+  },
+  {
+    "id": 99,
+    "name": "Transforming Echo",
+    "category": "Delays and motion history",
+    "effort": "Stateful"
+  },
+  {
+    "id": 100,
+    "name": "Global Motion Reject",
+    "category": "Motion analysis and selection",
+    "effort": "Stateful"
+  },
+  {
+    "id": 102,
+    "name": "Motion Entropy",
+    "category": "Motion analysis and selection",
+    "effort": "Stateful"
+  },
+  {
+    "id": 103,
+    "name": "Motion Onset Burst",
+    "category": "Motion analysis and selection",
+    "effort": "Stateful"
+  },
+  {
+    "id": 104,
+    "name": "Kinetic Motion Memory",
+    "category": "Motion analysis and selection",
+    "effort": "Stateful"
+  },
+  {
+    "id": 105,
+    "name": "Motion Centroid Pull",
+    "category": "Motion analysis and selection",
+    "effort": "Stateful"
+  },
+  {
+    "id": 106,
+    "name": "Motion Islands",
+    "category": "Motion analysis and selection",
+    "effort": "Stateful"
+  },
+  {
+    "id": 107,
+    "name": "Pan to Spin",
+    "category": "Motion analysis and selection",
+    "effort": "Stateful"
+  },
+  {
+    "id": 108,
+    "name": "Motion Palette",
+    "category": "Motion analysis and selection",
+    "effort": "Stateful"
+  },
+  {
+    "id": 109,
+    "name": "Ranked Motion",
+    "category": "Motion analysis and selection",
+    "effort": "Stateful"
+  },
+  {
+    "id": 110,
+    "name": "Viscous Flow",
+    "category": "Transport and simulated forces",
+    "effort": "Stateful"
+  },
+  {
+    "id": 111,
+    "name": "Advected Motion Memory",
+    "category": "Transport and simulated forces",
+    "effort": "Stateful"
+  },
+  {
+    "id": 125,
+    "name": "Flow Decompose",
+    "category": "Spatial frequency and decomposition",
+    "effort": "Stateful"
+  }
+]

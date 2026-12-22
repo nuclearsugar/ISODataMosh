@@ -1,0 +1,262 @@
+[
+  {
+    "id": 1,
+    "name": "Average",
+    "category": "Delays and motion history"
+  },
+  {
+    "id": 9,
+    "name": "Delay",
+    "category": "Delays and motion history"
+  },
+  {
+    "id": 37,
+    "name": "Displace X",
+    "category": "Localized force fields"
+  },
+  {
+    "id": 44,
+    "name": "Displace X Progressive",
+    "category": "Localized force fields"
+  },
+  {
+    "id": 38,
+    "name": "Displace Y",
+    "category": "Localized force fields"
+  },
+  {
+    "id": 45,
+    "name": "Displace Y Progressive",
+    "category": "Localized force fields"
+  },
+  {
+    "id": 20,
+    "name": "Fall Down",
+    "category": "Direction and orientation"
+  },
+  {
+    "id": 19,
+    "name": "Fall Up",
+    "category": "Direction and orientation"
+  },
+  {
+    "id": 35,
+    "name": "Gravity",
+    "category": "Transport and simulated forces"
+  },
+  {
+    "id": 40,
+    "name": "Gravity Invert",
+    "category": "Transport and simulated forces"
+  },
+  {
+    "id": 41,
+    "name": "Invert",
+    "category": "Direction and orientation"
+  },
+  {
+    "id": 17,
+    "name": "Mirror X",
+    "category": "Coordinate remapping"
+  },
+  {
+    "id": 18,
+    "name": "Mirror Y",
+    "category": "Coordinate remapping"
+  },
+  {
+    "id": 21,
+    "name": "Random",
+    "category": "Noise and traveling waves"
+  },
+  {
+    "id": 14,
+    "name": "Random Fastest",
+    "category": "Noise and traveling waves"
+  },
+  {
+    "id": 50,
+    "name": "Random X",
+    "category": "Noise and traveling waves"
+  },
+  {
+    "id": 51,
+    "name": "Random Y",
+    "category": "Noise and traveling waves"
+  },
+  {
+    "id": 22,
+    "name": "Reverse",
+    "category": "Direction and orientation"
+  },
+  {
+    "id": 23,
+    "name": "Ring Buffer",
+    "category": "Delays and motion history"
+  },
+  {
+    "id": 24,
+    "name": "Rotate 180",
+    "category": "Coordinate remapping"
+  },
+  {
+    "id": 25,
+    "name": "Rotate 180 Negative",
+    "category": "Coordinate remapping"
+  },
+  {
+    "id": 3,
+    "name": "Shake 1",
+    "category": "Motion analysis and selection"
+  },
+  {
+    "id": 4,
+    "name": "Shake 2",
+    "category": "Motion analysis and selection"
+  },
+  {
+    "id": 5,
+    "name": "Shake 3",
+    "category": "Motion analysis and selection"
+  },
+  {
+    "id": 33,
+    "name": "Shear",
+    "category": "Localized force fields"
+  },
+  {
+    "id": 56,
+    "name": "Slice Hori-Bottom",
+    "category": "Regions and seams"
+  },
+  {
+    "id": 55,
+    "name": "Slice Hori-Top",
+    "category": "Regions and seams"
+  },
+  {
+    "id": 57,
+    "name": "Slice Vert-Left",
+    "category": "Regions and seams"
+  },
+  {
+    "id": 58,
+    "name": "Slice Vert-Right",
+    "category": "Regions and seams"
+  },
+  {
+    "id": 71,
+    "name": "Speed Blur Fastest",
+    "category": "Delays and motion history"
+  },
+  {
+    "id": 72,
+    "name": "Speed Blur Slowest",
+    "category": "Delays and motion history"
+  },
+  {
+    "id": 11,
+    "name": "Speed Multiply",
+    "category": "Speed and response curves"
+  },
+  {
+    "id": 73,
+    "name": "Speed Multiply Fastest",
+    "category": "Speed and response curves"
+  },
+  {
+    "id": 74,
+    "name": "Speed Multiply Slowest",
+    "category": "Speed and response curves"
+  },
+  {
+    "id": 27,
+    "name": "Split Phase",
+    "category": "Dynamics and rhythm"
+  },
+  {
+    "id": 2,
+    "name": "Stretch Vert",
+    "category": "Direction and orientation"
+  },
+  {
+    "id": 59,
+    "name": "Stop",
+    "category": "Direction and orientation"
+  },
+  {
+    "id": 60,
+    "name": "Stop X",
+    "category": "Direction and orientation"
+  },
+  {
+    "id": 63,
+    "name": "Stop Y",
+    "category": "Direction and orientation"
+  },
+  {
+    "id": 64,
+    "name": "Swap",
+    "category": "Direction and orientation"
+  },
+  {
+    "id": 67,
+    "name": "Twitch",
+    "category": "Noise and traveling waves"
+  },
+  {
+    "id": 68,
+    "name": "Wave 1",
+    "category": "Noise and traveling waves"
+  },
+  {
+    "id": 69,
+    "name": "Wave 2",
+    "category": "Noise and traveling waves"
+  },
+  {
+    "id": 8,
+    "name": "Wave 3",
+    "category": "Noise and traveling waves"
+  },
+  {
+    "id": 7,
+    "name": "Wave 4",
+    "category": "Noise and traveling waves"
+  },
+  {
+    "id": 15,
+    "name": "Zero Max",
+    "category": "Speed and response curves"
+  },
+  {
+    "id": 16,
+    "name": "Zero Min",
+    "category": "Speed and response curves"
+  },
+  {
+    "id": 30,
+    "name": "Zoom",
+    "category": "Localized force fields"
+  },
+  {
+    "id": 13,
+    "name": "Zoom Hori",
+    "category": "Localized force fields"
+  },
+  {
+    "id": 29,
+    "name": "Zoom Vert",
+    "category": "Localized force fields"
+  },
+  {
+    "id": 47,
+    "name": "Zoom Progressive",
+    "category": "Localized force fields"
+  },
+  {
+    "id": 31,
+    "name": "Zoom Slice Hori",
+    "category": "Localized force fields"
+  }
+]

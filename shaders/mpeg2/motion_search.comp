@@ -1,0 +1,94 @@
+#version 430 core
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// Deterministic bounded exhaustive luma SAD profile. This is deliberately
+// specified independently of FFmpeg's heuristic EPZS motion search.
+layout(local_size_x=64) in;
+layout(std430,binding=0) readonly buffer Current { int current[]; };
+layout(std430,binding=1) readonly buffer Reference { int reference[]; };
+layout(std430,binding=2) writeonly buffer Vectors { ivec4 vectors[]; };
+layout(std430,binding=3) writeonly buffer Macroblocks { ivec4 mb_meta[]; };
+layout(std430,binding=4) writeonly buffer Blocks { ivec4 block_meta[]; };
+layout(std430,binding=5) writeonly buffer VectorOwners { ivec2 vector_owners[]; };
+layout(std430,binding=6) writeonly buffer MotionStatistics { int fullpel_variance[]; };
+layout(std430,binding=7) readonly buffer Refresh { int refresh_mask[]; };
+uniform ivec2 coded_shape;
+uniform int qscale_code;
+uniform int force_intra;
+uniform int search_radius;
+uniform int halfpel;
+
+bool valid(ivec2 origin,ivec2 mv) {
+    ivec2 first=origin+(mv>>1);
+    ivec2 end=first+16+(mv&1);
+    return all(greaterThanEqual(first,ivec2(0)))&&all(lessThanEqual(end,coded_shape));
+}
+int predict(ivec2 p,ivec2 mv) {
+    p+=mv>>1;
+    int i=p.y*coded_shape.x+p.x;
+    int a=reference[i];
+    ivec2 h=mv&1;
+    if(h.x==0&&h.y==0)return a;
+    if(h.y==0)return (a+reference[i+1]+1)>>1;
+    if(h.x==0)return (a+reference[i+coded_shape.x]+1)>>1;
+    return (a+reference[i+1]+reference[i+coded_shape.x]+reference[i+coded_shape.x+1]+2)>>2;
+}
+int sad(ivec2 origin,ivec2 mv,int cutoff) {
+    int sum=0;
+    for(int y=0;y<16;y++) {
+        for(int x=0;x<16;x++) {
+            ivec2 p=origin+ivec2(x,y);
+            sum+=abs(current[p.y*coded_shape.x+p.x]-predict(p,mv));
+        }
+        if(sum>cutoff)return sum;
+    }
+    return sum;
+}
+bool preferred(ivec2 candidate,ivec2 best) {
+    int c=candidate.x*candidate.x+candidate.y*candidate.y;
+    int b=best.x*best.x+best.y*best.y;
+    return c<b||(c==b&&(candidate.y<best.y||(candidate.y==best.y&&candidate.x<best.x)));
+}
+void main() {
+    uint group=gl_WorkGroupID.y*gl_NumWorkGroups.x+gl_WorkGroupID.x;
+    int mb=int(group*gl_WorkGroupSize.x+gl_LocalInvocationID.x);
+    int mb_width=coded_shape.x/16;
+    int mb_count=mb_width*(coded_shape.y/16);
+    if(mb>=mb_count)return;
+    int intra=(force_intra!=0||refresh_mask[mb]!=0)?1:0;
+    mb_meta[mb]=intra!=0?ivec4(1,0,0,0):ivec4(0,1,0,1);
+    vector_owners[mb]=intra!=0?ivec2(-1):ivec2(mb,-1);
+    for(int block=0;block<6;block++) {
+        block_meta[mb*6+block]=ivec4(intra,1,qscale_code,block<4?0:block-3);
+    }
+    if(intra!=0){vectors[mb]=ivec4(0);fullpel_variance[mb]=0;return;}
+    ivec2 origin=ivec2(mb%mb_width,mb/mb_width)*16;
+    ivec2 best=ivec2(0);
+    int score=sad(origin,best,65280);
+    for(int y=-search_radius;y<=search_radius;y++) {
+        for(int x=-search_radius;x<=search_radius;x++) {
+            ivec2 candidate=ivec2(x,y)*2;
+            if(!valid(origin,candidate))continue;
+            int cost=sad(origin,candidate,score);
+            if(cost<score||(cost==score&&preferred(candidate,best))){score=cost;best=candidate;}
+        }
+    }
+    // Native motion_est.c stores the full-pixel SSE before half-pixel search.
+    // encoder_skip.comp uses it to decide low-energy residual suppression.
+    int sum_squared=0;
+    for(int y=0;y<16;y++)for(int x=0;x<16;x++) {
+        ivec2 p=origin+ivec2(x,y);
+        int difference=current[p.y*coded_shape.x+p.x]-predict(p,best);
+        sum_squared+=difference*difference;
+    }
+    fullpel_variance[mb]=(sum_squared+128)>>8;
+    if(halfpel!=0) {
+        ivec2 fullpel=best;
+        for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++) {
+            ivec2 candidate=fullpel+ivec2(x,y);
+            if(!valid(origin,candidate))continue;
+            int cost=sad(origin,candidate,score);
+            if(cost<score||(cost==score&&preferred(candidate,best))){score=cost;best=candidate;}
+        }
+    }
+    vectors[mb]=ivec4(best,0,0);
+}

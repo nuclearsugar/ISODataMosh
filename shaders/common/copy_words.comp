@@ -1,0 +1,10 @@
+#version 430 core
+// GPU-only descriptor snapshot copy. No image/vector data crosses the CPU.
+layout(local_size_x=64) in;
+layout(std430,binding=0) readonly buffer SourceWords { uint source_words[]; };
+layout(std430,binding=1) writeonly buffer DestinationWords { uint destination_words[]; };
+uniform int word_count;
+void main(){
+    uint i=(gl_WorkGroupID.x+gl_WorkGroupID.y*gl_NumWorkGroups.x)*64u+gl_LocalInvocationID.x;
+    if(i<uint(word_count))destination_words[i]=source_words[i];
+}

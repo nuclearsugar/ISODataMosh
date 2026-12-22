@@ -1,0 +1,69 @@
+#version 430 core
+/*
+SPDX-License-Identifier: LGPL-2.1-or-later
+Copyright (c) 2000, 2001 Fabrice Bellard
+Copyright (c) 2002-2004 Michael Niedermayer <michaelni@gmx.at>
+Motion/interpolation arithmetic port of FFglitch 0.10.2 / FFmpeg libavcodec/mpegvideo_motion.c and hpeldsp.c.
+
+This shader may be redistributed and/or modified under the GNU Lesser General
+Public License, version 2.1 or (at your option) any later version. It is provided
+without warranty; see the project license files for the full terms.
+*/
+// Progressive 4:2:0, frame-based 16x16 motion, forward/backward halfpel prediction.
+layout(local_size_x=64) in;
+layout(std430,binding=0) readonly buffer Residuals { int residual[]; };
+layout(std430,binding=1) readonly buffer BlockMetadata { ivec4 block_meta[]; };
+layout(std430,binding=2) readonly buffer Macroblocks { ivec4 mb_meta[]; };
+layout(std430,binding=3) readonly buffer Vectors { ivec4 vectors[]; };
+layout(std430,binding=4) readonly buffer Past { int past[]; };
+layout(std430,binding=5) readonly buffer Future { int future[]; };
+layout(std430,binding=6) writeonly buffer Output { int output_pixels[]; };
+uniform ivec2 frame_shape;
+uniform int mb_width;
+uniform int pixel_count;
+int sample_ref(int direction,int pos){return direction==0?past[pos]:future[pos];}
+int sample_edge(int direction,int offset,int stride,int x,int y){
+    // Native MPEG edge emulation replicates the nearest plane texel. The lab's
+    // original bounded vectors never needed this, but ISO motion/drift controls
+    // can deliberately point outside the picture.
+    int height=offset==0?frame_shape.y:frame_shape.y/2;
+    return sample_ref(direction,offset+clamp(y,0,height-1)*stride+clamp(x,0,stride-1));
+}
+int predict(int direction,int offset,int stride,int x,int y,ivec2 mv){
+    int xx=x+(mv.x>>1),yy=y+(mv.y>>1);
+    int a=sample_edge(direction,offset,stride,xx,yy);
+    int hx=mv.x&1,hy=mv.y&1;
+    if(hx==0&&hy==0)return a;
+    if(hx!=0&&hy==0)return (a+sample_edge(direction,offset,stride,xx+1,yy)+1)>>1;
+    if(hx==0&&hy!=0)return (a+sample_edge(direction,offset,stride,xx,yy+1)+1)>>1;
+    return (a+sample_edge(direction,offset,stride,xx+1,yy)+sample_edge(direction,offset,stride,xx,yy+1)+sample_edge(direction,offset,stride,xx+1,yy+1)+2)>>2;
+}
+void main(){
+    // Flatten a 2-D workgroup grid. 4K YUV420 requires 194400 groups, beyond
+    // OpenGL's minimum 65535 X-group limit. The host queries actual limits and
+    // dispatches multiple group rows; the final row may contain unused groups.
+    uint group=gl_WorkGroupID.y*gl_NumWorkGroups.x+gl_WorkGroupID.x;
+    int i=int(group*gl_WorkGroupSize.x+gl_LocalInvocationID.x);
+    if(i>=pixel_count)return;
+    int ysize=frame_shape.x*frame_shape.y;
+    int plane=i<ysize?0:(i<ysize+ysize/4?1:2);
+    int offset=plane==0?0:(plane==1?ysize:ysize+ysize/4);
+    int stride=plane==0?frame_shape.x:frame_shape.x/2;
+    int x=(i-offset)%stride,y=(i-offset)/stride;
+    int scale=plane==0?16:8;
+    int mb=(y/scale)*mb_width+x/scale;
+    int block=plane==0?((y%16)/8)*2+(x%16)/8:plane+3;
+    int block_index=mb*6+block;
+    int r=residual[block_index*64+(y%8)*8+x%8];
+    ivec4 meta=mb_meta[mb];
+    if(meta.x!=0){output_pixels[i]=clamp(r,0,255);return;}
+    ivec4 v=vectors[mb];
+    ivec2 fwd=v.xy,bwd=v.zw;
+    // MPEG-2 chroma derivation first divides toward zero, then halfpel floor.
+    if(plane!=0){fwd/=2;bwd/=2;}
+    int pred=0;
+    if(meta.y!=0)pred=predict(0,offset,stride,x,y,fwd);
+    if(meta.z!=0){int back=predict(1,offset,stride,x,y,bwd);pred=meta.y!=0?(pred+back+1)>>1:back;}
+    if(block_meta[block_index].y!=0)pred+=r;
+    output_pixels[i]=clamp(pred,0,255);
+}

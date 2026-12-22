@@ -1,0 +1,151 @@
+ISO DataMosh 1.52.31: MPEG-2 live pipeline hooks
+
+Incremental patch against the FFglitch source bundled in ISO DataMosh 1.52.30.
+The 1.52.31 source already contains these changes; do not apply twice.
+Apply to an untouched 1.52.30 third_party/ffglitch tree with patch -p1.
+
+- Extend the opt-in Fast integer-pixel motion path to MPEG-2.
+- Extend the opt-in final reconstruction callback to MPEG-2 YUV420.
+- Apply intra AC editing to already dequantized MPEG-2 coefficients without
+  a second inverse quantization. MPEG-4 reconstruction arithmetic is unchanged.
+- Count MPEG-2 intra blocks independently of verbose INFO JSON export.
+- Add an explicit private final-decoder opt-in for progressive MPEG-2 YUV420
+  edge emulation. Edited motion can cross picture edges without retaining stale
+  destination pixels. Other MPEG-1/2 decoders retain their original behavior.
+- With explicit unofficial MPEG-2 compliance, avoid a premature warning for
+  zero low-12-bit dimensions before the sequence extension supplies high bits.
+  Full dimensions and strict error-recognition flags remain validated.
+
+--- a/libavcodec/avcodec.h
++++ b/libavcodec/avcodec.h
+@@ -2116,8 +2116,8 @@
+     void *(*iso_acquire_json)(void *opaque, int large);
+     void *iso_json_opaque;
+ 
+-    /* ISO DataMosh 1.16.1 selected coefficient reconstruction (private ABI).
+-     * Final software MPEG-4, 8-bit 4:2:0, one decoding thread only.
++    /* ISO DataMosh selected coefficient reconstruction (private ABI).
++     * Final software MPEG-4/MPEG-2, 8-bit 4:2:0, one decoding thread only.
+      * Receives dequantized coefficients immediately before inverse DCT.
+      * permutation maps natural u+8*v indices to decoder storage; blocks 0..3
+      * are luma, 4 is Cb and 5 is Cr. Return whether any coefficient is nonzero.
+@@ -2127,6 +2127,13 @@
+                                          int block_index, int mb_x, int mb_y,
+                                          int mb_width, int mb_height, int intra);
+     void *iso_reconstruct_block_opaque;
++
++    /* ISO DataMosh 1.52.31 edited MPEG-2 motion (private ABI).
++     * Opt in only on the final progressive 8-bit 4:2:0 software decoder.
++     * Edited vectors may cross the picture boundary; extend reference edge
++     * pixels as MPEG-4 does instead of leaving the destination unwritten.
++     * Zero retains the original MPEG-1/2 decoding behavior. */
++    int iso_mpeg2_edge_emulation;
+ } AVCodecContext;
+ 
+ /**
+--- a/libavcodec/ffedit_mpeg12.c
++++ b/libavcodec/ffedit_mpeg12.c
+@@ -76,6 +76,8 @@
+ static void
+ ffe_mpeg12_export_info(MpegEncContext *s, int ffe_mb_type)
+ {
++    if (s->avctx->iso_track_intra_blocks && (ffe_mb_type & FFE_MB_TYPE_INTRA))
++        ++s->avctx->iso_intra_blocks;
+     if ( (s->avctx->ffedit_export & (1 << FFEDIT_FEAT_INFO)) != 0 )
+     {
+         AVFrame *f = s->current_picture_ptr->f;
+--- a/libavcodec/motion_est.c
++++ b/libavcodec/motion_est.c
+@@ -305,7 +305,7 @@
+ static void zero_hpel(uint8_t *a, const uint8_t *b, ptrdiff_t stride, int h){
+ }
+ 
+-// ISO DataMosh: MPEG-4 Fast quality retains the full-pixel search result.
++// ISO DataMosh: MPEG-4/MPEG-2 Fast quality retains the full-pixel search result.
+ // Vector storage remains half-pixel based; default subq=8 follows upstream.
+ static int iso_integer_hpel_search(MpegEncContext *s, int *mx, int *my,
+                                    int dmin, int src_index, int ref_index,
+@@ -360,7 +360,8 @@
+         else
+             c->qpel_put = s->qdsp.put_qpel_pixels_tab;
+     }else{
+-        if (s->codec_id == AV_CODEC_ID_MPEG4 && c->avctx->me_subpel_quality == 0 &&
++        if ((s->codec_id == AV_CODEC_ID_MPEG4 || s->codec_id == AV_CODEC_ID_MPEG2VIDEO) &&
++            c->avctx->me_subpel_quality == 0 &&
+             c->avctx->me_sub_cmp == FF_CMP_SAD && c->avctx->me_cmp == FF_CMP_SAD &&
+             c->avctx->mb_cmp == FF_CMP_SAD)
+             c->sub_motion_search = iso_integer_hpel_search;
+--- a/libavcodec/mpeg12dec.c
++++ b/libavcodec/mpeg12dec.c
+@@ -1921,8 +1921,15 @@
+     width  = get_bits(&s->gb, 12);
+     height = get_bits(&s->gb, 12);
+     if (width == 0 || height == 0) {
+-        av_log(avctx, AV_LOG_WARNING,
+-               "Invalid horizontal or vertical size value.\n");
++        /* ISO DataMosh's internal MPEG-2 stream permits 4096/8192-side frames.
++         * Their low 12 bits are zero until the sequence extension is parsed.
++         * Match the encoder's explicit unofficial-compliance opt-in without
++         * hiding errors for ordinary decoders or relaxing strict error flags.
++         * mpeg_decode_postinit still validates the complete dimensions. */
++        if (avctx->codec->id != AV_CODEC_ID_MPEG2VIDEO ||
++            avctx->strict_std_compliance > FF_COMPLIANCE_UNOFFICIAL)
++            av_log(avctx, AV_LOG_WARNING,
++                   "Invalid horizontal or vertical size value.\n");
+         if (avctx->err_recognition & (AV_EF_BITSTREAM | AV_EF_COMPLIANT))
+             return AVERROR_INVALIDDATA;
+     }
+@@ -2689,6 +2696,7 @@
+     Mpeg1Context *s = avctx->priv_data;
+     MpegEncContext *s2 = &s->mpeg_enc_ctx;
+ 
++    avctx->iso_intra_blocks = 0;
+     ffe_mpeg12_prepare_frame(avctx, s2, avpkt);
+ 
+     if (buf_size == 0 || (buf_size == 4 && AV_RB32(buf) == SEQ_END_CODE)) {
+--- a/libavcodec/mpegvideo_dec.c
++++ b/libavcodec/mpegvideo_dec.c
+@@ -995,7 +995,8 @@
+ static inline int iso_reconstruction_active(const MpegEncContext *s)
+ {
+     return s->avctx->iso_reconstruct_block_callback && !s->encoding &&
+-           s->codec_id == AV_CODEC_ID_MPEG4 && !s->avctx->lowres &&
++           (s->codec_id == AV_CODEC_ID_MPEG4 || s->codec_id == AV_CODEC_ID_MPEG2VIDEO) &&
++           !s->avctx->lowres &&
+            s->avctx->thread_count == 1 && s->chroma_x_shift == 1 &&
+            s->chroma_y_shift == 1 && s->avctx->bits_per_raw_sample <= 8 &&
+            !(s->avctx->ffedit_flags & FFEDIT_FLAGS_PARSE_ONLY) &&
+--- a/libavcodec/mpegvideo_motion.c
++++ b/libavcodec/mpegvideo_motion.c
+@@ -149,9 +149,14 @@
+ 
+     if ((unsigned)src_x >= FFMAX(s->h_edge_pos - (motion_x & 1) - 15   , 0) ||
+         (unsigned)src_y >= FFMAX(   v_edge_pos - (motion_y & 1) - h + 1, 0)) {
+-        if (is_mpeg12 || (CONFIG_SMALL &&
++        const int iso_mpeg2_edges = s->codec_id == AV_CODEC_ID_MPEG2VIDEO &&
++            s->avctx->iso_mpeg2_edge_emulation && !s->encoding &&
++            !field_based && !is_16x8 && s->avctx->pix_fmt == AV_PIX_FMT_YUV420P &&
++            s->avctx->thread_count == 1 && !s->avctx->ffedit_flags &&
++            !s->avctx->ffedit_export && !s->avctx->ffedit_import && !s->avctx->ffedit_apply;
++        if (!iso_mpeg2_edges && (is_mpeg12 || (CONFIG_SMALL &&
+                           (s->codec_id == AV_CODEC_ID_MPEG2VIDEO ||
+-                           s->codec_id == AV_CODEC_ID_MPEG1VIDEO))) {
++                           s->codec_id == AV_CODEC_ID_MPEG1VIDEO)))) {
+             av_log(s->avctx, AV_LOG_DEBUG,
+                    "MPEG motion vector out of boundary (%d %d)\n", src_x,
+                    src_y);
+--- a/libavcodec/mpv_reconstruct_mb_template.c
++++ b/libavcodec/mpv_reconstruct_mb_template.c
+@@ -279,6 +279,12 @@
+             }
+ #if !IS_ENCODER
+               else {
++                /* MPEG-1/2 coefficients were already dequantized by the syntax
++                 * decoder. Apply the same final coefficient hook as MPEG-4,
++                 * without dequantizing twice. The hook is disabled for MPEG-1. */
++                if (iso_reconstruction_active(s))
++                    for (int i = 0; i < 6; ++i)
++                        iso_reconstruct_coefficients(s, block[i], i, 1);
+                 s->idsp.idct_put(dest_y,                           dct_linesize, block[0]);
+                 s->idsp.idct_put(dest_y              + block_size, dct_linesize, block[1]);
+                 s->idsp.idct_put(dest_y + dct_offset,              dct_linesize, block[2]);

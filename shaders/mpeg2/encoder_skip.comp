@@ -1,0 +1,26 @@
+#version 430 core
+/*
+ * SPDX-License-Identifier: LGPL-2.1-or-later
+ * Port of native FFglitch 0.10.2 / FFmpeg libavcodec/mpegvideo_enc.c
+ * encode_mb pre-quantization residual suppression. Copyright (c) 2000, 2001
+ * Fabrice Bellard; Copyright (c) 2002-2013 Michael Niedermayer.
+ * Redistributable under LGPL2.1 or later, without warranty.
+ * The variance statistic is measured before half-pel refinement, as in
+ * motion_est.c, and the SAD uses the final prediction residual, as in encode_mb.
+ */
+layout(local_size_x=64) in;
+layout(std430,binding=0) buffer Residual { int residual[]; };
+layout(std430,binding=1) readonly buffer Metadata { ivec4 block_meta[]; };
+layout(std430,binding=2) readonly buffer MotionStatistics { int fullpel_variance[]; };
+uniform int block_count;
+void main() {
+    uint group=gl_WorkGroupID.y*gl_NumWorkGroups.x+gl_WorkGroupID.x;
+    int block=int(group*gl_WorkGroupSize.x+gl_LocalInvocationID.x);
+    if(block>=block_count)return;
+    ivec4 meta=block_meta[block];
+    if(meta.x!=0||fullpel_variance[block/6]>=2*meta.z*meta.z)return;
+    int base=block*64;
+    int sad=0;
+    for(int k=0;k<64;k++)sad+=abs(residual[base+k]);
+    if(sad<20*meta.z)for(int k=0;k<64;k++)residual[base+k]=0;
+}

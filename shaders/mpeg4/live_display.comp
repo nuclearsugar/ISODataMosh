@@ -1,0 +1,40 @@
+#version 430
+/* SPDX-License-Identifier: LGPL-2.1-or-later
+ * ISO DataMosh integer YUV -> RGB, then current-input alpha and premultiplication.
+ * mosh_amount is a lab crossfade with the current premultiplied input. The
+ * plugin's blend/composite modes remain an integration-layer responsibility.
+ */
+layout(local_size_x=16,local_size_y=16) in;
+layout(std430,binding=4) readonly buffer Picture { int pixels[]; };
+layout(binding=0) uniform sampler2D input_texture;
+layout(rgba8,binding=0) writeonly uniform image2D output_rgba;
+uniform int width,height,coded_width,coded_height;
+uniform vec2 source_max_uv;
+uniform int input_premultiplied,flip_y,source_alpha,direct_sample;
+uniform float mosh_amount;
+void main() {
+    ivec2 p=ivec2(gl_GlobalInvocationID.xy);
+    if(p.x>=width || p.y>=height)return;
+    int ysize=coded_width*coded_height,csize=ysize/4,ci=(p.y/2)*(coded_width/2)+p.x/2;
+    int y=pixels[p.y*coded_width+p.x],u=pixels[ysize+ci]-128,v=pixels[ysize+csize+ci]-128;
+    int l=19077*(y-16);
+    ivec3 rgb=clamp(ivec3(l+29372*v+8192,l-3494*u-8731*v+8192,l+34610*u+8192)>>14,ivec3(0),ivec3(255));
+#ifdef ISO_OPAQUE_PRODUCTION
+    // Private FFGL path always emits the complete opaque codec picture. The
+    // wrapper applies current-source alpha and compositing after RGBA8 storage.
+    imageStore(output_rgba,p,vec4(vec3(rgb)/255.0,1.0));
+#else
+    vec2 uv=(vec2(p)+0.5)/vec2(width,height);
+    if(flip_y!=0)uv.y=1.0-uv.y;
+    vec2 half_texel=0.5/vec2(textureSize(input_texture,0));
+    uv=clamp(uv*source_max_uv,half_texel,source_max_uv-half_texel);
+    ivec2 fetch_pos=ivec2(p.x,flip_y!=0?height-1-p.y:p.y);
+    vec4 source=direct_sample!=0?texelFetch(input_texture,fetch_pos,0):textureLod(input_texture,uv,0.0);
+    float sa=clamp(source.a,0.0,1.0);
+    vec3 source_premult=sa>0.0?source.rgb:vec3(0.0);
+    if(input_premultiplied==0)source_premult*=sa;
+    float ma=source_alpha!=0?sa:1.0;
+    vec4 mosh=vec4(vec3(rgb)/255.0*ma,ma);
+    imageStore(output_rgba,p,mix(vec4(source_premult,sa),mosh,mosh_amount));
+#endif
+}

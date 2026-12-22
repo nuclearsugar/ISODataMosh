@@ -1,0 +1,61 @@
+--- a/libavcodec/ffedit_json.c
++++ b/libavcodec/ffedit_json.c
+@@ -143,7 +143,9 @@
+         json_object_add(jscan, "quant_index", jquant_index);
+     }
+ 
+-    ffe_jmb_set_context(jscan, nb_components, v_count, h_count);
++    /* Finalize the dynamic object so its keys and entries belong to jctx. */
++    json_object_done(jctx, jscan);
++    ffe_jmb_set_context(jctx, jscan, nb_components, v_count, h_count);
+ 
+     return jscan;
+ }
+@@ -151,12 +153,14 @@
+ //---------------------------------------------------------------------
+ void
+ ffe_jmb_set_context(
++        json_ctx_t *jctx,
+         json_t *jso,
+         int nb_components,
+         int *v_count,
+         int *h_count)
+ {
+-    mb_array_ctx *ctx = av_mallocz(sizeof(mb_array_ctx));
++    /* The metadata has the same lifetime as the feature's JSON arena. */
++    mb_array_ctx *ctx = json_allocator_get0(jctx, sizeof(mb_array_ctx));
+ 
+     for ( size_t component = 0; component < nb_components; component++ )
+     {
+--- a/libavcodec/ffedit_json.h
++++ b/libavcodec/ffedit_json.h
+@@ -53,6 +53,7 @@
+         int pflags);
+ void
+ ffe_jmb_set_context(
++        json_ctx_t *jctx,
+         json_t *jso,
+         int nb_components,
+         int *v_count,
+--- a/libavcodec/ffedit_mjpeg.c
++++ b/libavcodec/ffedit_mjpeg.c
+@@ -99,7 +99,7 @@
+     enum FFEditFeature i_dct_feat = i_which_dct_feat(s);
+     AVFrame *f = s->picture_ptr;
+     json_t *jframe = f->ffedit_sd[i_dct_feat];
+-    ffe_jmb_set_context(jframe, nb_components, s->v_scount, s->h_scount);
++    ffe_jmb_set_context(s->jctx, jframe, nb_components, s->v_scount, s->h_scount);
+ }
+ 
+ //---------------------------------------------------------------------
+--- a/libavcodec/ffedit_mpeg12.c
++++ b/libavcodec/ffedit_mpeg12.c
+@@ -554,7 +554,7 @@
+     if ( !s->chroma_y_shift )
+         v_count[1] = v_count[2] = 2;
+ 
+-    ffe_jmb_set_context(jframe, nb_components, v_count, h_count);
++    ffe_jmb_set_context(s->jctx, jframe, nb_components, v_count, h_count);
+ }
+ 
+ typedef struct {

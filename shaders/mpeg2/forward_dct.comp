@@ -1,0 +1,59 @@
+#version 430 core
+/*
+ * Integer forward DCT port of FFglitch 0.10.2 libavcodec/jfdctint_template.c.
+ * This software is based in part on the work of the Independent JPEG Group.
+ * Copyright (C) 1991-1996, Thomas G. Lane. All Rights Reserved.
+ * The complete original permission/no-warranty notice is supplied in
+ * reference/licenses/IJG-notice.txt; retain it with this source.
+ * Changes: GLSL buffer interface, explicit int16 narrowing, one block/invocation.
+ */
+layout(local_size_x=64) in;
+layout(std430,binding=0) readonly buffer Samples { int samples[]; };
+layout(std430,binding=1) writeonly buffer Transformed { int transformed[]; };
+uniform int block_count;
+
+int narrow16(int v) { return int(uint(v)<<16)>>16; }
+int descale(int v,int shift) { return (v+(1<<(shift-1)))>>shift; }
+
+// Native islow8 has CONST_BITS=13, PASS1_BITS=4. It leaves the final DCT
+// scaled by eight; quantize.comp consumes that exact scale.
+void dct8(in int a[8],out int b[8],bool row) {
+    int t0=a[0]+a[7], t7=a[0]-a[7];
+    int t1=a[1]+a[6], t6=a[1]-a[6];
+    int t2=a[2]+a[5], t5=a[2]-a[5];
+    int t3=a[3]+a[4], t4=a[3]-a[4];
+    int t10=t0+t3, t13=t0-t3, t11=t1+t2, t12=t1-t2;
+    int shift=row?9:17;
+    b[0]=narrow16(row?(t10+t11)*16:descale(t10+t11,4));
+    b[4]=narrow16(row?(t10-t11)*16:descale(t10-t11,4));
+    int z1=(t12+t13)*4433;
+    b[2]=narrow16(descale(z1+t13*6270,shift));
+    b[6]=narrow16(descale(z1-t12*15137,shift));
+    z1=t4+t7;
+    int z2=t5+t6, z3=t4+t6, z4=t5+t7;
+    int z5=(z3+z4)*9633;
+    t4*=2446; t5*=16819; t6*=25172; t7*=12299;
+    z1*=-7373; z2*=-20995; z3*=-16069; z4*=-3196;
+    z3+=z5; z4+=z5;
+    b[7]=narrow16(descale(t4+z1+z3,shift));
+    b[5]=narrow16(descale(t5+z2+z4,shift));
+    b[3]=narrow16(descale(t6+z2+z3,shift));
+    b[1]=narrow16(descale(t7+z1+z4,shift));
+}
+void main() {
+    uint group=gl_WorkGroupID.y*gl_NumWorkGroups.x+gl_WorkGroupID.x;
+    int block=int(group*gl_WorkGroupSize.x+gl_LocalInvocationID.x);
+    if(block>=block_count)return;
+    int base=block*64;
+    int temporary[64], a[8], b[8];
+    for(int row=0;row<8;row++) {
+        for(int x=0;x<8;x++)a[x]=narrow16(samples[base+row*8+x]);
+        dct8(a,b,true);
+        for(int x=0;x<8;x++)temporary[row*8+x]=b[x];
+    }
+    for(int col=0;col<8;col++) {
+        for(int y=0;y<8;y++)a[y]=temporary[y*8+col];
+        dct8(a,b,false);
+        for(int y=0;y<8;y++)transformed[base+y*8+col]=b[y];
+    }
+}

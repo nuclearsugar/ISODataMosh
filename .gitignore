@@ -1,0 +1,32 @@
+# Local builds and CMake configuration
+/build/
+/build-*/
+/cmake-build-*/
+/out/
+/CMakeFiles/
+/CMakeCache.txt
+/CMakeUserPresets.json
+/compile_commands.json
+*.o
+*.obj
+*.a
+*.lib
+*.dll
+*.exe
+*.bundle/
+*.dSYM/
+*.so
+*.dylib
+*.pdb
+*.log
+
+# Editors and local tools
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.vs/
+__pycache__/
+*.py[cod]
+.venv/
+.env

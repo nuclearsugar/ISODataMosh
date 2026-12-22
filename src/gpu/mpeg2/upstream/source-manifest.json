@@ -1,0 +1,22 @@
+{
+  "source": "FFglitch-Shader-Lab-0.4.0",
+  "files": {
+    "native/include/LiveMpeg2Pipeline.hpp": "cceac996e85654c09d512b96f379e9b8e74e56f780b59bd5687d272f66d8d73c",
+    "native/src/LiveMpeg2Pipeline.cpp": "befc0446409728c41c3c3746646a89db68248274f000e6228eb47455797fc38c",
+    "shaders/edit_dequant.comp": "e452d3e01ab0fba5f5a9c4efeb643e5e603bc8955e1dd600f5959de41a9f909f",
+    "shaders/edit_motion.comp": "1070b8f7130a41dceb6d5d9e528523880e80952a556304749874f28b35439d5b",
+    "shaders/encoder_dequant.comp": "68f103461132c5e56737a4beb7f521285ba3e79b681142d11aed6234a8f6dafe",
+    "shaders/encoder_skip.comp": "59d6edfeb929f72cbbb244e2f20d63e28f1ca1b077d9a7f5e65c35c212382044",
+    "shaders/epzs_motion.comp": "04ea96fe4ade27d46980ae13b6bac629ff7590834e20e42bed0c72244ea62385",
+    "shaders/epzs_motion_serial.comp": "d1cc2afeee283705b95e43620cd728b79e9cac542de7858f24b0dcb0f6847d8d",
+    "shaders/forward_dct.comp": "fec12528d784a073ae168bf9245e5024e142d0f8808cf27f089a84d5f709ac59",
+    "shaders/motion_search.comp": "c62709b42cd9d17fec264c51d96788e4f0f87c677986c6067a503cb130aa612e",
+    "shaders/prepare_motion.comp": "318cf3f25d137aebd4d5b7ff719606010406a91037e2f4a6b8d20b4a9b0c5ac5",
+    "shaders/quantize.comp": "8bd1ec5fea60b204656ecd6f887284a7e0adc7bfdcdc83a2f3067de5003a5b0f",
+    "shaders/reconstruct.comp": "51d7d30eddccd334d7b547a6df9e08f7c06c02e7b7efa2f339e623dddf6800f0",
+    "shaders/residual.comp": "4ffb4f79220112f32695f75964a2d57beee3fec8dcc23ad90225234238f4b6b5",
+    "shaders/rgba_to_yuv.comp": "4c10310cc05753d49346895bced189837ab8a625febefc1e7e9617f459c7ff14",
+    "shaders/simple_idct.comp": "6445babbd385d1ca2a85903b6b8057cf5fad82a19144737c095780e81c60395e",
+    "shaders/yuv_to_rgba.comp": "79b9e5bed56e47b005b5bf87894f97606b6972dd1b7fb8784f6ad57eac73379c"
+  }
+}

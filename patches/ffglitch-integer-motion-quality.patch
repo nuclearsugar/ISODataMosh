@@ -1,0 +1,37 @@
+--- a/libavcodec/motion_est.c
++++ b/libavcodec/motion_est.c
+@@ -305,6 +305,21 @@
+ static void zero_hpel(uint8_t *a, const uint8_t *b, ptrdiff_t stride, int h){
+ }
+ 
++// ISO DataMosh: MPEG-4 Fast quality retains the full-pixel search result.
++// Vector storage remains half-pixel based; default subq=8 follows upstream.
++static int iso_integer_hpel_search(MpegEncContext *s, int *mx, int *my,
++                                   int dmin, int src_index, int ref_index,
++                                   int size, int h)
++{
++    if (s->me.skip) {
++        *mx = *my = 0;
++    } else {
++        *mx *= 2;
++        *my *= 2;
++    }
++    return dmin;
++}
++
+ int ff_init_me(MpegEncContext *s){
+     MotionEstContext * const c= &s->me;
+     int cache_size= FFMIN(ME_MAP_SIZE>>ME_MAP_SHIFT, 1<<ME_MAP_SHIFT);
+@@ -345,7 +360,11 @@
+         else
+             c->qpel_put = s->qdsp.put_qpel_pixels_tab;
+     }else{
+-        if(c->avctx->me_sub_cmp&FF_CMP_CHROMA)
++        if (s->codec_id == AV_CODEC_ID_MPEG4 && c->avctx->me_subpel_quality == 0 &&
++            c->avctx->me_sub_cmp == FF_CMP_SAD && c->avctx->me_cmp == FF_CMP_SAD &&
++            c->avctx->mb_cmp == FF_CMP_SAD)
++            c->sub_motion_search = iso_integer_hpel_search;
++        else if(c->avctx->me_sub_cmp&FF_CMP_CHROMA)
+             c->sub_motion_search= hpel_motion_search;
+         else if(   c->avctx->me_sub_cmp == FF_CMP_SAD
+                 && c->avctx->    me_cmp == FF_CMP_SAD

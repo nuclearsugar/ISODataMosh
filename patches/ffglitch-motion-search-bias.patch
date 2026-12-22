@@ -1,0 +1,15 @@
+--- a/libavcodec/motion_est.c
++++ b/libavcodec/motion_est.c
+@@ -1000,8 +1000,11 @@
+         int candidate_mv4     = !!(candidate_mb_type & CANDIDATE_MB_TYPE_INTER4V);
+         int candidate_inter_i = !!(candidate_mb_type & CANDIDATE_MB_TYPE_INTER_I);
+ 
++        /* Preserve the full-pixel candidate's score during half-pixel
++         * refinement. INT_MAX discards it and can force a worse neighboring
++         * vector, with a directional tie bias even on stationary input. */
+         if ( candidate_inter )
+-            c->sub_motion_search(s, &mx, &my, INT_MAX, 0, 0, 0, 16);
++            c->sub_motion_search(s, &mx, &my, dmin, 0, 0, 0, 16);
+         if ( candidate_mv4 )
+             h263_mv4_search(s, mx, my, shift);
+         if ( candidate_inter_i )

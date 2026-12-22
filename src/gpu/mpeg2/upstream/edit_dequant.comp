@@ -1,0 +1,77 @@
+#version 430 core
+/*
+SPDX-License-Identifier: LGPL-2.1-or-later
+Copyright (c) 2000, 2001 Fabrice Bellard
+Copyright (c) 2002-2013 Michael Niedermayer <michaelni@gmx.at>
+Inverse-quantization arithmetic port of FFglitch 0.10.2 / FFmpeg libavcodec/mpeg12dec.c.
+
+This shader may be redistributed and/or modified under the GNU Lesser General
+Public License, version 2.1 or (at your option) any later version. It is provided
+without warranty; see the project license files for the full terms.
+*/
+// MPEG-2 inverse quantization and explicit FFglitch-compatible coefficient edits.
+// Arithmetic/rounding follows FFglitch 0.10.2 libavcodec/mpeg12dec.c.
+layout(local_size_x=64) in;
+layout(std430,binding=0) readonly buffer Quantized { int qcoeff[]; };
+layout(std430,binding=1) readonly buffer BlockMetadata { ivec4 block_meta[]; };
+layout(std430,binding=2) readonly buffer Matrices { int matrix[]; };
+layout(std430,binding=3) writeonly buffer Dequantized { int dequant[]; };
+layout(std430,binding=4) writeonly buffer Edited { int edited[]; };
+layout(std430,binding=5) readonly buffer DCPredictorOwners { int dc_reset_owner[]; };
+uniform int block_count;
+uniform int intra_dc_precision;
+uniform int q_scale_type;
+uniform int ac_num;
+uniform int ac_den;
+uniform int dc_offset;
+uniform int qscale_offset;
+uniform int dc_export_correction;
+uniform int direct_import;
+const int nonlinear[32]=int[32](0,1,2,3,4,5,6,7,8,10,12,14,16,18,20,22,24,28,32,36,40,44,48,52,56,64,72,80,88,96,104,112);
+int int16(int value) { return int(uint(value)<<16)>>16; }
+void main() {
+    int block=int(gl_GlobalInvocationID.x);
+    if(block>=block_count)return;
+    ivec4 meta=block_meta[block]; // intra,coded,qscale_code,plane
+    int base=block*64;
+    if(meta.y==0){for(int k=0;k<64;k++){dequant[base+k]=0;edited[base+k]=qcoeff[base+k];}return;}
+    int code=clamp(meta.z+qscale_offset,1,31);
+    int scale=q_scale_type!=0?nonlinear[code]:code*2;
+    // The direct q_dct import API passes s->qscale>>1 to MPEG-2's unquantizer,
+    // which performs a second nonlinear lookup. Host validation rejects indices
+    // above31; preserving the documented quirk never accesses undefined memory.
+    if(direct_import!=0&&q_scale_type!=0)scale=nonlinear[scale>>1];
+    int mbase=(direct_import!=0||meta.w==0?0:128)+(meta.x!=0?0:64);
+    int parity=1;
+    int values[64];
+    for(int k=0;k<64;k++) {
+        int q=qcoeff[base+k];
+        // Deliberately exclude index zero in both intra and inter AC modes.
+        if(k!=0&&(ac_num!=ac_den))q=clamp((q*ac_num)/ac_den,-2047,2047);
+        if(k==0&&meta.x!=0){
+            int maximum=(1<<(8+intra_dc_precision))-1;
+            if(dc_offset!=0)q=clamp(q+dc_offset,0,maximum);
+            int owner=dc_reset_owner[block];
+            if(dc_export_correction!=0&&owner>=0){
+                int previous=qcoeff[owner*64];
+                if(dc_offset!=0)previous=clamp(previous+dc_offset,0,maximum);
+                // Preserve raw JSON edits first, then account for the decoder's
+                // predictor reset which ffedit's PARSE_ONLY export omits.
+                q+=(128<<intra_dc_precision)-previous;
+            }
+        }
+        q=int16(q);
+        edited[base+k]=q;
+        int v=0;
+        if(meta.x!=0&&k==0)v=q*(direct_import!=0?8:(1<<(3-intra_dc_precision)));
+        else if(q!=0){
+            int mag=abs(q);
+            mag=meta.x!=0?(mag*scale*matrix[mbase+k])>>4:((2*mag+1)*scale*matrix[mbase+k])>>5;
+            v=q<0?-mag:mag;
+        }
+        v=int16(v);
+        values[k]=v;parity^=v;
+    }
+    values[63]^=parity&1; // applies even when a coded block becomes all zero
+    for(int k=0;k<64;k++)dequant[base+k]=values[k];
+}

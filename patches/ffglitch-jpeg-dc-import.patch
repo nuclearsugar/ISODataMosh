@@ -1,0 +1,14 @@
+--- a/libavcodec/ffedit_mjpeg.c
++++ b/libavcodec/ffedit_mjpeg.c
+@@ -144,7 +144,10 @@
+     if ( i_dct_feat == FFEDIT_FEAT_Q_DC
+       || i_dct_feat == FFEDIT_FEAT_Q_DC_DELTA )
+     {
+-        val = ffe_jmb_array_of_ints_get(jso, component, mb_y, mb_x, block);
++        /* ISO Datamosh: direct export/import can retain generic integer rows.
++         * The JS/JSON roundtrip may instead compact them to ARRAY_OF_INTS.
++         * Accept both layouts, including the first clean reference frame. */
++        val = ffe_jmb_int_get(jso, component, mb_y, mb_x, block);
+     }
+     else
+     {

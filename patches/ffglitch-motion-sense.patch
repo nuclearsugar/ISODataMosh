@@ -1,0 +1,22 @@
+--- a/libavcodec/avcodec.h
++++ b/libavcodec/avcodec.h
+@@ -2103,7 +2103,7 @@
+      * This is a local extension, not part of upstream FFmpeg's stable API.
+      */
+     int (*ffedit_mb_type_callback)(void *opaque, int mb_x, int mb_y,
+-                                  int mb_width, int mb_height);
++                                  int mb_width, int mb_height, int motion_x, int motion_y);
+     void *ffedit_mb_type_opaque;
+ 
+     /* ISO DataMosh private performance hooks. No upstream ABI guarantee.
+--- a/libavcodec/motion_est.c
++++ b/libavcodec/motion_est.c
+@@ -994,7 +994,7 @@
+     {
+         int candidate_mb_type = s->avctx->ffedit_mb_type_callback
+             ? s->avctx->ffedit_mb_type_callback(s->avctx->ffedit_mb_type_opaque,
+-                                              mb_x, mb_y, s->mb_width, s->mb_height)
++                                              mb_x, mb_y, s->mb_width, s->mb_height, mx, my)
+             : s->mb_type[mb_y*s->mb_stride + mb_x];
+         int candidate_inter   = !!(candidate_mb_type & CANDIDATE_MB_TYPE_INTER);
+         int candidate_mv4     = !!(candidate_mb_type & CANDIDATE_MB_TYPE_INTER4V);

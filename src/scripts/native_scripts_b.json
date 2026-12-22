@@ -1,0 +1,939 @@
+[
+  {
+    "idea": 78,
+    "category": "Dynamics and rhythm",
+    "name": "Motion Spring",
+    "effort": "Stateful",
+    "controls": [
+      {
+        "name": "Stiffness",
+        "min": 0,
+        "max": 100,
+        "default": 25,
+        "unit": "%"
+      },
+      {
+        "name": "Damping",
+        "min": 0,
+        "max": 100,
+        "default": 20,
+        "unit": "%"
+      }
+    ],
+    "notes": "A damped second-order spring follows each vector. Stiffness and damping are stable per processed frame."
+  },
+  {
+    "idea": 79,
+    "category": "Dynamics and rhythm",
+    "name": "Acceleration Punch",
+    "effort": "Stateful",
+    "controls": [
+      {
+        "name": "Punch",
+        "min": 0,
+        "max": 8,
+        "default": 2
+      },
+      {
+        "name": "Sensitivity",
+        "min": 0,
+        "max": 4,
+        "default": 1
+      },
+      {
+        "name": "Decay",
+        "min": 0,
+        "max": 100,
+        "default": 75,
+        "unit": "%"
+      }
+    ],
+    "notes": "A decaying vector envelope accumulates frame-to-frame acceleration; Decay is the percent retained each processed frame."
+  },
+  {
+    "idea": 80,
+    "category": "Dynamics and rhythm",
+    "name": "Jerk Bursts",
+    "effort": "Stateful",
+    "controls": [
+      {
+        "name": "Thresh",
+        "min": 0,
+        "max": 64,
+        "default": 6
+      },
+      {
+        "name": "Burst Hold",
+        "min": 1,
+        "max": 31,
+        "default": 4,
+        "unit": "frames",
+        "integer": true
+      },
+      {
+        "name": "Strength",
+        "min": 0,
+        "max": 8,
+        "default": 2
+      }
+    ],
+    "notes": "Second temporal differences detect jerk. Each qualifying jerk stores a direction for Burst Hold processed frames."
+  },
+  {
+    "idea": 81,
+    "category": "Dynamics and rhythm",
+    "name": "Peak Motion Memory",
+    "effort": "Stateful",
+    "controls": [
+      {
+        "name": "Peak Window",
+        "min": 1,
+        "max": 32,
+        "default": 16,
+        "unit": "frames",
+        "integer": true
+      },
+      {
+        "name": "Decay",
+        "min": 0,
+        "max": 100,
+        "default": 97,
+        "unit": "%"
+      },
+      {
+        "name": "Dir Mode",
+        "min": 0,
+        "max": 1,
+        "default": 0,
+        "integer": true,
+        "options": [
+          "Peak Heading",
+          "Live Heading"
+        ]
+      }
+    ],
+    "notes": "Select the strongest decayed vector in the recent window; Decay is the percent retained per frame."
+  },
+  {
+    "idea": 84,
+    "category": "Dynamics and rhythm",
+    "name": "Motion Ratchet",
+    "effort": "Stateful",
+    "controls": [
+      {
+        "name": "Step Angle",
+        "min": 1,
+        "max": 180,
+        "default": 30,
+        "unit": "degrees"
+      },
+      {
+        "name": "Turn Dir",
+        "min": 0,
+        "max": 1,
+        "default": 0,
+        "integer": true,
+        "options": [
+          "Clockwise",
+          "Counterclockwise"
+        ]
+      },
+      {
+        "name": "Release",
+        "min": 0,
+        "max": 100,
+        "default": 5,
+        "unit": "%"
+      }
+    ],
+    "notes": "Heading advances through detents only in the selected sense; Release allows controlled backward relaxation."
+  },
+  {
+    "idea": 85,
+    "category": "Dynamics and rhythm",
+    "name": "Motion Hysteresis",
+    "effort": "Stateful",
+    "controls": [
+      {
+        "name": "On Thresh",
+        "min": 0,
+        "max": 64,
+        "default": 8
+      },
+      {
+        "name": "Off Thresh",
+        "min": 0,
+        "max": 64,
+        "default": 3
+      },
+      {
+        "name": "Active Gain",
+        "min": 0,
+        "max": 8,
+        "default": 2
+      },
+      {
+        "name": "Inactive Mode",
+        "min": 0,
+        "max": 2,
+        "default": 0,
+        "integer": true,
+        "options": [
+          "Pass Through",
+          "Stop",
+          "Hold"
+        ]
+      }
+    ],
+    "notes": "Off Threshold is constrained below On Threshold internally. Active regions retain their state between the two thresholds."
+  },
+  {
+    "idea": 87,
+    "category": "Dynamics and rhythm",
+    "name": "Motion Sequencer",
+    "effort": "Stateful",
+    "controls": [
+      {
+        "name": "Pattern",
+        "min": 0,
+        "max": 3,
+        "default": 0,
+        "integer": true,
+        "options": [
+          "Live Hold Invert Boost",
+          "Pulse",
+          "Palindrome",
+          "Stutter"
+        ]
+      },
+      {
+        "name": "Step Len",
+        "min": 1,
+        "max": 60,
+        "default": 4,
+        "unit": "frames",
+        "integer": true
+      },
+      {
+        "name": "Phase",
+        "min": 0,
+        "max": 7,
+        "default": 0,
+        "unit": "steps",
+        "integer": true
+      }
+    ],
+    "notes": "Eight-step patterns combine live, held, inverted and amplified motion. Captures update at hold-step entry."
+  },
+  {
+    "idea": 88,
+    "category": "Delays and motion history",
+    "name": "Multi-Tap Motion Echo",
+    "effort": "Stateful",
+    "controls": [
+      {
+        "name": "Tap Spacing",
+        "min": 1,
+        "max": 31,
+        "default": 4,
+        "unit": "frames",
+        "integer": true
+      },
+      {
+        "name": "Tap Count",
+        "min": 1,
+        "max": 8,
+        "default": 4,
+        "unit": "taps",
+        "integer": true
+      },
+      {
+        "name": "Decay",
+        "min": 0,
+        "max": 100,
+        "default": 70,
+        "unit": "%"
+      }
+    ],
+    "notes": "Weighted tap delays saturate at the oldest available frame, never beyond 31 processed frames."
+  },
+  {
+    "idea": 89,
+    "category": "Delays and motion history",
+    "name": "Temporal Comb",
+    "effort": "Stateful",
+    "controls": [
+      {
+        "name": "Delay",
+        "min": 0,
+        "max": 31,
+        "default": 8,
+        "unit": "frames",
+        "integer": true
+      },
+      {
+        "name": "Polarity",
+        "min": 0,
+        "max": 1,
+        "default": 0,
+        "integer": true,
+        "options": [
+          "Add",
+          "Subtract"
+        ]
+      }
+    ],
+    "notes": "Blend live and delayed vectors with selectable delayed polarity."
+  },
+  {
+    "idea": 90,
+    "category": "Delays and motion history",
+    "name": "Axis Desync",
+    "effort": "Stateful",
+    "controls": [
+      {
+        "name": "X Delay",
+        "min": 0,
+        "max": 31,
+        "default": 4,
+        "unit": "frames",
+        "integer": true
+      },
+      {
+        "name": "Y Delay",
+        "min": 0,
+        "max": 31,
+        "default": 12,
+        "unit": "frames",
+        "integer": true
+      }
+    ],
+    "notes": "Each vector component comes from its independently chosen history age."
+  },
+  {
+    "idea": 91,
+    "category": "Delays and motion history",
+    "name": "Motion Tape Flutter",
+    "effort": "Stateful",
+    "controls": [
+      {
+        "name": "Base Delay",
+        "min": 0,
+        "max": 31,
+        "default": 10,
+        "unit": "frames",
+        "integer": true
+      },
+      {
+        "name": "Flutter",
+        "min": 0,
+        "max": 15,
+        "default": 3,
+        "unit": "frames"
+      },
+      {
+        "name": "Flutter Rate",
+        "min": 0,
+        "max": 1,
+        "default": 0.05,
+        "unit": "cycles/frame"
+      }
+    ],
+    "notes": "Two incommensurate oscillators modulate a fractional history address with linear time interpolation; addresses clamp to 0..31."
+  },
+  {
+    "idea": 93,
+    "category": "Delays and motion history",
+    "name": "Staggered Hold",
+    "effort": "Stateful",
+    "controls": [
+      {
+        "name": "Cell Size",
+        "min": 1,
+        "max": 32,
+        "default": 8,
+        "unit": "blocks",
+        "integer": true
+      },
+      {
+        "name": "Hold",
+        "min": 1,
+        "max": 31,
+        "default": 8,
+        "unit": "frames",
+        "integer": true
+      },
+      {
+        "name": "Phase Spread",
+        "min": 0,
+        "max": 100,
+        "default": 100,
+        "unit": "%"
+      }
+    ],
+    "notes": "Each tile captures clean input on its own phase-shifted hold schedule."
+  },
+  {
+    "idea": 94,
+    "category": "Delays and motion history",
+    "name": "Scan Delay",
+    "effort": "Stateful",
+    "controls": [
+      {
+        "name": "Delay Span",
+        "min": 0,
+        "max": 31,
+        "default": 24,
+        "unit": "frames",
+        "integer": true
+      },
+      {
+        "name": "Axis",
+        "min": 0,
+        "max": 2,
+        "default": 0,
+        "integer": true,
+        "options": [
+          "Horizontal",
+          "Vertical",
+          "Diagonal"
+        ]
+      },
+      {
+        "name": "Scan Offset",
+        "min": 0,
+        "max": 100,
+        "default": 0,
+        "unit": "%"
+      }
+    ],
+    "notes": "A wrapped spatial ramp chooses a history age across the frame."
+  },
+  {
+    "idea": 96,
+    "category": "Delays and motion history",
+    "name": "Temporal Quilt",
+    "effort": "Stateful",
+    "controls": [
+      {
+        "name": "Cell Size",
+        "min": 1,
+        "max": 32,
+        "default": 8,
+        "unit": "blocks",
+        "integer": true
+      },
+      {
+        "name": "Age Spread",
+        "min": 0,
+        "max": 31,
+        "default": 24,
+        "unit": "frames",
+        "integer": true
+      },
+      {
+        "name": "Change Rate",
+        "min": 1,
+        "max": 120,
+        "default": 12,
+        "unit": "frames",
+        "integer": true
+      }
+    ],
+    "notes": "Each tile receives a deterministic history age, renewed every Change Rate processed frames."
+  },
+  {
+    "idea": 98,
+    "category": "Delays and motion history",
+    "name": "Heading Archive",
+    "effort": "Stateful",
+    "controls": [
+      {
+        "name": "Dir Age",
+        "min": 0,
+        "max": 31,
+        "default": 16,
+        "unit": "frames",
+        "integer": true
+      },
+      {
+        "name": "Mag Age",
+        "min": 0,
+        "max": 31,
+        "default": 0,
+        "unit": "frames",
+        "integer": true
+      }
+    ],
+    "notes": "Direction and magnitude are sampled independently from motion history."
+  },
+  {
+    "idea": 99,
+    "category": "Delays and motion history",
+    "name": "Transforming Echo",
+    "effort": "Stateful",
+    "controls": [
+      {
+        "name": "Delay",
+        "min": 1,
+        "max": 31,
+        "default": 6,
+        "unit": "frames",
+        "integer": true
+      },
+      {
+        "name": "Echo Turn",
+        "min": -180,
+        "max": 180,
+        "default": 20,
+        "unit": "degrees"
+      },
+      {
+        "name": "Echo Scale",
+        "min": 0.25,
+        "max": 4,
+        "default": 1.05
+      },
+      {
+        "name": "Fdbk",
+        "min": 0,
+        "max": 100,
+        "default": 65,
+        "unit": "%"
+      }
+    ],
+    "notes": "History stores output vectors for recursive echoes; both donor coordinates and vector orientation transform. Feedback is bounded below unity."
+  },
+  {
+    "idea": 100,
+    "category": "Motion analysis and selection",
+    "name": "Global Motion Reject",
+    "effort": "Stateful",
+    "controls": [
+      {
+        "name": "Global Reject",
+        "min": 0,
+        "max": 100,
+        "default": 100,
+        "unit": "%"
+      },
+      {
+        "name": "Robustness",
+        "min": 0,
+        "max": 100,
+        "default": 75,
+        "unit": "%"
+      },
+      {
+        "name": "Local Gain",
+        "min": 0,
+        "max": 4,
+        "default": 1
+      }
+    ],
+    "notes": "Global mean is blended toward component medians by Robustness, then subtracted before local gain."
+  },
+  {
+    "idea": 102,
+    "category": "Motion analysis and selection",
+    "name": "Motion Entropy",
+    "effort": "Stateful",
+    "controls": [
+      {
+        "name": "Neighborhood",
+        "min": 1,
+        "max": 16,
+        "default": 4,
+        "unit": "blocks",
+        "integer": true
+      },
+      {
+        "name": "Diversity Thresh",
+        "min": 0,
+        "max": 100,
+        "default": 35,
+        "unit": "%"
+      },
+      {
+        "name": "Strength",
+        "min": 0,
+        "max": 6,
+        "default": 2
+      }
+    ],
+    "notes": "An eight-bin local directional entropy map masks deterministic motion corruption. Still regions contribute no false headings."
+  },
+  {
+    "idea": 103,
+    "category": "Motion analysis and selection",
+    "name": "Motion Onset Burst",
+    "effort": "Stateful",
+    "controls": [
+      {
+        "name": "Onset Sens",
+        "min": 0,
+        "max": 8,
+        "default": 2
+      },
+      {
+        "name": "Burst Len",
+        "min": 1,
+        "max": 60,
+        "default": 6,
+        "unit": "frames",
+        "integer": true
+      },
+      {
+        "name": "Cooldown",
+        "min": 0,
+        "max": 120,
+        "default": 18,
+        "unit": "frames",
+        "integer": true
+      },
+      {
+        "name": "Boost",
+        "min": 0,
+        "max": 8,
+        "default": 3
+      }
+    ],
+    "notes": "Positive speed onset starts one bounded boost, followed by a cooldown; sustained motion does not continually retrigger."
+  },
+  {
+    "idea": 104,
+    "category": "Motion analysis and selection",
+    "name": "Kinetic Motion Memory",
+    "effort": "Stateful",
+    "controls": [
+      {
+        "name": "Sensitivity",
+        "min": 0,
+        "max": 4,
+        "default": 1
+      },
+      {
+        "name": "Persistence",
+        "min": 0,
+        "max": 100,
+        "default": 94,
+        "unit": "%"
+      },
+      {
+        "name": "Gain",
+        "min": 0,
+        "max": 8,
+        "default": 2
+      }
+    ],
+    "notes": "A decaying maximum-activity map modulates the live vectors."
+  },
+  {
+    "idea": 105,
+    "category": "Motion analysis and selection",
+    "name": "Motion Centroid Pull",
+    "effort": "Stateful",
+    "controls": [
+      {
+        "name": "Follow",
+        "min": 0,
+        "max": 100,
+        "default": 20,
+        "unit": "%"
+      },
+      {
+        "name": "Radius",
+        "min": 1,
+        "max": 200,
+        "default": 70,
+        "unit": "%"
+      },
+      {
+        "name": "Pull/Orbit",
+        "min": 0,
+        "max": 2,
+        "default": 0,
+        "integer": true,
+        "options": [
+          "Pull",
+          "Orbit",
+          "Push"
+        ]
+      },
+      {
+        "name": "Strength",
+        "min": -32,
+        "max": 32,
+        "default": 6
+      }
+    ],
+    "notes": "The speed-weighted centroid drives a smoothed localized force. Radius is a percentage of the shorter grid dimension."
+  },
+  {
+    "idea": 106,
+    "category": "Motion analysis and selection",
+    "name": "Motion Islands",
+    "effort": "Stateful",
+    "controls": [
+      {
+        "name": "Similarity",
+        "min": 0.1,
+        "max": 32,
+        "default": 4
+      },
+      {
+        "name": "Min Region",
+        "min": 1,
+        "max": 1024,
+        "default": 4,
+        "unit": "blocks",
+        "integer": true
+      },
+      {
+        "name": "Region Trans",
+        "min": 0,
+        "max": 3,
+        "default": 0,
+        "integer": true,
+        "options": [
+          "Rotate",
+          "Invert Alternate",
+          "Pulse",
+          "Mean Flow"
+        ]
+      }
+    ],
+    "notes": "Four-connected components join vectors within Similarity distance. Regions below Minimum Region remain unchanged."
+  },
+  {
+    "idea": 107,
+    "category": "Motion analysis and selection",
+    "name": "Pan to Spin",
+    "effort": "Stateful",
+    "controls": [
+      {
+        "name": "Input Axis",
+        "min": 0,
+        "max": 2,
+        "default": 0,
+        "integer": true,
+        "options": [
+          "Horizontal",
+          "Vertical",
+          "Magnitude"
+        ]
+      },
+      {
+        "name": "Output Force",
+        "min": 0,
+        "max": 2,
+        "default": 0,
+        "integer": true,
+        "options": [
+          "Spin",
+          "Expand",
+          "Contract"
+        ]
+      },
+      {
+        "name": "Sens",
+        "min": 0,
+        "max": 4,
+        "default": 1
+      },
+      {
+        "name": "Response",
+        "min": 0,
+        "max": 100,
+        "default": 20,
+        "unit": "%"
+      }
+    ],
+    "notes": "A smoothed global input component drives rotational or radial motion about the canvas center."
+  },
+  {
+    "idea": 108,
+    "category": "Motion analysis and selection",
+    "name": "Motion Palette",
+    "effort": "Stateful",
+    "controls": [
+      {
+        "name": "Palette Size",
+        "min": 2,
+        "max": 16,
+        "default": 5,
+        "unit": "vectors",
+        "integer": true
+      },
+      {
+        "name": "Learn Speed",
+        "min": 0,
+        "max": 100,
+        "default": 10,
+        "unit": "%"
+      },
+      {
+        "name": "Assign",
+        "min": 0,
+        "max": 2,
+        "default": 0,
+        "integer": true,
+        "options": [
+          "Nearest Vector",
+          "Nearest Heading",
+          "Nearest Speed"
+        ]
+      }
+    ],
+    "notes": "Online vector clustering learns a compact palette. The Assign control selects the distance metric used for both learning and output."
+  },
+  {
+    "idea": 109,
+    "category": "Motion analysis and selection",
+    "name": "Ranked Motion",
+    "effort": "Stateful",
+    "controls": [
+      {
+        "name": "Fraction",
+        "min": 0,
+        "max": 100,
+        "default": 25,
+        "unit": "%"
+      },
+      {
+        "name": "Fast/Slow",
+        "min": 0,
+        "max": 1,
+        "default": 0,
+        "integer": true,
+        "options": [
+          "Fast",
+          "Slow"
+        ]
+      },
+      {
+        "name": "Gain",
+        "min": 0,
+        "max": 8,
+        "default": 2
+      },
+      {
+        "name": "Turn",
+        "min": -180,
+        "max": 180,
+        "default": 30,
+        "unit": "degrees"
+      }
+    ],
+    "notes": "A rank sort selects exactly the requested proportion of blocks; stable index ties make selection deterministic."
+  },
+  {
+    "idea": 110,
+    "category": "Transport and simulated forces",
+    "name": "Viscous Flow",
+    "effort": "Stateful",
+    "controls": [
+      {
+        "name": "Viscosity",
+        "min": 0,
+        "max": 100,
+        "default": 65,
+        "unit": "%"
+      },
+      {
+        "name": "Source Feed",
+        "min": 0,
+        "max": 100,
+        "default": 25,
+        "unit": "%"
+      },
+      {
+        "name": "Damping",
+        "min": 0,
+        "max": 100,
+        "default": 5,
+        "unit": "%"
+      },
+      {
+        "name": "Iters",
+        "min": 1,
+        "max": 8,
+        "default": 3,
+        "unit": "iterations",
+        "integer": true
+      }
+    ],
+    "notes": "Jacobi diffusion spreads retained motion. Source Feed adds current motion and Damping removes energy each processed frame."
+  },
+  {
+    "idea": 111,
+    "category": "Transport and simulated forces",
+    "name": "Advected Motion Memory",
+    "effort": "Stateful",
+    "controls": [
+      {
+        "name": "Transport",
+        "min": -4,
+        "max": 4,
+        "default": 1
+      },
+      {
+        "name": "Decay",
+        "min": 0,
+        "max": 100,
+        "default": 95,
+        "unit": "%"
+      },
+      {
+        "name": "Input Mix",
+        "min": 0,
+        "max": 100,
+        "default": 20,
+        "unit": "%"
+      }
+    ],
+    "notes": "Semi-Lagrangian backtracing transports retained vectors using live motion. Decay is retained history strength."
+  },
+  {
+    "idea": 125,
+    "category": "Spatial frequency and decomposition",
+    "name": "Flow Decompose",
+    "effort": "Stateful",
+    "controls": [
+      {
+        "name": "Rotation Gain",
+        "min": -200,
+        "max": 200,
+        "default": 100,
+        "unit": "%"
+      },
+      {
+        "name": "Expansion Gain",
+        "min": -200,
+        "max": 200,
+        "default": 0,
+        "unit": "%"
+      },
+      {
+        "name": "Global Gain",
+        "min": -200,
+        "max": 200,
+        "default": 100,
+        "unit": "%"
+      },
+      {
+        "name": "Solver Quality",
+        "min": 0,
+        "max": 2,
+        "default": 1,
+        "integer": true,
+        "options": [
+          "Low",
+          "Medium",
+          "High"
+        ]
+      }
+    ],
+    "notes": "A Jacobi Poisson solve separates potential (expanding) and solenoidal (rotating) flow; 8/24/64 iterations. Global translation is mixed separately."
+  }
+]

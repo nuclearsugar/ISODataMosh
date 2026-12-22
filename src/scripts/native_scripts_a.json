@@ -1,0 +1,2125 @@
+[
+  {
+    "idea": 1,
+    "category": "Direction and orientation",
+    "name": "Motion Compass",
+    "effort": "Direct",
+    "controls": [
+      {
+        "name": "Directions",
+        "min": 2,
+        "max": 32,
+        "default": 8,
+        "integer": true
+      },
+      {
+        "name": "Angle Offset",
+        "min": -360,
+        "max": 360,
+        "default": 0,
+        "unit": "deg"
+      }
+    ],
+    "notes": "Coordinates and neighborhoods refer to the motion-vector grid. Timing advances on processed frames."
+  },
+  {
+    "idea": 2,
+    "category": "Direction and orientation",
+    "name": "Vector Rotate",
+    "effort": "Direct",
+    "controls": [
+      {
+        "name": "Angle",
+        "min": -360,
+        "max": 360,
+        "default": 90,
+        "unit": "deg"
+      }
+    ],
+    "notes": "Coordinates and neighborhoods refer to the motion-vector grid. Timing advances on processed frames."
+  },
+  {
+    "idea": 3,
+    "category": "Direction and orientation",
+    "name": "Angle Fold",
+    "effort": "Direct",
+    "controls": [
+      {
+        "name": "Fold Angle",
+        "min": 1,
+        "max": 180,
+        "default": 45,
+        "unit": "deg"
+      },
+      {
+        "name": "Axis",
+        "min": -360,
+        "max": 360,
+        "default": 0,
+        "unit": "deg"
+      }
+    ],
+    "notes": "Coordinates and neighborhoods refer to the motion-vector grid. Timing advances on processed frames."
+  },
+  {
+    "idea": 4,
+    "category": "Direction and orientation",
+    "name": "Angle Multiply",
+    "effort": "Direct",
+    "controls": [
+      {
+        "name": "Angle Mult",
+        "min": -8,
+        "max": 8,
+        "default": 2
+      },
+      {
+        "name": "Offset",
+        "min": -360,
+        "max": 360,
+        "default": 0,
+        "unit": "deg"
+      }
+    ],
+    "notes": "Coordinates and neighborhoods refer to the motion-vector grid. Timing advances on processed frames."
+  },
+  {
+    "idea": 5,
+    "category": "Direction and orientation",
+    "name": "Radial / Tangent Motion",
+    "effort": "Direct",
+    "controls": [
+      {
+        "name": "Project Mode",
+        "min": 0,
+        "max": 1,
+        "default": 0,
+        "integer": true,
+        "options": [
+          "Radial",
+          "Tangent"
+        ]
+      },
+      {
+        "name": "Center X",
+        "min": -100,
+        "max": 100,
+        "default": 0,
+        "unit": "%"
+      },
+      {
+        "name": "Center Y",
+        "min": -100,
+        "max": 100,
+        "default": 0,
+        "unit": "%"
+      }
+    ],
+    "notes": "Coordinates and neighborhoods refer to the motion-vector grid. Timing advances on processed frames."
+  },
+  {
+    "idea": 6,
+    "category": "Direction and orientation",
+    "name": "Speed Turn",
+    "effort": "Direct",
+    "controls": [
+      {
+        "name": "Turn Amt",
+        "min": -360,
+        "max": 360,
+        "default": 180,
+        "unit": "deg"
+      },
+      {
+        "name": "Speed Range",
+        "min": 0.1,
+        "max": 128,
+        "default": 32,
+        "unit": "mv"
+      },
+      {
+        "name": "Curve",
+        "min": 0.1,
+        "max": 8,
+        "default": 1
+      }
+    ],
+    "notes": "Coordinates and neighborhoods refer to the motion-vector grid. Timing advances on processed frames."
+  },
+  {
+    "idea": 7,
+    "category": "Direction and orientation",
+    "name": "Dominant Heading",
+    "effort": "Stateful",
+    "controls": [
+      {
+        "name": "Heading Bins",
+        "min": 4,
+        "max": 64,
+        "default": 16,
+        "integer": true
+      },
+      {
+        "name": "Min Speed",
+        "min": 0,
+        "max": 64,
+        "default": 1,
+        "unit": "mv"
+      },
+      {
+        "name": "Temporal Smooth",
+        "min": 0,
+        "max": 99,
+        "default": 70,
+        "unit": "%"
+      }
+    ],
+    "notes": "Coordinates and neighborhoods refer to the motion-vector grid. Timing advances on processed frames."
+  },
+  {
+    "idea": 8,
+    "category": "Direction and orientation",
+    "name": "Heading Gate",
+    "effort": "Direct",
+    "controls": [
+      {
+        "name": "Heading",
+        "min": -360,
+        "max": 360,
+        "default": 0,
+        "unit": "deg"
+      },
+      {
+        "name": "Angular Width",
+        "min": 1,
+        "max": 360,
+        "default": 90,
+        "unit": "deg"
+      },
+      {
+        "name": "Strength",
+        "min": -200,
+        "max": 400,
+        "default": 100,
+        "unit": "%"
+      }
+    ],
+    "notes": "Strength changes only vectors within the selected directional sector; vectors outside it pass through."
+  },
+  {
+    "idea": 9,
+    "category": "Speed and response curves",
+    "name": "Speed Palette",
+    "effort": "Direct",
+    "controls": [
+      {
+        "name": "Levels",
+        "min": 2,
+        "max": 16,
+        "default": 5,
+        "integer": true
+      },
+      {
+        "name": "Max Speed",
+        "min": 1,
+        "max": 128,
+        "default": 32,
+        "unit": "mv"
+      },
+      {
+        "name": "Distribution",
+        "min": 0,
+        "max": 2,
+        "default": 0,
+        "integer": true,
+        "options": [
+          "Linear",
+          "Squared",
+          "Square Root"
+        ]
+      }
+    ],
+    "notes": "Coordinates and neighborhoods refer to the motion-vector grid. Timing advances on processed frames."
+  },
+  {
+    "idea": 11,
+    "category": "Speed and response curves",
+    "name": "Speed Inversion",
+    "effort": "Direct",
+    "controls": [
+      {
+        "name": "Speed Ceiling",
+        "min": 1,
+        "max": 128,
+        "default": 32,
+        "unit": "mv"
+      },
+      {
+        "name": "Curve",
+        "min": 0.1,
+        "max": 8,
+        "default": 1
+      },
+      {
+        "name": "Min Input",
+        "min": 0,
+        "max": 32,
+        "default": 0.5,
+        "unit": "mv"
+      }
+    ],
+    "notes": "Coordinates and neighborhoods refer to the motion-vector grid. Timing advances on processed frames."
+  },
+  {
+    "idea": 12,
+    "category": "Speed and response curves",
+    "name": "Constant Speed",
+    "effort": "Direct",
+    "controls": [
+      {
+        "name": "Target Speed",
+        "min": 0,
+        "max": 128,
+        "default": 16,
+        "unit": "mv"
+      },
+      {
+        "name": "Min Input",
+        "min": 0,
+        "max": 32,
+        "default": 0.5,
+        "unit": "mv"
+      }
+    ],
+    "notes": "Coordinates and neighborhoods refer to the motion-vector grid. Timing advances on processed frames."
+  },
+  {
+    "idea": 13,
+    "category": "Speed and response curves",
+    "name": "Speed Fold",
+    "effort": "Direct",
+    "controls": [
+      {
+        "name": "Period",
+        "min": 0.1,
+        "max": 128,
+        "default": 16,
+        "unit": "mv"
+      },
+      {
+        "name": "Depth",
+        "min": 0,
+        "max": 128,
+        "default": 32,
+        "unit": "mv"
+      },
+      {
+        "name": "Phase",
+        "min": 0,
+        "max": 100,
+        "default": 0,
+        "unit": "%"
+      }
+    ],
+    "notes": "Coordinates and neighborhoods refer to the motion-vector grid. Timing advances on processed frames."
+  },
+  {
+    "idea": 15,
+    "category": "Speed and response curves",
+    "name": "Speed Window",
+    "effort": "Direct",
+    "controls": [
+      {
+        "name": "Min Speed",
+        "min": 0,
+        "max": 128,
+        "default": 4,
+        "unit": "mv"
+      },
+      {
+        "name": "Max Speed",
+        "min": 0,
+        "max": 128,
+        "default": 24,
+        "unit": "mv"
+      },
+      {
+        "name": "Softness",
+        "min": 0,
+        "max": 64,
+        "default": 4,
+        "unit": "mv"
+      },
+      {
+        "name": "Gain",
+        "min": -400,
+        "max": 400,
+        "default": 200,
+        "unit": "%"
+      }
+    ],
+    "notes": "Coordinates and neighborhoods refer to the motion-vector grid. Timing advances on processed frames."
+  },
+  {
+    "idea": 16,
+    "category": "Speed and response curves",
+    "name": "Speed Rank Remap",
+    "effort": "Stateful",
+    "controls": [
+      {
+        "name": "Output Speed",
+        "min": 0,
+        "max": 128,
+        "default": 32,
+        "unit": "mv"
+      },
+      {
+        "name": "Rank Curve",
+        "min": 0.1,
+        "max": 8,
+        "default": 1
+      },
+      {
+        "name": "Histogram",
+        "min": 0,
+        "max": 99,
+        "default": 70,
+        "unit": "%"
+      }
+    ],
+    "notes": "Coordinates and neighborhoods refer to the motion-vector grid. Timing advances on processed frames."
+  },
+  {
+    "idea": 17,
+    "category": "Localized force fields",
+    "name": "Vortex",
+    "effort": "Direct",
+    "controls": [
+      {
+        "name": "Center X",
+        "min": -100,
+        "max": 100,
+        "default": 0,
+        "unit": "%"
+      },
+      {
+        "name": "Center Y",
+        "min": -100,
+        "max": 100,
+        "default": 0,
+        "unit": "%"
+      },
+      {
+        "name": "Radius",
+        "min": 1,
+        "max": 150,
+        "default": 30,
+        "unit": "%"
+      },
+      {
+        "name": "Spin",
+        "min": -128,
+        "max": 128,
+        "default": 16,
+        "unit": "mv"
+      },
+      {
+        "name": "Falloff",
+        "min": 0.1,
+        "max": 8,
+        "default": 1.5
+      }
+    ],
+    "notes": "Coordinates and neighborhoods refer to the motion-vector grid. Timing advances on processed frames."
+  },
+  {
+    "idea": 18,
+    "category": "Localized force fields",
+    "name": "Spiral Drain",
+    "effort": "Direct",
+    "controls": [
+      {
+        "name": "Center X",
+        "min": -100,
+        "max": 100,
+        "default": 0,
+        "unit": "%"
+      },
+      {
+        "name": "Center Y",
+        "min": -100,
+        "max": 100,
+        "default": 0,
+        "unit": "%"
+      },
+      {
+        "name": "Radius",
+        "min": 1,
+        "max": 150,
+        "default": 60,
+        "unit": "%"
+      },
+      {
+        "name": "Pull",
+        "min": -128,
+        "max": 128,
+        "default": 16,
+        "unit": "mv"
+      },
+      {
+        "name": "Spin",
+        "min": -128,
+        "max": 128,
+        "default": 12,
+        "unit": "mv"
+      }
+    ],
+    "notes": "Coordinates and neighborhoods refer to the motion-vector grid. Timing advances on processed frames."
+  },
+  {
+    "idea": 19,
+    "category": "Localized force fields",
+    "name": "Vortex Lattice",
+    "effort": "Direct",
+    "controls": [
+      {
+        "name": "Vortex Count",
+        "min": 1,
+        "max": 64,
+        "default": 12,
+        "integer": true
+      },
+      {
+        "name": "Spacing",
+        "min": 2,
+        "max": 100,
+        "default": 25,
+        "unit": "%"
+      },
+      {
+        "name": "Radius",
+        "min": 1,
+        "max": 150,
+        "default": 25,
+        "unit": "%"
+      },
+      {
+        "name": "Spin Pattern",
+        "min": 0,
+        "max": 2,
+        "default": 0,
+        "integer": true,
+        "options": [
+          "Alternating",
+          "Clockwise",
+          "Counterclockwise"
+        ]
+      }
+    ],
+    "notes": "Up to 64 deterministic lattice vortices. Alternating spin makes neighboring cells counter-rotate."
+  },
+  {
+    "idea": 21,
+    "category": "Localized force fields",
+    "name": "Dipole",
+    "effort": "Direct",
+    "controls": [
+      {
+        "name": "Pole Separation",
+        "min": 1,
+        "max": 150,
+        "default": 50,
+        "unit": "%"
+      },
+      {
+        "name": "Angle",
+        "min": -360,
+        "max": 360,
+        "default": 0,
+        "unit": "deg"
+      },
+      {
+        "name": "Strength",
+        "min": -128,
+        "max": 128,
+        "default": 16,
+        "unit": "mv"
+      },
+      {
+        "name": "Falloff",
+        "min": 0.1,
+        "max": 6,
+        "default": 1.5
+      }
+    ],
+    "notes": "Coordinates and neighborhoods refer to the motion-vector grid. Timing advances on processed frames."
+  },
+  {
+    "idea": 22,
+    "category": "Localized force fields",
+    "name": "Orbit Attractor",
+    "effort": "Direct",
+    "controls": [
+      {
+        "name": "Center X",
+        "min": -100,
+        "max": 100,
+        "default": 0,
+        "unit": "%"
+      },
+      {
+        "name": "Center Y",
+        "min": -100,
+        "max": 100,
+        "default": 0,
+        "unit": "%"
+      },
+      {
+        "name": "Orbit Radius",
+        "min": 1,
+        "max": 150,
+        "default": 30,
+        "unit": "%"
+      },
+      {
+        "name": "Capture Str",
+        "min": 0,
+        "max": 64,
+        "default": 16,
+        "unit": "mv"
+      },
+      {
+        "name": "Orbit Speed",
+        "min": -128,
+        "max": 128,
+        "default": 12,
+        "unit": "mv"
+      }
+    ],
+    "notes": "Coordinates and neighborhoods refer to the motion-vector grid. Timing advances on processed frames."
+  },
+  {
+    "idea": 24,
+    "category": "Localized force fields",
+    "name": "Tunnel Bands",
+    "effort": "Direct",
+    "controls": [
+      {
+        "name": "Center X",
+        "min": -100,
+        "max": 100,
+        "default": 0,
+        "unit": "%"
+      },
+      {
+        "name": "Center Y",
+        "min": -100,
+        "max": 100,
+        "default": 0,
+        "unit": "%"
+      },
+      {
+        "name": "Ring Spacing",
+        "min": 1,
+        "max": 100,
+        "default": 20,
+        "unit": "%"
+      },
+      {
+        "name": "Strength",
+        "min": -128,
+        "max": 128,
+        "default": 16,
+        "unit": "mv"
+      },
+      {
+        "name": "Phase",
+        "min": -360,
+        "max": 360,
+        "default": 0,
+        "unit": "deg"
+      }
+    ],
+    "notes": "Coordinates and neighborhoods refer to the motion-vector grid. Timing advances on processed frames."
+  },
+  {
+    "idea": 26,
+    "category": "Regions and seams",
+    "name": "Checker Counterflow",
+    "effort": "Direct",
+    "controls": [
+      {
+        "name": "Tile Size",
+        "min": 1,
+        "max": 64,
+        "default": 8,
+        "unit": "blocks",
+        "integer": true
+      },
+      {
+        "name": "Counterflow",
+        "min": 0,
+        "max": 3,
+        "default": 0,
+        "integer": true,
+        "options": [
+          "Invert",
+          "Flip X",
+          "Flip Y",
+          "Quarter Turn"
+        ]
+      },
+      {
+        "name": "Offset",
+        "min": -64,
+        "max": 64,
+        "default": 0,
+        "unit": "blocks"
+      }
+    ],
+    "notes": "Coordinates and neighborhoods refer to the motion-vector grid. Timing advances on processed frames."
+  },
+  {
+    "idea": 27,
+    "category": "Regions and seams",
+    "name": "Stripe Conveyor",
+    "effort": "Direct",
+    "controls": [
+      {
+        "name": "Band Width",
+        "min": 1,
+        "max": 64,
+        "default": 8,
+        "unit": "blocks",
+        "integer": true
+      },
+      {
+        "name": "Angle",
+        "min": -360,
+        "max": 360,
+        "default": 0,
+        "unit": "deg"
+      },
+      {
+        "name": "Speed",
+        "min": -128,
+        "max": 128,
+        "default": 16,
+        "unit": "mv"
+      },
+      {
+        "name": "Alternation",
+        "min": 0,
+        "max": 100,
+        "default": 100,
+        "unit": "%"
+      }
+    ],
+    "notes": "Coordinates and neighborhoods refer to the motion-vector grid. Timing advances on processed frames."
+  },
+  {
+    "idea": 30,
+    "category": "Regions and seams",
+    "name": "Tile Spin",
+    "effort": "Direct",
+    "controls": [
+      {
+        "name": "Tile Size",
+        "min": 1,
+        "max": 64,
+        "default": 8,
+        "unit": "blocks",
+        "integer": true
+      },
+      {
+        "name": "Spin",
+        "min": -128,
+        "max": 128,
+        "default": 16,
+        "unit": "mv"
+      },
+      {
+        "name": "Spin Pattern",
+        "min": 0,
+        "max": 2,
+        "default": 0,
+        "integer": true,
+        "options": [
+          "Alternating",
+          "Clockwise",
+          "Counterclockwise"
+        ]
+      },
+      {
+        "name": "Edge Fade",
+        "min": 0,
+        "max": 100,
+        "default": 25,
+        "unit": "%"
+      }
+    ],
+    "notes": "Coordinates and neighborhoods refer to the motion-vector grid. Timing advances on processed frames."
+  },
+  {
+    "idea": 31,
+    "category": "Regions and seams",
+    "name": "Fault Lines",
+    "effort": "Direct",
+    "controls": [
+      {
+        "name": "Line Count",
+        "min": 1,
+        "max": 32,
+        "default": 6,
+        "integer": true
+      },
+      {
+        "name": "Angle",
+        "min": -360,
+        "max": 360,
+        "default": 0,
+        "unit": "deg"
+      },
+      {
+        "name": "Slip",
+        "min": -128,
+        "max": 128,
+        "default": 16,
+        "unit": "mv"
+      },
+      {
+        "name": "Seam Width",
+        "min": 0,
+        "max": 30,
+        "default": 4,
+        "unit": "%"
+      }
+    ],
+    "notes": "Coordinates and neighborhoods refer to the motion-vector grid. Timing advances on processed frames."
+  },
+  {
+    "idea": 32,
+    "category": "Regions and seams",
+    "name": "Adaptive Motion Tiles",
+    "effort": "Stateful",
+    "controls": [
+      {
+        "name": "Min Tile",
+        "min": 1,
+        "max": 16,
+        "default": 2,
+        "unit": "blocks",
+        "integer": true
+      },
+      {
+        "name": "Max Tile",
+        "min": 1,
+        "max": 64,
+        "default": 16,
+        "unit": "blocks",
+        "integer": true
+      },
+      {
+        "name": "Variance Thresh",
+        "min": 0,
+        "max": 4096,
+        "default": 16,
+        "unit": "mv squared"
+      }
+    ],
+    "notes": "A variance-tested quadtree divides busy tiles recursively, down to Minimum Tile. Maximum Tile sets the root tile size."
+  },
+  {
+    "idea": 36,
+    "category": "Spatial routing",
+    "name": "Field Scroll",
+    "effort": "Stateful",
+    "controls": [
+      {
+        "name": "Scroll X",
+        "min": -8,
+        "max": 8,
+        "default": 0.25,
+        "unit": "blocks/frame"
+      },
+      {
+        "name": "Scroll Y",
+        "min": -8,
+        "max": 8,
+        "default": 0,
+        "unit": "blocks/frame"
+      },
+      {
+        "name": "Address Mode",
+        "min": 0,
+        "max": 2,
+        "default": 0,
+        "integer": true,
+        "options": [
+          "Wrap",
+          "Clamp",
+          "Mirror"
+        ]
+      },
+      {
+        "name": "Interp",
+        "min": 0,
+        "max": 1,
+        "default": 1,
+        "integer": true,
+        "options": [
+          "Nearest",
+          "Linear"
+        ]
+      }
+    ],
+    "notes": "Scroll X/Y accumulate in blocks per processed active frame. Mirror addresses reflect at the grid edges."
+  },
+  {
+    "idea": 39,
+    "category": "Spatial routing",
+    "name": "Heading Transplant",
+    "effort": "Stateful",
+    "controls": [
+      {
+        "name": "Heading Donor",
+        "min": -100,
+        "max": 100,
+        "default": 25,
+        "unit": "%"
+      },
+      {
+        "name": "Speed Donor",
+        "min": -100,
+        "max": 100,
+        "default": -25,
+        "unit": "%"
+      }
+    ],
+    "notes": "Heading Donor offsets the direction source horizontally; Speed Donor offsets the speed source vertically. Both offsets are percentages of their grid dimension."
+  },
+  {
+    "idea": 40,
+    "category": "Spatial routing",
+    "name": "Motion Relay",
+    "effort": "Stateful",
+    "controls": [
+      {
+        "name": "Cell Size",
+        "min": 1,
+        "max": 64,
+        "default": 8,
+        "unit": "blocks",
+        "integer": true
+      },
+      {
+        "name": "Relay Dir",
+        "min": 0,
+        "max": 3,
+        "default": 0,
+        "integer": true,
+        "options": [
+          "Right",
+          "Left",
+          "Down",
+          "Up"
+        ]
+      },
+      {
+        "name": "Retention",
+        "min": 0,
+        "max": 100,
+        "default": 85,
+        "unit": "%"
+      }
+    ],
+    "notes": "The strongest current gesture or retained previous-cell motion propagates to the neighboring cell each processed frame."
+  },
+  {
+    "idea": 41,
+    "category": "Spatial routing",
+    "name": "Motion Sort",
+    "effort": "Stateful",
+    "controls": [
+      {
+        "name": "Region Size",
+        "min": 1,
+        "max": 32,
+        "default": 8,
+        "unit": "blocks",
+        "integer": true
+      },
+      {
+        "name": "Sort Key",
+        "min": 0,
+        "max": 3,
+        "default": 0,
+        "integer": true,
+        "options": [
+          "Speed",
+          "Heading",
+          "X",
+          "Y"
+        ]
+      }
+    ],
+    "notes": "Coordinates and neighborhoods refer to the motion-vector grid. Timing advances on processed frames."
+  },
+  {
+    "idea": 42,
+    "category": "Spatial routing",
+    "name": "Motion Weave",
+    "effort": "Stateful",
+    "controls": [
+      {
+        "name": "Weave Size",
+        "min": 1,
+        "max": 64,
+        "default": 8,
+        "unit": "blocks",
+        "integer": true
+      },
+      {
+        "name": "Pattern",
+        "min": 0,
+        "max": 2,
+        "default": 0,
+        "integer": true,
+        "options": [
+          "Checker",
+          "Rows",
+          "Columns"
+        ]
+      },
+      {
+        "name": "Donor Offset",
+        "min": -100,
+        "max": 100,
+        "default": 25,
+        "unit": "%"
+      }
+    ],
+    "notes": "Coordinates and neighborhoods refer to the motion-vector grid. Timing advances on processed frames."
+  },
+  {
+    "idea": 43,
+    "category": "Coordinate remapping",
+    "name": "Motion Magnifier",
+    "effort": "Stateful",
+    "controls": [
+      {
+        "name": "Center X",
+        "min": -100,
+        "max": 100,
+        "default": 0,
+        "unit": "%"
+      },
+      {
+        "name": "Center Y",
+        "min": -100,
+        "max": 100,
+        "default": 0,
+        "unit": "%"
+      },
+      {
+        "name": "Field Scale",
+        "min": 0.125,
+        "max": 8,
+        "default": 2
+      },
+      {
+        "name": "Mag Mode",
+        "min": 0,
+        "max": 2,
+        "default": 0,
+        "integer": true,
+        "options": [
+          "Preserve",
+          "Scale",
+          "Inverse Scale"
+        ]
+      }
+    ],
+    "notes": "Coordinates and neighborhoods refer to the motion-vector grid. Timing advances on processed frames."
+  },
+  {
+    "idea": 44,
+    "category": "Coordinate remapping",
+    "name": "Motion Kaleidoscope",
+    "effort": "Stateful",
+    "controls": [
+      {
+        "name": "Segments",
+        "min": 2,
+        "max": 32,
+        "default": 8,
+        "integer": true
+      },
+      {
+        "name": "Center X",
+        "min": -100,
+        "max": 100,
+        "default": 0,
+        "unit": "%"
+      },
+      {
+        "name": "Center Y",
+        "min": -100,
+        "max": 100,
+        "default": 0,
+        "unit": "%"
+      },
+      {
+        "name": "Rotation",
+        "min": -360,
+        "max": 360,
+        "default": 0,
+        "unit": "deg"
+      }
+    ],
+    "notes": "Coordinates and neighborhoods refer to the motion-vector grid. Timing advances on processed frames."
+  },
+  {
+    "idea": 45,
+    "category": "Coordinate remapping",
+    "name": "Address Scramble",
+    "effort": "Stateful",
+    "controls": [
+      {
+        "name": "Address Bits",
+        "min": 1,
+        "max": 9,
+        "default": 4,
+        "integer": true
+      },
+      {
+        "name": "Scramble Amt",
+        "min": 0,
+        "max": 100,
+        "default": 100,
+        "unit": "%"
+      },
+      {
+        "name": "Tile Limit",
+        "min": 1,
+        "max": 512,
+        "default": 32,
+        "unit": "blocks",
+        "integer": true
+      }
+    ],
+    "notes": "Address bits are XOR-scrambled within Tile Limit. Addresses stay within the original tile, including partial edge tiles."
+  },
+  {
+    "idea": 46,
+    "category": "Coordinate remapping",
+    "name": "Polar Field Remap",
+    "effort": "Stateful",
+    "controls": [
+      {
+        "name": "Center X",
+        "min": -100,
+        "max": 100,
+        "default": 0,
+        "unit": "%"
+      },
+      {
+        "name": "Center Y",
+        "min": -100,
+        "max": 100,
+        "default": 0,
+        "unit": "%"
+      },
+      {
+        "name": "Radial Scale",
+        "min": 0.125,
+        "max": 8,
+        "default": 1
+      },
+      {
+        "name": "Angular Repeats",
+        "min": 1,
+        "max": 16,
+        "default": 2,
+        "integer": true
+      }
+    ],
+    "notes": "Coordinates and neighborhoods refer to the motion-vector grid. Timing advances on processed frames."
+  },
+  {
+    "idea": 48,
+    "category": "Coordinate remapping",
+    "name": "Recursive Motion Tiles",
+    "effort": "Stateful",
+    "controls": [
+      {
+        "name": "Depth",
+        "min": 1,
+        "max": 6,
+        "default": 3,
+        "integer": true
+      },
+      {
+        "name": "Tile Scale",
+        "min": 1.25,
+        "max": 8,
+        "default": 2
+      },
+      {
+        "name": "Level Balance",
+        "min": 0,
+        "max": 100,
+        "default": 50,
+        "unit": "%"
+      }
+    ],
+    "notes": "Coordinates and neighborhoods refer to the motion-vector grid. Timing advances on processed frames."
+  },
+  {
+    "idea": 49,
+    "category": "Neighborhood processing",
+    "name": "Spatial Smear",
+    "effort": "Stateful",
+    "controls": [
+      {
+        "name": "Radius",
+        "min": 1,
+        "max": 32,
+        "default": 4,
+        "unit": "blocks",
+        "integer": true
+      },
+      {
+        "name": "Direction",
+        "min": -360,
+        "max": 360,
+        "default": 0,
+        "unit": "deg"
+      },
+      {
+        "name": "Anisotropy",
+        "min": 0,
+        "max": 100,
+        "default": 50,
+        "unit": "%"
+      }
+    ],
+    "notes": "Coordinates and neighborhoods refer to the motion-vector grid. Timing advances on processed frames."
+  },
+  {
+    "idea": 50,
+    "category": "Neighborhood processing",
+    "name": "Vector Median",
+    "effort": "Stateful",
+    "controls": [
+      {
+        "name": "Radius",
+        "min": 1,
+        "max": 3,
+        "default": 1,
+        "unit": "blocks",
+        "integer": true
+      },
+      {
+        "name": "Median Mode",
+        "min": 0,
+        "max": 1,
+        "default": 0,
+        "integer": true,
+        "options": [
+          "Vector",
+          "Components"
+        ]
+      }
+    ],
+    "notes": "Radius is limited to 3 blocks. Vector mode chooses the actual neighbor minimizing aggregate L1 vector distance; Components takes separate component medians."
+  },
+  {
+    "idea": 51,
+    "category": "Neighborhood processing",
+    "name": "Motion Contour",
+    "effort": "Stateful",
+    "controls": [
+      {
+        "name": "Contour Source",
+        "min": 0,
+        "max": 2,
+        "default": 0,
+        "integer": true,
+        "options": [
+          "Speed",
+          "Direction",
+          "Vector Difference"
+        ]
+      },
+      {
+        "name": "Width",
+        "min": 1,
+        "max": 8,
+        "default": 1,
+        "unit": "blocks",
+        "integer": true
+      },
+      {
+        "name": "Direction",
+        "min": 0,
+        "max": 1,
+        "default": 0,
+        "integer": true,
+        "options": [
+          "Normal",
+          "Tangent"
+        ]
+      },
+      {
+        "name": "Strength",
+        "min": -128,
+        "max": 128,
+        "default": 16,
+        "unit": "mv"
+      }
+    ],
+    "notes": "Coordinates and neighborhoods refer to the motion-vector grid. Timing advances on processed frames."
+  },
+  {
+    "idea": 52,
+    "category": "Neighborhood processing",
+    "name": "Curl Boost",
+    "effort": "Stateful",
+    "controls": [
+      {
+        "name": "Curl Amt",
+        "min": -8,
+        "max": 8,
+        "default": 2
+      },
+      {
+        "name": "Radius",
+        "min": 1,
+        "max": 16,
+        "default": 2,
+        "unit": "blocks",
+        "integer": true
+      },
+      {
+        "name": "Thresh",
+        "min": 0,
+        "max": 32,
+        "default": 0.5,
+        "unit": "mv/block"
+      }
+    ],
+    "notes": "Vorticity confinement uses the local curl and the gradient of its magnitude to strengthen localized eddies. Uniform straight flow is unchanged."
+  },
+  {
+    "idea": 53,
+    "category": "Neighborhood processing",
+    "name": "Divergence Shape",
+    "effort": "Stateful",
+    "controls": [
+      {
+        "name": "Compression",
+        "min": -8,
+        "max": 8,
+        "default": 2
+      },
+      {
+        "name": "Expansion",
+        "min": -8,
+        "max": 8,
+        "default": 2
+      },
+      {
+        "name": "Radius",
+        "min": 1,
+        "max": 16,
+        "default": 2,
+        "unit": "blocks",
+        "integer": true
+      },
+      {
+        "name": "Limit",
+        "min": 1,
+        "max": 128,
+        "default": 32,
+        "unit": "mv"
+      }
+    ],
+    "notes": "Compression and Expansion separately scale the pressure-like gradient around negative and positive local divergence. Limit bounds the added force."
+  },
+  {
+    "idea": 54,
+    "category": "Neighborhood processing",
+    "name": "Coherent Motion",
+    "effort": "Stateful",
+    "controls": [
+      {
+        "name": "Radius",
+        "min": 1,
+        "max": 32,
+        "default": 3,
+        "unit": "blocks",
+        "integer": true
+      },
+      {
+        "name": "Cohe Thresh",
+        "min": 0,
+        "max": 100,
+        "default": 50,
+        "unit": "%"
+      },
+      {
+        "name": "Invert",
+        "min": 0,
+        "max": 1,
+        "default": 0,
+        "integer": true,
+        "options": [
+          "Off",
+          "On"
+        ]
+      }
+    ],
+    "notes": "Coordinates and neighborhoods refer to the motion-vector grid. Timing advances on processed frames."
+  },
+  {
+    "idea": 55,
+    "category": "Neighborhood processing",
+    "name": "Motion Spread",
+    "effort": "Stateful",
+    "controls": [
+      {
+        "name": "Radius",
+        "min": 1,
+        "max": 16,
+        "default": 2,
+        "unit": "blocks",
+        "integer": true
+      },
+      {
+        "name": "Spread Amt",
+        "min": 0,
+        "max": 100,
+        "default": 100,
+        "unit": "%"
+      },
+      {
+        "name": "Decay",
+        "min": 0,
+        "max": 100,
+        "default": 10,
+        "unit": "%"
+      },
+      {
+        "name": "Iters",
+        "min": 1,
+        "max": 8,
+        "default": 1,
+        "integer": true
+      }
+    ],
+    "notes": "Separable sliding maxima propagate the strongest nearby vector with per-iteration decay."
+  },
+  {
+    "idea": 56,
+    "category": "Neighborhood processing",
+    "name": "Motion Erode",
+    "effort": "Stateful",
+    "controls": [
+      {
+        "name": "Radius",
+        "min": 1,
+        "max": 16,
+        "default": 2,
+        "unit": "blocks",
+        "integer": true
+      },
+      {
+        "name": "Thresh",
+        "min": 0,
+        "max": 64,
+        "default": 4,
+        "unit": "mv"
+      },
+      {
+        "name": "Softness",
+        "min": 0,
+        "max": 32,
+        "default": 2,
+        "unit": "mv"
+      }
+    ],
+    "notes": "Coordinates and neighborhoods refer to the motion-vector grid. Timing advances on processed frames."
+  },
+  {
+    "idea": 57,
+    "category": "Neighborhood processing",
+    "name": "Local Motion Contrast",
+    "effort": "Stateful",
+    "controls": [
+      {
+        "name": "Radius",
+        "min": 1,
+        "max": 32,
+        "default": 4,
+        "unit": "blocks",
+        "integer": true
+      },
+      {
+        "name": "Contrast",
+        "min": -4,
+        "max": 8,
+        "default": 2
+      },
+      {
+        "name": "Base Motion",
+        "min": 0,
+        "max": 100,
+        "default": 100,
+        "unit": "%"
+      }
+    ],
+    "notes": "Coordinates and neighborhoods refer to the motion-vector grid. Timing advances on processed frames."
+  },
+  {
+    "idea": 58,
+    "category": "Noise and traveling waves",
+    "name": "Coherent Noise",
+    "effort": "Direct",
+    "controls": [
+      {
+        "name": "Scale",
+        "min": 1,
+        "max": 128,
+        "default": 16,
+        "unit": "blocks"
+      },
+      {
+        "name": "Strength",
+        "min": -128,
+        "max": 128,
+        "default": 16,
+        "unit": "mv"
+      },
+      {
+        "name": "Evolution",
+        "min": 0,
+        "max": 4,
+        "default": 0.1,
+        "unit": "rate"
+      },
+      {
+        "name": "Octaves",
+        "min": 1,
+        "max": 6,
+        "default": 3,
+        "integer": true
+      }
+    ],
+    "notes": "Smooth deterministic three-dimensional value noise with bounded fractal octaves."
+  },
+  {
+    "idea": 59,
+    "category": "Noise and traveling waves",
+    "name": "Curl Noise",
+    "effort": "Direct",
+    "controls": [
+      {
+        "name": "Scale",
+        "min": 1,
+        "max": 128,
+        "default": 16,
+        "unit": "blocks"
+      },
+      {
+        "name": "Strength",
+        "min": -128,
+        "max": 128,
+        "default": 16,
+        "unit": "mv"
+      },
+      {
+        "name": "Evolution",
+        "min": 0,
+        "max": 4,
+        "default": 0.1,
+        "unit": "rate"
+      },
+      {
+        "name": "Detail",
+        "min": 1,
+        "max": 6,
+        "default": 3,
+        "integer": true
+      }
+    ],
+    "notes": "The perpendicular spatial gradient of a smooth noise potential produces divergence-free local currents."
+  },
+  {
+    "idea": 60,
+    "category": "Noise and traveling waves",
+    "name": "Cell Boundary Flow",
+    "effort": "Stateful",
+    "controls": [
+      {
+        "name": "Cell Scale",
+        "min": 1,
+        "max": 64,
+        "default": 12,
+        "unit": "blocks",
+        "integer": true
+      },
+      {
+        "name": "Border Width",
+        "min": 0.1,
+        "max": 12,
+        "default": 2,
+        "unit": "blocks"
+      },
+      {
+        "name": "Flow Speed",
+        "min": -128,
+        "max": 128,
+        "default": 16,
+        "unit": "mv"
+      },
+      {
+        "name": "Cell Drift",
+        "min": 0,
+        "max": 4,
+        "default": 0.2,
+        "unit": "blocks/frame"
+      }
+    ],
+    "notes": "A moving 3 by 3 cellular-neighbor search estimates irregular cell borders and adds tangential flow near them."
+  },
+  {
+    "idea": 61,
+    "category": "Noise and traveling waves",
+    "name": "Band Noise",
+    "effort": "Stateful",
+    "controls": [
+      {
+        "name": "Band Width",
+        "min": 1,
+        "max": 64,
+        "default": 8,
+        "unit": "blocks",
+        "integer": true
+      },
+      {
+        "name": "Axis",
+        "min": 0,
+        "max": 1,
+        "default": 0,
+        "integer": true,
+        "options": [
+          "Horizontal",
+          "Vertical"
+        ]
+      },
+      {
+        "name": "Amount",
+        "min": -128,
+        "max": 128,
+        "default": 16,
+        "unit": "mv"
+      },
+      {
+        "name": "Hold",
+        "min": 1,
+        "max": 240,
+        "default": 10,
+        "unit": "frames",
+        "integer": true
+      },
+      {
+        "name": "Evolution",
+        "min": 0,
+        "max": 100,
+        "default": 50,
+        "unit": "%"
+      }
+    ],
+    "notes": "Hold/Evolution is exposed as Hold (frames) and Evolution (interpolation between successive band noise states)."
+  },
+  {
+    "idea": 62,
+    "category": "Noise and traveling waves",
+    "name": "Traveling Ripple",
+    "effort": "Stateful",
+    "controls": [
+      {
+        "name": "Wavelength",
+        "min": 1,
+        "max": 128,
+        "default": 16,
+        "unit": "blocks"
+      },
+      {
+        "name": "Travel Speed",
+        "min": -8,
+        "max": 8,
+        "default": 0.5,
+        "unit": "blocks/frame"
+      },
+      {
+        "name": "Dir",
+        "min": -360,
+        "max": 360,
+        "default": 0,
+        "unit": "deg"
+      },
+      {
+        "name": "Strength",
+        "min": -128,
+        "max": 128,
+        "default": 16,
+        "unit": "mv"
+      },
+      {
+        "name": "Wave Mode",
+        "min": 0,
+        "max": 1,
+        "default": 0,
+        "integer": true,
+        "options": [
+          "Planar",
+          "Radial"
+        ]
+      }
+    ],
+    "notes": "Wave Mode selects planar motion or radial ripples around the frame center."
+  },
+  {
+    "idea": 63,
+    "category": "Noise and traveling waves",
+    "name": "Wave Interference",
+    "effort": "Stateful",
+    "controls": [
+      {
+        "name": "Wave Count",
+        "min": 2,
+        "max": 8,
+        "default": 3,
+        "integer": true
+      },
+      {
+        "name": "Angle Spread",
+        "min": 0,
+        "max": 360,
+        "default": 90,
+        "unit": "deg"
+      },
+      {
+        "name": "Freq Ratio",
+        "min": 0.125,
+        "max": 4,
+        "default": 1.5
+      },
+      {
+        "name": "Strength",
+        "min": -128,
+        "max": 128,
+        "default": 16,
+        "unit": "mv"
+      }
+    ],
+    "notes": "Coordinates and neighborhoods refer to the motion-vector grid. Timing advances on processed frames."
+  },
+  {
+    "idea": 65,
+    "category": "Digital vector corruption",
+    "name": "Vector XOR",
+    "effort": "Direct",
+    "controls": [
+      {
+        "name": "Bit Pos",
+        "min": 0,
+        "max": 7,
+        "default": 3,
+        "integer": true
+      },
+      {
+        "name": "Bit Mask",
+        "min": 1,
+        "max": 255,
+        "default": 1,
+        "integer": true
+      }
+    ],
+    "notes": "Bit operations use explicit signed 8-bit two's-complement vectors before the codec's normal overflow handling."
+  },
+  {
+    "idea": 66,
+    "category": "Digital vector corruption",
+    "name": "Bit Permutation",
+    "effort": "Direct",
+    "controls": [
+      {
+        "name": "Bit Order",
+        "min": 0,
+        "max": 3,
+        "default": 0,
+        "integer": true,
+        "options": [
+          "Reverse",
+          "Rotate Left",
+          "Rotate Right",
+          "Adjacent Swap"
+        ]
+      },
+      {
+        "name": "Bit Range",
+        "min": 2,
+        "max": 8,
+        "default": 6,
+        "integer": true
+      }
+    ],
+    "notes": "Only the low Bit Range bits are permuted; the remaining bits retain their original value."
+  },
+  {
+    "idea": 67,
+    "category": "Digital vector corruption",
+    "name": "Stuck Bit Patches",
+    "effort": "Direct",
+    "controls": [
+      {
+        "name": "Fault Density",
+        "min": 0,
+        "max": 100,
+        "default": 25,
+        "unit": "%"
+      },
+      {
+        "name": "Cell Size",
+        "min": 1,
+        "max": 64,
+        "default": 8,
+        "unit": "blocks",
+        "integer": true
+      },
+      {
+        "name": "Fault Bit",
+        "min": 0,
+        "max": 7,
+        "default": 4,
+        "integer": true
+      }
+    ],
+    "notes": "Coordinates and neighborhoods refer to the motion-vector grid. Timing advances on processed frames."
+  },
+  {
+    "idea": 68,
+    "category": "Digital vector corruption",
+    "name": "Carry Bleed",
+    "effort": "Direct",
+    "controls": [
+      {
+        "name": "Carry Thresh",
+        "min": 1,
+        "max": 64,
+        "default": 8,
+        "unit": "mv"
+      },
+      {
+        "name": "Axis Coupling",
+        "min": -4,
+        "max": 4,
+        "default": 1
+      }
+    ],
+    "notes": "Coordinates and neighborhoods refer to the motion-vector grid. Timing advances on processed frames."
+  },
+  {
+    "idea": 69,
+    "category": "Digital vector corruption",
+    "name": "Vector Wrap",
+    "effort": "Direct",
+    "controls": [
+      {
+        "name": "Wrap Width",
+        "min": 1,
+        "max": 128,
+        "default": 16,
+        "unit": "mv"
+      },
+      {
+        "name": "Offset",
+        "min": -128,
+        "max": 128,
+        "default": 0,
+        "unit": "mv"
+      },
+      {
+        "name": "Axis Mode",
+        "min": 0,
+        "max": 2,
+        "default": 0,
+        "integer": true,
+        "options": [
+          "Both",
+          "X",
+          "Y"
+        ]
+      }
+    ],
+    "notes": "Coordinates and neighborhoods refer to the motion-vector grid. Timing advances on processed frames."
+  },
+  {
+    "idea": 70,
+    "category": "Digital vector corruption",
+    "name": "Sign Fault Map",
+    "effort": "Direct",
+    "controls": [
+      {
+        "name": "Fault Density",
+        "min": 0,
+        "max": 100,
+        "default": 50,
+        "unit": "%"
+      },
+      {
+        "name": "Patch Size",
+        "min": 1,
+        "max": 64,
+        "default": 8,
+        "unit": "blocks",
+        "integer": true
+      },
+      {
+        "name": "Renewal",
+        "min": 1,
+        "max": 240,
+        "default": 30,
+        "unit": "frames",
+        "integer": true
+      }
+    ],
+    "notes": "Renewal is the processed-frame interval between deterministic sign-fault maps."
+  },
+  {
+    "idea": 71,
+    "category": "Digital vector corruption",
+    "name": "Differential Drift",
+    "effort": "Stateful",
+    "controls": [
+      {
+        "name": "Predictor Gain",
+        "min": -1,
+        "max": 1,
+        "default": 0.5
+      },
+      {
+        "name": "Reset Spacing",
+        "min": 1,
+        "max": 256,
+        "default": 16,
+        "unit": "blocks",
+        "integer": true
+      },
+      {
+        "name": "Scan Order",
+        "min": 0,
+        "max": 2,
+        "default": 0,
+        "integer": true,
+        "options": [
+          "Rows",
+          "Columns",
+          "Serpentine"
+        ]
+      }
+    ],
+    "notes": "Predictor error carries along each scan path and resets at Reset Spacing; internal accumulation is bounded."
+  },
+  {
+    "idea": 72,
+    "category": "Digital vector corruption",
+    "name": "Bit Memory",
+    "effort": "Stateful",
+    "controls": [
+      {
+        "name": "Memory",
+        "min": 0,
+        "max": 100,
+        "default": 75,
+        "unit": "%"
+      },
+      {
+        "name": "Bit Mask",
+        "min": 1,
+        "max": 255,
+        "default": 15,
+        "integer": true
+      },
+      {
+        "name": "Refresh",
+        "min": 1,
+        "max": 240,
+        "default": 30,
+        "unit": "frames",
+        "integer": true
+      }
+    ],
+    "notes": "Masked bits from the preceding output persist probabilistically. Refresh periodically admits the live bits."
+  },
+  {
+    "idea": 73,
+    "category": "Digital vector corruption",
+    "name": "Gray-Code Motion",
+    "effort": "Direct",
+    "controls": [
+      {
+        "name": "Code Mode",
+        "min": 0,
+        "max": 1,
+        "default": 0,
+        "integer": true,
+        "options": [
+          "Encode",
+          "Decode"
+        ]
+      },
+      {
+        "name": "Bit Width",
+        "min": 2,
+        "max": 8,
+        "default": 6,
+        "integer": true
+      },
+      {
+        "name": "Scale",
+        "min": 0.125,
+        "max": 8,
+        "default": 1
+      }
+    ],
+    "notes": "Gray coding affects the selected low-bit range of an explicit signed 8-bit representation."
+  },
+  {
+    "idea": 74,
+    "category": "Digital vector corruption",
+    "name": "Vector Bit Planes",
+    "effort": "Direct",
+    "controls": [
+      {
+        "name": "Bit Action",
+        "min": 0,
+        "max": 1,
+        "default": 0,
+        "integer": true,
+        "options": [
+          "Remove",
+          "Keep"
+        ]
+      },
+      {
+        "name": "Low Bit",
+        "min": 0,
+        "max": 7,
+        "default": 0,
+        "integer": true
+      },
+      {
+        "name": "High Bit",
+        "min": 0,
+        "max": 7,
+        "default": 2,
+        "integer": true
+      }
+    ],
+    "notes": "The inclusive bit range is selected with Low Bit and High Bit; reversed bounds are accepted."
+  },
+  {
+    "idea": 75,
+    "category": "Digital vector corruption",
+    "name": "Axis Cross Modulation",
+    "effort": "Direct",
+    "controls": [
+      {
+        "name": "X-to-Y",
+        "min": -4,
+        "max": 4,
+        "default": 1
+      },
+      {
+        "name": "Y-to-X",
+        "min": -4,
+        "max": 4,
+        "default": 1
+      },
+      {
+        "name": "Freq",
+        "min": 0.01,
+        "max": 4,
+        "default": 0.25
+      }
+    ],
+    "notes": "Coordinates and neighborhoods refer to the motion-vector grid. Timing advances on processed frames."
+  },
+  {
+    "idea": 76,
+    "category": "Digital vector corruption",
+    "name": "Vector Hash Remap",
+    "effort": "Direct",
+    "controls": [
+      {
+        "name": "Input Quant",
+        "min": 0.25,
+        "max": 32,
+        "default": 4,
+        "unit": "mv"
+      },
+      {
+        "name": "Output Range",
+        "min": 0,
+        "max": 128,
+        "default": 32,
+        "unit": "mv"
+      },
+      {
+        "name": "Variation",
+        "min": 0,
+        "max": 255,
+        "default": 1,
+        "integer": true
+      }
+    ],
+    "notes": "Coordinates and neighborhoods refer to the motion-vector grid. Timing advances on processed frames."
+  },
+  {
+    "idea": 77,
+    "category": "Digital vector corruption",
+    "name": "Polar Misread",
+    "effort": "Direct",
+    "controls": [
+      {
+        "name": "Interpretation",
+        "min": 0,
+        "max": 2,
+        "default": 0,
+        "integer": true,
+        "options": [
+          "XY as Polar",
+          "Polar as XY",
+          "Swapped Polar"
+        ]
+      },
+      {
+        "name": "Angle Scale",
+        "min": 0.01,
+        "max": 8,
+        "default": 1
+      },
+      {
+        "name": "Radius Scale",
+        "min": 0.01,
+        "max": 8,
+        "default": 1
+      }
+    ],
+    "notes": "Coordinates and neighborhoods refer to the motion-vector grid. Timing advances on processed frames."
+  }
+]

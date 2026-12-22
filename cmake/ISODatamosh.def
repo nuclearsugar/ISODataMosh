@@ -1,0 +1,6 @@
+LIBRARY ISODataMosh
+EXPORTS
+    plugMain
+    SetLogCallback
+    ISODataMoshGetGpuSchedulerInfo
+    ISODataMoshGetGpuModInfo

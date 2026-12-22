@@ -1,0 +1,267 @@
+#version 430 core
+// ISO_NATIVE_MATH_INCLUDE
+// GPU port of NativeScriptsA/B. Every vector helper preserves the native
+// float storage boundary around double scalar operations. No fast math/FMA.
+layout(local_size_x=64) in;
+layout(std430,binding=0) readonly buffer InputField { ivec4 incoming[]; };
+layout(std430,binding=1) writeonly buffer OutputField { ivec4 outgoing[]; };
+layout(std430,binding=2) buffer Persistent { vec2 state[]; };
+uniform ivec2 shape;
+uniform int idea,hostReset,hostApply,phase,hostTriggered;
+uniform int useSchedule,invocationOffset;
+layout(std430,binding=6) buffer Metadata {uint metadata[];};
+layout(std430,binding=7) readonly buffer Invocation {uint invocation[];};
+int resetState,applyEffect,historyCount,historyNewest,historyWrite,triggered;
+uniform uint editSeed,hostActiveIndex;
+uint activeIndex;
+uniform ivec4 hostSchedule;
+ivec4 schedule;
+uniform dvec4 hostClocks;
+dvec4 clockValues;
+layout(std430,binding=3) buffer ScalarState { double scalars[]; };
+layout(std430,binding=4) buffer IntegerScratch { int scratch[]; };
+uniform double controls[12];
+uniform double waveFrequency[8];
+uniform vec2 waveDirection[8];
+uniform dvec4 constants;
+uniform double hostTick;
+double tick;
+vec2 addv(vec2 a,vec2 b){precise vec2 r=a+b;return r;}
+vec2 subv(vec2 a,vec2 b){precise vec2 r=a-b;return r;}
+vec2 mulv(vec2 a,double b){precise dvec2 r=dvec2(a)*b;precise vec2 result=vec2(r);return result;}
+vec2 mixv(vec2 a,vec2 b,double t){return addv(mulv(a,double(1)-t),mulv(b,t));}
+vec2 bounded(vec2 a){return clamp(a,vec2(-2048),vec2(2048));}
+vec2 readAt(int x,int y){int n=clamp(y,0,shape.y-1)*shape.x+clamp(x,0,shape.x-1);ivec4 v=incoming[n*4];precise vec2 result=v.z!=0&&v.w==1&&v.x!=(-2147483647-1)&&v.y!=(-2147483647-1)?vec2(v.xy):vec2(0);return result;}
+vec2 sampleAt(double x,double y){int ix=int(floor(x)),iy=int(floor(y));double fx=x-double(ix),fy=y-double(iy);return mixv(mixv(readAt(ix,iy),readAt(ix+1,iy),fx),mixv(readAt(ix,iy+1),readAt(ix+1,iy+1),fx),fy);}
+int rounded(double x){int n=int(x);double fraction=x-double(n);return n+int(fraction>=.5LF)-int(fraction<=-.5LF);}
+
+double lengthv(vec2 a){precise double q=double(a.x)*double(a.x)+double(a.y)*double(a.y);return sqrt(q);}
+double dotv(vec2 a,vec2 b){precise double q=double(a.x)*double(b.x)+double(a.y)*double(b.y);return q;}
+vec2 unitv(vec2 a){double len=lengthv(a);return len>1e-8LF?mulv(a,double(1)/len):vec2(0);}
+vec2 rotv(vec2 a,double co,double si){precise double x=double(a.x)*co-double(a.y)*si;precise double y=double(a.x)*si+double(a.y)*co;precise vec2 result=vec2(x,y);return result;}
+double pct(double x){return clamp(x*.01LF,double(0),double(1));}
+double fractd(double x){return x-floor(x);}
+double smoothd(double a,double b,double x){if(b<=a)return x>=b?double(1):double(0);double t=clamp((x-a)/(b-a),double(0),double(1));return t*t*(double(3)-double(2)*t);}
+uint hash32(uint x){x^=x>>16;x*=0x7feb352du;x^=x>>15;x*=0x846ca68bu;return x^(x>>16);}
+uint key(int x,int y,uint seed){return uint(x)*0x9e3779b9u^uint(y)*0x85ebca6bu^seed;}
+double random01(uint x){return double(hash32(x))*(double(1)/4294967296.0LF);}
+int signedByte(uint x){x&=255u;return x>=128u?int(x)-256:int(x);}
+uint bits(float a){return uint(rounded(clamp(double(a),double(-2048),double(2048))))&255u;}
+int address(int x,int n,bool wrap){return wrap?(x>=0?x%n:n-1-((-1-x)%n)):clamp(x,0,n-1);}
+vec2 readInput(int x,int y,bool wrap){return readAt(address(x,shape.x,wrap),address(y,shape.y,wrap));}
+vec2 sampleInput(double x,double y,bool wrap){int ix=int(floor(x)),iy=int(floor(y));double fx=x-double(ix),fy=y-double(iy);return mixv(mixv(readInput(ix,iy,wrap),readInput(ix+1,iy,wrap),fx),mixv(readInput(ix,iy+1,wrap),readInput(ix+1,iy+1,wrap),fx),fy);}
+vec2 oldMemory(int x,int y){return state[clamp(y,0,shape.y-1)*shape.x+clamp(x,0,shape.x-1)];}
+vec2 sampleMemory(double x,double y){int ix=int(floor(x)),iy=int(floor(y));double fx=x-double(ix),fy=y-double(iy);return mixv(mixv(oldMemory(ix,iy),oldMemory(ix+1,iy),fx),mixv(oldMemory(ix,iy+1),oldMemory(ix+1,iy+1),fx),fy);}
+vec2 historyAt(int age,int i){if(historyCount==0)return readAt(i%shape.x,i/shape.x);int slot=(historyNewest-min(max(0,age),historyCount-1)+32)%32;return state[(8+slot)*shape.x*shape.y+i];}
+vec2 temporal(int i,double age){age=clamp(age,double(0),double(31));int n=int(age);return mixv(historyAt(n,i),historyAt(min(31,n+1),i),age-double(n));}
+vec2 historyPoint(int age,int x,int y){return historyAt(age,clamp(y,0,shape.y-1)*shape.x+clamp(x,0,shape.x-1));}
+vec2 sampleHistory(int age,double x,double y){int ix=int(floor(x)),iy=int(floor(y));double fx=x-double(ix),fy=y-double(iy);return mixv(mixv(historyPoint(age,ix,iy),historyPoint(age,ix+1,iy),fx),mixv(historyPoint(age,ix,iy+1),historyPoint(age,ix+1,iy+1),fx),fy);}
+vec2 boxInput(int x,int y,int radius){int x0=max(0,x-radius),x1=min(shape.x,x+radius+1),y0=max(0,y-radius),y1=min(shape.y,y+radius+1);precise dvec2 sum=dvec2(0);for(int j=y0;j<y1;++j)for(int k=x0;k<x1;++k)sum+=dvec2(readAt(k,j));return vec2(sum/double((x1-x0)*(y1-y0)));}
+
+double percent(double x){return x*.01LF;}
+double deg(double x){return x*ISO_PI/180.0LF;}
+double angle(vec2 a){precise float result=float(iso_atan2(double(a.y),double(a.x)));return double(result);}
+double wrapAngle(double x){double q=x/(2.0LF*ISO_PI);return x-roundEven(q)*(2.0LF*ISO_PI);}
+vec2 polar(double r,double a){dvec2 cs=native_trig(a);precise dvec2 value=r*cs;precise vec2 result=vec2(value);return result;}
+vec2 rotatev(vec2 a,double theta){return rotv(a,native_cos(theta),native_sin(theta));}
+vec2 centered(int x,int y,double cx,double cy){precise vec2 result=vec2(double(x)-double(shape.x-1)*(.5LF+cx*.005LF),double(y)-double(shape.y-1)*(.5LF+cy*.005LF));return result;}
+double noise3(double x,double y,double z,uint seed){int ix=native_int(floor(x)),iy=native_int(floor(y)),iz=native_int(floor(z));double fx=fractd(x),fy=fractd(y),fz=fractd(z);fx=fx*fx*(3.0LF-2.0LF*fx);fy=fy*fy*(3.0LF-2.0LF*fy);fz=fz*fz*(3.0LF-2.0LF*fz);double a[2];for(int k=0;k<2;++k){double q[2];for(int j=0;j<2;++j){double u=random01(key(ix,iy+j,seed^uint(iz+k)*0x27d4eb2du)),v=random01(key(ix+1,iy+j,seed^uint(iz+k)*0x27d4eb2du));q[j]=u+(v-u)*fx;}a[k]=q[0]+(q[1]-q[0])*fy;}return(a[0]+(a[1]-a[0])*fz)*2.0LF-1.0LF;}
+double fbm(double x,double y,double z,int oct,uint seed){double a=1.0LF,sum=0.0LF,total=0.0LF;for(int k=0;k<oct;++k){sum+=a*noise3(x,y,z,seed+uint(k)*193u);total+=a;x*=2.0LF;y*=2.0LF;z*=1.8LF;a*=.5LF;}return sum/total;}
+double differential(int x,int y,int radius,bool curl){x=clamp(x,0,shape.x-1);y=clamp(y,0,shape.y-1);vec2 l=readAt(x-radius,y),r=readAt(x+radius,y),t=readAt(x,y-radius),b=readAt(x,y+radius);precise float value=curl?(r.y-l.y-b.x+t.x)/float(2*radius):(r.x-l.x+b.y-t.y)/float(2*radius);return double(value);}
+vec2 rectangle(int x0,int y0,int x1,int y1){precise dvec2 sum=dvec2(0);for(int y=y0;y<y1;++y)for(int x=x0;x<x1;++x)sum+=dvec2(readAt(x,y));return vec2(sum/(double(x1-x0)*double(y1-y0)));}
+
+vec2 readIndex(int i){return readAt(i%shape.x,i/shape.x);}
+double sortKey(int i,int mode){vec2 a=readIndex(i);return mode==0?dotv(a,a):mode==1?angle(a):mode==2?double(a.x):double(a.y);}
+vec2 orderedGlobalMean(int n){vec2 value=vec2(0);for(int i=0;i<n;++i)value=addv(value,readIndex(i));return mulv(value,1.0LF/double(n));}
+vec2 globalMean(int n){return state[8*n+2];}
+// Jacobi phases alternate source buffers; readout and the anchor use buffer 0.
+double phi(int x,int y){return scalars[((phase==12||phase==63)?shape.x*shape.y:0)+clamp(y,0,shape.y-1)*shape.x+clamp(x,0,shape.x-1)];}
+// ISO_NATIVE_PARALLEL_INCLUDE
+void globalStage(int n){
+ int base=8*n;
+ if(idea==7){int bins=int(controls[0]),best=0;for(int k=1;k<bins;++k)if(scratch[4*n+k]>scratch[4*n+best])best=k;vec2 target=polar(1.0LF,(double(best)+.5LF)*2.0LF*ISO_PI/double(bins)),prior=resetState!=0?target:state[base];if(scratch[4*n+best]>0)prior=unitv(mixv(prior,target,1.0LF-percent(controls[2])));state[base]=prior;}
+ if(idea==16){double sum=0.0LF;for(int k=0;k<256;++k){double current=double(scratch[4*n+k]);double old=resetState!=0?current:scalars[k];old=old*percent(controls[2])+current*(1.0LF-percent(controls[2]));scalars[k]=old;sum+=old;scalars[256+k]=sum;}scalars[513]=sum;}
+
+ if(idea==100)state[base]=mixv(globalMean(n),state[base+1],pct(controls[1]));
+ if(idea==106&&(int(controls[2])==3||n<=256)){
+  // Tiny fields and Mean Flow retain the original BFS; Mean Flow also keeps
+  // its float summation order. Larger other modes use hierarchical stages.
+  int region=0;const int delta[4]=int[4](-1,1,-shape.x,shape.x);
+  for(int start=0;start<n;++start){
+   if(scratch[start]>=0)continue;
+   int size=1;scratch[n]=start;scratch[start]=start;vec2 sum=vec2(0);
+   for(int q=0;q<size;++q){int i=scratch[n+q];if(int(controls[2])==3)sum=addv(sum,readIndex(i));int edges=scratch[3*n+i];
+    for(int d=0;d<4;++d)if((edges&(1<<d))!=0){int j=i+delta[d];if(scratch[j]<0){scratch[j]=start;scratch[n+size++]=j;}}}
+   scalars[start]=double(size);scratch[2*n+start]=region;
+   if(int(controls[2])==3)state[6*n+start]=mulv(sum,1.0LF/double(size));
+   ++region;
+  }
+ }
+ if(idea==107){vec2 mean=globalMean(n);double force=int(controls[0])==0?double(mean.x):int(controls[0])==1?double(mean.y):lengthv(mean),prior=resetState!=0?0.0LF:scalars[0];scalars[0]=prior+(force*controls[2]-prior)*pct(controls[3]);}
+
+
+ // Ordered centroid and affine statistics are handled by phases 60-62.
+
+}
+
+uint activeModulo(uint divisor){if(useSchedule==0)return hostActiveIndex%divisor;uint low=invocation[invocationOffset+10],high=invocation[invocationOffset+11],power=((0xffffffffu%divisor)+1u)%divisor;return ((high%divisor)*power+low%divisor)%divisor;}
+uvec2 activeDivide(uint divisor){if(useSchedule==0)return uvec2(hostActiveIndex/divisor,0u);uint low=invocation[invocationOffset+10],high=invocation[invocationOffset+11],remainder=high%divisor,qlow=0u;for(int bit=31;bit>=0;--bit){remainder=remainder*2u+((low>>bit)&1u);if(remainder>=divisor){remainder-=divisor;qlow|=1u<<bit;}}return uvec2(qlow,high/divisor);}
+double metadataDouble(int index){return packDouble2x32(uvec2(metadata[index],metadata[index+1]));}
+void storeMetadataDouble(int index,double value){uvec2 b=unpackDouble2x32(value);metadata[index]=b.x;metadata[index+1]=b.y;}
+bool usesHistory(){return idea==81||(idea>=88&&idea<=91)||idea==94||idea==96||idea==98||idea==99;}
+void loadInvocation(){resetState=int(metadata[0]);applyEffect=useSchedule!=0?int(invocation[invocationOffset+2]):hostApply;triggered=useSchedule!=0?int(invocation[invocationOffset+3]):hostTriggered;historyCount=int(metadata[1]);historyNewest=int(metadata[3]);historyWrite=int(metadata[6]);activeIndex=useSchedule!=0?invocation[invocationOffset+10]:hostActiveIndex;tick=useSchedule!=0?double(invocation[invocationOffset+11])*4294967296.0LF+double(activeIndex):hostTick;schedule=hostSchedule;clockValues=hostClocks;
+ if(idea==36){clockValues.x=metadataDouble(8);clockValues.y=metadataDouble(10);}
+ if(idea==70)schedule.x=int(activeDivide(uint(max(1.0LF,controls[2]))).x);
+ if(idea==72)schedule.x=triggered!=0||activeModulo(uint(max(1.0LF,controls[2])))==0u?1:0;
+ if(idea==87){const int patterns[32]=int[32](0,1,2,3,0,1,2,3,3,4,0,4,3,4,2,4,0,1,2,3,3,2,1,0,0,1,1,2,0,1,1,3);int step=int((activeDivide(uint(max(1,int(controls[1])))).x+uint(controls[2]))%8u);schedule.x=step;schedule.y=int(metadata[7])!=step?1:0;schedule.z=patterns[clamp(int(controls[0]),0,3)*8+step];}
+ if(idea==91){precise double theta=tick*controls[2]*2.0LF*ISO_PI;precise double age=controls[0]+controls[1]*(.7LF*native_sin(theta)+.3LF*native_sin(theta*1.61803398875LF));clockValues.x=age;}
+ if(idea==93)schedule.x=int(activeModulo(uint(max(1,int(controls[1])))));
+ if(idea==96)schedule.x=int(activeDivide(uint(max(1,int(controls[2])))).x);
+ if(idea==108)schedule.w=resetState!=0||metadata[5]!=uint(controls[0])?1:0;
+}
+
+void main(){
+ int i=int(gl_GlobalInvocationID.x);int count=shape.x*shape.y;
+ if(phase==14){if(i==0){if(hostReset!=0){for(int k=0;k<32;++k)metadata[k]=0u;metadata[0]=1u;}if(useSchedule==0||invocation[invocationOffset]!=0u){if(usesHistory()){metadata[6]=metadata[2];if(idea!=99){metadata[3]=metadata[2];metadata[2]=(metadata[2]+1u)%32u;metadata[1]=min(32u,metadata[1]+1u);}}}}return;}
+ loadInvocation();
+ if(useSchedule!=0&&invocation[invocationOffset]==0u){if(phase==1&&i<count)for(int p=0;p<4;++p)outgoing[i*4+p]=incoming[i*4+p];return;}
+ if(phase==15){if(i==0){if(idea==99){metadata[3]=metadata[2];metadata[2]=(metadata[2]+1u)%32u;metadata[1]=min(32u,metadata[1]+1u);}if(idea==36&&applyEffect!=0){double ox=metadataDouble(8)+controls[0],oy=metadataDouble(10)+controls[1],px=double(max(2,2*shape.x)),py=double(max(2,2*shape.y));storeMetadataDouble(8,ox-roundEven(ox/px)*px);storeMetadataDouble(10,oy-roundEven(oy/py)*py);}if(idea==87)metadata[7]=uint(schedule.x);if(idea==108)metadata[5]=uint(controls[0]);metadata[0]=0u;}return;}
+ if(parallelGlobalStage(i,count))return;
+ if(i>=count)return;
+ int x=i%shape.x,y=i/shape.x;ivec4 original=incoming[i*4];
+ precise vec2 a=readAt(x,y),edited=a;double shortSide=double(min(shape.x,shape.y));
+ if(phase==0){state[(8+historyWrite)*count+i]=a;return;}
+ if(phase==2){state[(8+historyWrite)*count+i]=state[7*count+i];return;}
+ if(phase==3){state[i]=state[7*count+i];return;}
+ if(phase==4){state[i]=a;return;}
+ if(phase==16){if(resetState!=0)state[i]=a;return;}
+ if(phase==5){state[i]=mulv(mixv(resetState!=0?a:state[i],a,pct(controls[1])),1.0LF-pct(controls[2]));return;}
+
+ if(phase==7){if(i==0)globalStage(count);return;}
+ if(phase==8){int q=3*count;double dx=double(x)-double(shape.x-1)*.5LF,dy=double(y)-double(shape.y-1)*.5LF;vec2 affine=vec2(scalars[q]*dx+scalars[q+1]*dy,scalars[q+2]*dx+scalars[q+3]*dy);state[i]=subv(subv(a,state[8*count]),affine);return;}
+ if(phase==9){precise float v=oldMemory(x+1,y).x-oldMemory(x-1,y).x+oldMemory(x,y+1).y-oldMemory(x,y-1).y;scalars[2*count+i]=.5LF*double(v);return;}
+ if(phase==10){if(i==0){double average=0.0LF;for(int j=0;j<count;++j)average+=scalars[2*count+j];scalars[3*count+6]=average/double(count);}return;}
+ if(phase==11||phase==12||phase==63){precise double next=.25LF*(phi(x-1,y)+phi(x+1,y)+phi(x,y-1)+phi(x,y+1)-scalars[2*count+i]);scalars[(phase==11?count:0)+i]=next;if(phase==63&&i==0)scalars[3*count+7]=next;return;}
+ switch(idea){
+ case 7:if(lengthv(a)>=controls[1])edited=mulv(state[8*count],lengthv(a));break;
+ case 16:{int bin=min(255,int(lengthv(a)*255.0LF/scalars[512]));double rank=(scalars[256+bin]-.5LF*scalars[bin])/max(scalars[513],1.0LF);edited=mulv(unitv(a),controls[0]*iso_pow(clamp(rank,0.0LF,1.0LF),controls[1]));break;}
+ case 41:edited=state[7*count+i];break;
+ case 106:{int root=scratch[i];if(scalars[root]>=controls[1]){int mode=int(controls[2]);edited=mode==0?rotv(a,scalars[nativeCacheBase()+root],scalars[nativeCacheBase()+count+root]):mode==1?mulv(a,(scratch[2*count+root]&1)!=0?-1.0LF:1.0LF):mode==2?mulv(a,scalars[nativeCacheBase()+root]):state[6*count+root];}break;}
+ case 100:edited=mulv(subv(a,mulv(state[8*count],pct(controls[0]))),controls[2]);break;
+ case 102:{int radius=int(controls[0]),hist[8],n=0,x0=max(0,x-radius),x1=min(shape.x,x+radius+1),y0=max(0,y-radius),y1=min(shape.y,y+radius+1);for(int k=0;k<8;++k){hist[k]=histogramSum(k,x0,y0,x1,y1);n+=hist[k];}double entropy=0.0LF;if(n>0)for(int k=0;k<8;++k){double p=double(hist[k])/double(n);if(p>1e-8LF)entropy-=p*iso_log(p)/iso_log(8.0LF);}double gate=clamp((entropy-pct(controls[1]))/max(.01LF,1.0LF-pct(controls[1])),0.0LF,1.0LF);edited=polar(lengthv(a)*(1.0LF+controls[2]*gate),angle(a)+(random01(uint(i)^editSeed)*2.0LF-1.0LF)*ISO_PI*gate*controls[2]);break;}
+ case 105:{vec2 d=vec2(scalars[0]-double(x),scalars[1]-double(y));double radius=max(1.0LF,shortSide*controls[1]*.01LF),fade=iso_pow(clamp(1.0LF-lengthv(d)/radius,0.0LF,1.0LF),2.0LF);if(int(controls[2])==1)d=vec2(-d.y,d.x);else if(int(controls[2])==2)d=mulv(d,-1.0LF);edited=addv(a,mulv(unitv(d),controls[3]*fade));break;}
+ case 107:{vec2 d=vec2((double(x)-double(shape.x-1)*.5LF)/max(1.0LF,shortSide*.5LF),(double(y)-double(shape.y-1)*.5LF)/max(1.0LF,shortSide*.5LF));if(int(controls[1])==0)d=vec2(-d.y,d.x);else if(int(controls[1])==2)d=mulv(d,-1.0LF);edited=addv(a,mulv(d,scalars[0]));break;}
+ case 108:{vec2 target=state[8*count+scratch[i]];if(int(controls[2])==1)target=mulv(unitv(target),lengthv(a));else if(int(controls[2])==2)target=mulv(unitv(a),lengthv(target));edited=target;break;}
+ case 109:if(scalars[i]!=0.0LF)edited=rotatev(mulv(a,controls[2]),deg(controls[3]));break;
+ case 125:{int q=3*count;double dx=double(x)-double(shape.x-1)*.5LF,dy=double(y)-double(shape.y-1)*.5LF;vec2 local=vec2(.5LF*(phi(x+1,y)-phi(x-1,y)),.5LF*(phi(x,y+1)-phi(x,y-1))),expansion=addv(vec2(scalars[q]*dx+scalars[q+4]*dy,scalars[q+4]*dx+scalars[q+3]*dy),local),rotation=subv(addv(vec2(-scalars[q+5]*dy,scalars[q+5]*dx),state[i]),local);edited=addv(addv(mulv(rotation,controls[0]*.01LF),mulv(expansion,controls[1]*.01LF)),mulv(state[8*count],controls[2]*.01LF));break;}
+
+ case 1:{double step=2.0LF*ISO_PI/max(2.0LF,controls[0]),offset=deg(controls[1]);double t=double(rounded((angle(a)-offset)/step))*step+offset;edited=polar(lengthv(a),t);break;}
+ case 3:{double width=deg(controls[0]),axis=deg(controls[1]),q=fractd((angle(a)-axis+width)/(2.0LF*width)),folded=width*(1.0LF-4.0LF*abs(q-.5LF));edited=polar(lengthv(a),axis+folded);break;}
+ case 4:edited=polar(lengthv(a),angle(a)*controls[0]+deg(controls[1]));break;
+ case 5:{vec2 r=unitv(centered(x,y,controls[1],controls[2]));if(controls[0]>=.5LF)r=vec2(-r.y,r.x);edited=mulv(r,dotv(a,r));break;}
+ case 6:edited=rotatev(a,deg(controls[0])*iso_pow(clamp(lengthv(a)/controls[1],0.0LF,1.0LF),controls[2]));break;
+ case 8:{double difference=abs(wrapAngle(angle(a)-deg(controls[0]))),gate=1.0LF-smoothd(deg(controls[1])*.45LF,deg(controls[1])*.5LF,difference);edited=mulv(a,1.0LF+percent(controls[2])*gate);break;}
+ case 9:{double q=clamp(lengthv(a)/controls[1],0.0LF,1.0LF);if(controls[2]==1.0LF)q=sqrt(q);else if(controls[2]==2.0LF)q*=q;q=double(rounded(q*(controls[0]-1.0LF)))/(controls[0]-1.0LF);if(controls[2]==1.0LF)q*=q;else if(controls[2]==2.0LF)q=sqrt(q);edited=mulv(unitv(a),q*controls[1]);break;}
+ case 11:{double speed=lengthv(a);if(speed>=controls[2]&&speed>=1e-8LF)edited=mulv(unitv(a),controls[0]*iso_pow(1.0LF-clamp(speed/controls[0],0.0LF,1.0LF),controls[1]));break;}
+ case 12:if(lengthv(a)>=controls[1])edited=mulv(unitv(a),controls[0]);break;
+ case 13:{double q=fractd(lengthv(a)/controls[0]+percent(controls[2])),target=controls[1]*(1.0LF-abs(2.0LF*q-1.0LF));edited=mulv(unitv(a),target);break;}
+ case 15:{double lo=min(controls[0],controls[1]),hi=max(controls[0],controls[1]),speed=lengthv(a),soft=controls[2],gate=soft>0.0LF?smoothd(lo-soft,lo,speed)*(1.0LF-smoothd(hi,hi+soft,speed)):(speed>=lo&&speed<=hi?1.0LF:0.0LF);edited=mulv(a,1.0LF+(percent(controls[3])-1.0LF)*gate);break;}
+ case 17:{vec2 r=centered(x,y,controls[0],controls[1]);double radius=shortSide*percent(controls[2]),falloff=iso_pow(clamp(1.0LF-lengthv(r)/radius,0.0LF,1.0LF),controls[4]);edited=addv(a,mulv(unitv(vec2(-r.y,r.x)),controls[3]*falloff));break;}
+ case 18:{vec2 r=centered(x,y,controls[0],controls[1]),u=unitv(r);double fade=clamp(1.0LF-lengthv(r)/(shortSide*percent(controls[2])),0.0LF,1.0LF);edited=addv(a,mulv(subv(mulv(vec2(-u.y,u.x),controls[4]),mulv(u,controls[3])),fade));break;}
+ case 19:{int n=int(controls[0]),columns=int(ceil(sqrt(double(n)))),rows=(n+columns-1)/columns;double spacing=shortSide*percent(controls[1]),radius=shortSide*percent(controls[2]);vec2 force=vec2(0);for(int k=0;k<n;++k){int ix=k%columns,iy=k/columns;vec2 r=vec2(double(x)-double(shape.x-1)*.5LF-(double(ix)-double(columns-1)*.5LF)*spacing,double(y)-double(shape.y-1)*.5LF-(double(iy)-double(rows-1)*.5LF)*spacing);double d=lengthv(r);if(d>=radius)continue;double signv=controls[3]==0.0LF?(((ix+iy)%2)!=0?-1.0LF:1.0LF):controls[3]==1.0LF?1.0LF:-1.0LF;force=addv(force,mulv(unitv(vec2(-r.y,r.x)),16.0LF*signv*iso_pow(1.0LF-d/radius,2.0LF)));}edited=addv(a,force);break;}
+ case 21:{vec2 axis=polar(shortSide*percent(controls[0])*.5LF,deg(controls[1])),r=centered(x,y,0.0LF,0.0LF),positive=subv(r,axis),negative=addv(r,axis);double scale=shortSide*.25LF;vec2 f1=mulv(unitv(positive),controls[2]/iso_pow(1.0LF+lengthv(positive)/scale,controls[3])),f2=mulv(unitv(negative),controls[2]/iso_pow(1.0LF+lengthv(negative)/scale,controls[3]));edited=subv(addv(a,f1),f2);break;}
+ case 22:{vec2 r=centered(x,y,controls[0],controls[1]),u=unitv(r);double radius=shortSide*percent(controls[2]),capture=clamp((radius-lengthv(r))/max(1.0LF,radius),-1.0LF,1.0LF);edited=addv(addv(a,mulv(u,capture*controls[3])),mulv(vec2(-u.y,u.x),controls[4]));break;}
+ case 24:{vec2 r=centered(x,y,controls[0],controls[1]);double theta=2.0LF*ISO_PI*lengthv(r)/max(.5LF,shortSide*percent(controls[2]))+deg(controls[4]);edited=addv(a,mulv(unitv(r),controls[3]*native_sin(theta)));break;}
+ case 27:{vec2 direction=polar(1.0LF,deg(controls[1])),normal=vec2(-direction.y,direction.x);precise float numerator=float(x)*normal.x+float(y)*normal.y;int band=int(floor(double(numerator)/controls[0]));double signv=(band&1)!=0?1.0LF-2.0LF*percent(controls[3]):1.0LF;edited=addv(a,mulv(direction,controls[2]*signv));break;}
+ case 31:{vec2 normal=polar(1.0LF,deg(controls[1])),tangent=vec2(-normal.y,normal.x);precise float sum=abs(normal.x)*float(shape.x)+abs(normal.y)*float(shape.y);double extent=double(sum),spacing=extent/(controls[0]+1.0LF),q=dotv(centered(x,y,0.0LF,0.0LF),normal)/max(.5LF,spacing),cell=floor(q),fraction=q-cell,signv=(int(cell)&1)!=0?-1.0LF:1.0LF,width=percent(controls[3])*shortSide/max(.5LF,spacing),transition=width>0.0LF?smoothd(0.0LF,width,min(fraction,1.0LF-fraction)):1.0LF;edited=addv(a,mulv(tangent,controls[2]*signv*transition));break;}
+ case 32:{int minimum=int(min(controls[0],controls[1])),maximum=int(max(controls[0],controls[1])),x0=x/maximum*maximum,y0=y/maximum*maximum,x1=min(shape.x,x0+maximum),y1=min(shape.y,y0+maximum);for(int depth=0;depth<12;++depth){vec2 mean=integralMean(x0,y0,x1,y1);double power=integralSum(2,x0,y0,x1,y1);double variance=max(0.0LF,power/double((x1-x0)*(y1-y0))-dotv(mean,mean));if((x1-x0<=minimum&&y1-y0<=minimum)||variance<=controls[2]){edited=mean;break;}int xm=x0+(x1-x0)/2,ym=y0+(y1-y0)/2;bool splitX=xm>x0,splitY=ym>y0;if(!splitX&&!splitY){edited=mean;break;}if(splitX){if(x<xm)x1=xm;else x0=xm;}if(splitY){if(y<ym)y1=ym;else y0=ym;}}break;}
+ case 40:{int cell=int(controls[0]),dx=controls[1]==0.0LF?-cell:controls[1]==1.0LF?cell:0,dy=controls[1]==2.0LF?-cell:controls[1]==3.0LF?cell:0,x0=x/cell*cell,y0=y/cell*cell;vec2 current=integralMean(x0,y0,min(shape.x,x0+cell),min(shape.y,y0+cell)),relay=mulv(oldMemory(x+dx,y+dy),percent(controls[2]));edited=lengthv(relay)>lengthv(current)?relay:current;state[7*count+i]=applyEffect!=0?bounded(edited):a;break;}
+ case 44:{double cx=double(shape.x-1)*(.5LF+controls[1]*.005LF),cy=double(shape.y-1)*(.5LF+controls[2]*.005LF),rotation=deg(controls[3]),wedge=2.0LF*ISO_PI/controls[0];vec2 r=vec2(double(x)-cx,double(y)-cy);double theta=angle(r)-rotation,sector=floor(theta/wedge),local=theta-sector*wedge;bool reflect=(int(sector)&1)!=0;double mapped=reflect?wedge-local:local;vec2 q=polar(lengthv(r),mapped+rotation),donor=sampleAt(cx+double(q.x),cy+double(q.y)),localVector=rotatev(donor,-rotation);if(reflect){localVector=rotatev(localVector,-wedge*.5LF);localVector.y=-localVector.y;localVector=rotatev(localVector,wedge*.5LF);}edited=rotatev(localVector,rotation+sector*wedge);break;}
+ case 46:{vec2 r=centered(x,y,controls[0],controls[1]);double sx=fractd(angle(r)/(2.0LF*ISO_PI)*controls[3])*double(shape.x),sy=fractd(lengthv(r)*controls[2]/max(1.0LF,shortSide*.5LF))*double(shape.y);vec2 donor=sampleInput(sx,sy,true),radial=unitv(r),tangent=vec2(-radial.y,radial.x);edited=addv(mulv(tangent,double(donor.x)),mulv(radial,double(donor.y)));break;}
+ case 50:{int radius=int(controls[0]),n=0;vec2 neighbors[49];float xs[49],ys[49];for(int dy=-radius;dy<=radius;++dy)for(int dx=-radius;dx<=radius;++dx){vec2 b=readAt(x+dx,y+dy);neighbors[n]=b;xs[n]=b.x;ys[n]=b.y;++n;}for(int j=1;j<n;++j){float qx=xs[j],qy=ys[j];int k=j;while(k>0&&qx<xs[k-1]){xs[k]=xs[k-1];--k;}xs[k]=qx;k=j;while(k>0&&qy<ys[k-1]){ys[k]=ys[k-1];--k;}ys[k]=qy;}edited=vec2(xs[n/2],ys[n/2]);if(controls[1]==0.0LF){
+#ifdef ISO_METAL_FLOAT32
+  float maximumValue=0.0;for(int k=0;k<n;++k)maximumValue=max(maximumValue,max(abs(neighbors[k].x),abs(neighbors[k].y)));
+  if(maximumValue>float(16777216/(4*n))){
+   // Preserve the previous Metal candidate-distance accumulation outside the
+   // exact integer range. Prefix costs are used only when every sum is exact.
+   double best=1e300LF;for(int j=0;j<n;++j){double cost=0.0LF;for(int k=0;k<n;++k)cost+=double(abs(neighbors[j].x-neighbors[k].x))+double(abs(neighbors[j].y-neighbors[k].y));if(cost<best){best=cost;edited=neighbors[j];}}
+  }else{
+#endif
+  double sx[50],sy[50];sx[0]=0.0LF;sy[0]=0.0LF;
+  for(int k=0;k<n;++k){sx[k+1]=sx[k]+double(xs[k]);sy[k+1]=sy[k]+double(ys[k]);}
+  double best=1e300LF;
+  for(int j=0;j<n;++j){
+   vec2 b=neighbors[j];int lo=0,hi=n;while(lo<hi){int m=lo+(hi-lo)/2;if(xs[m]<b.x)lo=m+1;else hi=m;}int ix=lo;
+   lo=0;hi=n;while(lo<hi){int m=lo+(hi-lo)/2;if(ys[m]<b.y)lo=m+1;else hi=m;}int iy=lo;
+   // Native Vec components are float: preserve its float*int boundaries.
+   precise float leftX=b.x*float(ix),rightX=b.x*float(n-ix),leftY=b.y*float(iy),rightY=b.y*float(n-iy);
+   precise double cost=double(leftX)-sx[ix]+sx[n]-sx[ix]-double(rightX)+double(leftY)-sy[iy]+sy[n]-sy[iy]-double(rightY);
+   if(cost<best){best=cost;edited=b;}
+  }
+#ifdef ISO_METAL_FLOAT32
+  }
+#endif
+ }break;}
+ case 51:{int radius=int(controls[1]);vec2 l=readAt(x-radius,y),r=readAt(x+radius,y),t=readAt(x,y-radius),b=readAt(x,y+radius),gradient;if(controls[0]==0.0LF)gradient=vec2((lengthv(r)-lengthv(l))/double(2*radius),(lengthv(b)-lengthv(t))/double(2*radius));else if(controls[0]==1.0LF)gradient=vec2(wrapAngle(angle(r)-angle(l))/double(2*radius),wrapAngle(angle(b)-angle(t))/double(2*radius));else gradient=vec2(lengthv(subv(r,l))/double(2*radius),lengthv(subv(b,t))/double(2*radius));double edge=clamp(lengthv(gradient)/4.0LF,0.0LF,1.0LF);vec2 normal=unitv(gradient);if(controls[2]==1.0LF)normal=vec2(-normal.y,normal.x);edited=addv(a,mulv(normal,controls[3]*edge));break;}
+ case 52:{int radius=int(controls[1]);vec2 g=vec2(abs(differential(x+radius,y,radius,true))-abs(differential(x-radius,y,radius,true)),abs(differential(x,y+radius,radius,true))-abs(differential(x,y-radius,radius,true)));vec2 normal=unitv(g);double c=differential(x,y,radius,true),force=max(0.0LF,abs(c)-controls[2])*(c<0.0LF?-1.0LF:1.0LF)*controls[0];edited=addv(a,mulv(vec2(normal.y,-normal.x),force));break;}
+ case 53:{int radius=int(controls[2]);vec2 gradient=vec2(differential(x+radius,y,radius,false)-differential(x-radius,y,radius,false),differential(x,y+radius,radius,false)-differential(x,y-radius,radius,false));double d=differential(x,y,radius,false),gain=d<0.0LF?controls[0]:controls[1];edited=addv(a,mulv(unitv(gradient),clamp(d*gain,-controls[3],controls[3])));break;}
+ case 54:{int radius=int(controls[0]),x0=max(0,x-radius),y0=max(0,y-radius),x1=min(shape.x,x+radius+1),y1=min(shape.y,y+radius+1);vec2 mean=integralMean(x0,y0,x1,y1);double gate=smoothd(percent(controls[1])-.1LF,percent(controls[1])+.1LF,lengthv(mean));if(controls[2]==1.0LF)gate=1.0LF-gate;edited=mulv(a,gate);break;}
+ case 55:{int radius=int(controls[0]);vec2 base=oldMemory(x,y),best=vec2(0);double peak=-1.0LF;for(int j=max(0,y-radius);j<min(shape.y,y+radius+1);++j)for(int k=max(0,x-radius);k<min(shape.x,x+radius+1);++k){vec2 q=oldMemory(k,j);double p=dotv(q,q);if(p>=peak){peak=p;best=q;}}vec2 donor=mulv(best,1.0LF-percent(controls[2]));edited=lengthv(donor)>lengthv(base)?mixv(base,donor,percent(controls[1])):base;state[7*count+i]=edited;break;}
+ case 58:{precise double nx=double(x)/controls[0],ny=double(y)/controls[0],t=tick*controls[2]*.1LF;vec2 force=vec2(fbm(nx,ny,t,int(controls[3]),editSeed),fbm(nx+17.31LF,ny-9.17LF,t,int(controls[3]),editSeed+101u));edited=addv(a,mulv(force,controls[1]));break;}
+ case 59:{precise double nx=double(x)/controls[0],ny=double(y)/controls[0],t=tick*controls[2]*.1LF,eps=.05LF;double dx=(fbm(nx+eps,ny,t,int(controls[3]),editSeed)-fbm(nx-eps,ny,t,int(controls[3]),editSeed))/(2.0LF*eps),dy=(fbm(nx,ny+eps,t,int(controls[3]),editSeed)-fbm(nx,ny-eps,t,int(controls[3]),editSeed))/(2.0LF*eps);edited=addv(a,mulv(vec2(dy,-dx),controls[1]));break;}
+ case 60:{precise double cell=controls[0],t=tick*controls[3]/cell,d1=1e30LF,d2=1e30LF;int cx=int(floor(double(x)/cell)),cy=int(floor(double(y)/cell));vec2 nearest=vec2(0),second=vec2(0);for(int dy=-1;dy<=1;++dy)for(int dx=-1;dx<=1;++dx){int ix=cx+dx,iy=cy+dy;uint k=key(ix,iy,editSeed);double px=(double(ix)+.5LF+.28LF*native_sin(t+random01(k)*2.0LF*ISO_PI))*cell,py=(double(iy)+.5LF+.28LF*native_sin(t*.83LF+random01(k+1u)*2.0LF*ISO_PI))*cell;vec2 r=vec2(px-double(x),py-double(y));double distance=dotv(r,r);if(distance<d1){d2=d1;second=nearest;d1=distance;nearest=r;}else if(distance<d2){d2=distance;second=r;}}vec2 between=subv(second,nearest);double border=(d2-d1)/(2.0LF*max(1e-6LF,lengthv(between))),mask=1.0LF-smoothd(0.0LF,controls[1],border);edited=addv(a,mulv(unitv(vec2(-between.y,between.x)),controls[2]*mask));break;}
+ case 61:{precise double t=tick/max(1.0LF,controls[3]),fraction=fractd(t),interpolation=smoothd(0.0LF,1.0LF,fraction)*percent(controls[4]);uint epoch=native_uint(floor(t));int band=int(double(controls[1]==0.0LF?y:x)/controls[0]);uint k=key(band,int(epoch),editSeed),j=key(band,int(epoch+1u),editSeed);vec2 f0=vec2(random01(k)*2.0LF-1.0LF,random01(k+1u)*2.0LF-1.0LF),f1=vec2(random01(j)*2.0LF-1.0LF,random01(j+1u)*2.0LF-1.0LF);edited=addv(a,mulv(mixv(f0,f1,interpolation),controls[2]));break;}
+ case 62:{vec2 direction=polar(1.0LF,deg(controls[2])),r=centered(x,y,0.0LF,0.0LF);bool radial=controls[4]==1.0LF;double coordinate=radial?lengthv(r):dotv(r,direction);vec2 force=radial?unitv(r):vec2(-direction.y,direction.x);precise double phaseAngle=2.0LF*ISO_PI*(coordinate-tick*controls[1])/controls[0];edited=addv(a,mulv(force,controls[3]*native_sin(phaseAngle)));break;}
+ case 63:{vec2 r=centered(x,y,0.0LF,0.0LF),force=vec2(0);int n=int(controls[0]);for(int k=0;k<n;++k){double frequency=waveFrequency[k];vec2 d=waveDirection[k];precise double theta2=2.0LF*ISO_PI*dotv(r,d)*frequency/24.0LF-tick*.12LF*frequency+double(k)*.7LF;force=addv(force,mulv(vec2(-d.y,d.x),native_sin(theta2)));}edited=addv(a,mulv(force,controls[3]/sqrt(double(n))));break;}
+ case 71:{int spacing=int(controls[1]),order=int(controls[2]),pos=order==1?y:order==2&&(y&1)!=0?shape.x-1-x:x,start=pos/spacing*spacing;vec2 accumulated=vec2(0);for(int k=start;k<=pos;++k){vec2 donor=order==1?readAt(x,k):readAt(order==2&&(y&1)!=0?shape.x-1-k:k,y);accumulated=bounded(mulv(addv(donor,accumulated),controls[0]));}edited=addv(a,accumulated);break;}
+ case 75:edited=vec2(double(a.x)*(1.0LF+controls[1]*native_sin(double(a.y)*controls[2])),double(a.y)*(1.0LF+controls[0]*native_sin(double(a.x)*controls[2])));break;
+ case 76:{int qx=native_int(floor(double(a.x)/controls[0])),qy=native_int(floor(double(a.y)/controls[0]));uint k=key(qx,qy,editSeed^uint(controls[2])*7919u);edited=polar(controls[1]*sqrt(random01(k+1u)),random01(k)*2.0LF*ISO_PI);break;}
+ case 77:{if(controls[0]==0.0LF){precise double radius=double(a.x)*controls[2],theta=double(a.y)*controls[1]*ISO_PI/32.0LF;edited=polar(radius,theta);}else if(controls[0]==1.0LF)edited=vec2(angle(a)*32.0LF/ISO_PI*controls[1],lengthv(a)*controls[2]);else{precise double radius=double(a.y)*controls[2],theta=double(a.x)*controls[1]*ISO_PI/32.0LF;edited=polar(radius,theta);}break;}
+ case 84:{double step=deg(controls[0]),signv=int(controls[1])!=0?-1.0LF:1.0LF,desired=double(rounded(angle(a)/step))*step,heading=resetState!=0?desired:scalars[i],delta=wrapAngle(desired-heading);heading+=delta*signv>=0.0LF?delta:delta*pct(controls[2]);heading=wrapAngle(heading);scalars[i]=heading;edited=polar(lengthv(a),heading);break;}
+ case 110:{vec2 center=oldMemory(x,y),avg=mulv(addv(addv(addv(oldMemory(x-1,y),oldMemory(x+1,y)),oldMemory(x,y-1)),oldMemory(x,y+1)),.25LF);edited=mixv(center,avg,pct(controls[0])*.5LF);state[7*count+i]=edited;break;}
+
+ case 2:{precise double xx=double(a.x)*constants.x-double(a.y)*constants.y;precise double yy=double(a.x)*constants.y+double(a.y)*constants.x;edited=vec2(xx,yy);break;}
+ case 43:{double sx=constants.x+(double(x)-constants.x)/controls[2],sy=constants.y+(double(y)-constants.y)/controls[2];double scale=controls[3]==0?double(1):controls[3]==1?controls[2]:double(1)/controls[2];edited=mulv(sampleAt(sx,sy),scale);break;}
+
+ case 26:{int tile=max(1,int(controls[0]));int parity=int(floor((double(x)+controls[2])/double(tile))+floor((double(y)+controls[2])/double(tile)))&1;if(parity!=0)edited=controls[1]==0?mulv(a,-1):controls[1]==1?vec2(-a.x,a.y):controls[1]==2?vec2(a.x,-a.y):vec2(-a.y,a.x);break;}
+ case 30:{int tile=int(controls[0]),tx=x/tile,ty=y/tile;vec2 r=vec2(double(x-tx*tile)-double(tile-1)*.5LF,double(y-ty*tile)-double(tile-1)*.5LF);double distance=double(max(abs(r.x),abs(r.y)))/(double(tile)*.5LF),fade=pct(controls[3]),f=fade>0?double(1)-smoothd(double(1)-fade,double(1),distance):double(1);double signv=controls[2]==0?(((tx+ty)%2)!=0?double(-1):double(1)):controls[2]==1?double(1):double(-1);edited=addv(a,mulv(vec2(-r.y,r.x),controls[1]*signv*f/double(max(1,tile))));break;}
+ case 36:{double sx=double(x)-clockValues.x,sy=double(y)-clockValues.y;bool wrap=controls[2]==0;if(controls[2]==2){if(shape.x<=1)sx=0;else{double period=double(2*(shape.x-1));sx=sx-trunc(sx/period)*period;if(sx<0)sx+=period;if(sx>double(shape.x-1))sx=period-sx;}if(shape.y<=1)sy=0;else{double period=double(2*(shape.y-1));sy=sy-trunc(sy/period)*period;if(sy<0)sy+=period;if(sy>double(shape.y-1))sy=period-sy;}}edited=controls[3]==0?readInput(int(floor(sx+.5LF)),int(floor(sy+.5LF)),wrap):sampleInput(sx,sy,wrap);break;}
+ case 39:{vec2 heading=sampleInput(double(x)+controls[0]*.01LF*double(shape.x),double(y),true),magnitude=sampleInput(double(x),double(y)+controls[1]*.01LF*double(shape.y),true);edited=mulv(unitv(heading),lengthv(magnitude));break;}
+ case 42:{int tile=int(controls[0]),parity=controls[1]==0?((x/tile+y/tile)&1):controls[1]==1?((y/tile)&1):((x/tile)&1);double signv=parity!=0?double(1):double(-1);edited=sampleInput(double(x)+signv*controls[2]*.01LF*double(shape.x),double(y)-signv*controls[2]*.01LF*double(shape.y),true);break;}
+ case 45:{uint mask=(1u<<int(controls[0]))-1u;int tile=int(controls[2]),tx=x/tile,ty=y/tile;uint k=key(tx,ty,editSeed);if(random01(k)<pct(controls[1])){int tw=min(tile,shape.x-tx*tile),th=min(tile,shape.y-ty*tile);uint mx=hash32(k+1u)&mask,my=hash32(k+2u)&mask;int dx=int((uint(x-tx*tile)^mx)%uint(tw)),dy=int((uint(y-ty*tile)^my)%uint(th));edited=readAt(tx*tile+dx,ty*tile+dy);}break;}
+ case 48:{vec2 accum=vec2(0);double weights=0,scale=1,weight=1,decay=.05LF+.95LF*pct(controls[2]);for(int k=0;k<int(controls[0]);++k){accum=addv(accum,mulv(sampleInput(fractd((double(x)+.5LF)*scale/double(shape.x))*double(shape.x)-.5LF,fractd((double(y)+.5LF)*scale/double(shape.y))*double(shape.y)-.5LF,true),weight));weights+=weight;scale*=controls[1];weight*=decay;}edited=mulv(accum,double(1)/weights);break;}
+ case 49:{int radius=int(controls[0]);vec2 mean=integralMean(max(0,x-radius),max(0,y-radius),min(shape.x,x+radius+1),min(shape.y,y+radius+1)),streak=vec2(0);int n=0;for(int k=-radius;k<=radius;++k){precise float sx=float(x)+float(constants.x)*float(k),sy=float(y)+float(constants.y)*float(k);streak=addv(streak,sampleAt(double(sx),double(sy)));++n;}edited=mixv(mean,mulv(streak,double(1)/double(n)),pct(controls[2]));break;}
+ case 56:{int radius=int(controls[0]);double smallest=1e30LF;for(int j=max(0,y-radius);j<min(shape.y,y+radius+1);++j)for(int k=max(0,x-radius);k<min(shape.x,x+radius+1);++k)smallest=min(smallest,lengthv(readAt(k,j)));double gate=controls[2]>0?smoothd(controls[1]-controls[2],controls[1]+controls[2],smallest):(smallest>=controls[1]?double(1):double(0));edited=mulv(a,gate);break;}
+ case 57:{vec2 mean=boxInput(x,y,int(controls[0]));edited=addv(mulv(subv(a,mean),controls[1]),mulv(mean,controls[2]*.01LF));break;}
+ case 65:{uint mask=(uint(controls[1])<<int(controls[0]))&255u;edited=vec2(signedByte(bits(a.x)^mask),signedByte(bits(a.y)^mask));break;}
+ case 66:{int width=int(controls[1]);uint mask=(1u<<width)-1u;for(int axis=0;axis<2;++axis){uint originalBits=bits(a[axis]),low=originalBits&mask,result=0u;if(controls[0]==0){for(int k=0;k<width;++k)result|=((low>>k)&1u)<<(width-1-k);}else if(controls[0]==1)result=((low<<1)|(low>>(width-1)))&mask;else if(controls[0]==2)result=((low>>1)|(low<<(width-1)))&mask;else{result=low;for(int k=0;k+1<width;k+=2){uint pair=(low>>k)&3u;result=(result&~(3u<<k))|(((pair>>1)|((pair&1u)<<1))<<k);}}edited[axis]=float(signedByte((originalBits&~mask)|result));}break;}
+ case 67:{uint mask=1u<<int(controls[2]);int cell=int(controls[1]);uint k=key(x/cell,y/cell,editSeed);if(random01(k)<pct(controls[0])){uint ax=bits(a.x),ay=bits(a.y);ax=random01(k+1u)<.5LF?ax|mask:ax&~mask;ay=random01(k+2u)<.5LF?ay|mask:ay&~mask;edited=vec2(signedByte(ax),signedByte(ay));}break;}
+ case 68:{double cx=floor(double(a.x)/controls[0])*controls[0]*controls[1],cy=floor(double(a.y)/controls[0])*controls[0]*controls[1];edited=vec2(double(a.x)+cy,double(a.y)+cx);break;}
+ case 69:{for(int axis=0;axis<2;++axis)if(!(axis==0&&controls[2]==2)&&!(axis==1&&controls[2]==1))edited[axis]=float((fractd((double(a[axis])+controls[1])/controls[0]+.5LF)-.5LF)*controls[0]);break;}
+ case 70:{int cell=int(controls[1]);uint k=key(x/cell,y/cell,editSeed^uint(schedule.x)*7919u);if(random01(k)<pct(controls[0])){uint axes=1u+hash32(k+1u)%3u;edited=vec2((axes&1u)!=0?-a.x:a.x,(axes&2u)!=0?-a.y:a.y);}break;}
+ case 72:{vec2 prior=resetState!=0?a:state[i];uint mask=uint(controls[1]);if(schedule.x==0&&random01(uint(i)^activeIndex*977u^editSeed)<pct(controls[0]))edited=vec2(signedByte((bits(a.x)&~mask)|(bits(prior.x)&mask)),signedByte((bits(a.y)&~mask)|(bits(prior.y)&mask)));state[i]=applyEffect!=0?edited:a;break;}
+ case 73:{int width=int(controls[1]);uint mask=(1u<<width)-1u;for(int axis=0;axis<2;++axis){uint originalBits=bits(a[axis]),q=originalBits&mask;if(controls[0]==0)q^=q>>1;else{uint decoded=q;for(uint shift=1u;shift<uint(width);shift<<=1)decoded^=decoded>>shift;q=decoded;}edited[axis]=float(double(signedByte((originalBits&~mask)|(q&mask)))*controls[2]);}break;}
+ case 74:{int low=int(min(controls[1],controls[2])),high=int(max(controls[1],controls[2]));uint selected=((1u<<(high+1))-1u)&~((1u<<low)-1u),mask=controls[0]==0?(255u^selected):selected;edited=vec2(signedByte(bits(a.x)&mask),signedByte(bits(a.y)&mask));break;}
+ case 79:{vec2 prev=resetState!=0?a:state[i],env=resetState!=0?vec2(0):state[count+i];env=bounded(addv(mulv(env,pct(controls[2])),mulv(subv(a,prev),controls[1])));edited=addv(a,mulv(env,controls[0]));state[count+i]=env;state[i]=a;break;}
+ case 80:{vec2 previous=resetState!=0?a:state[i],accel=resetState!=0?vec2(0):state[count+i],burst=resetState!=0?vec2(0):state[2*count+i];double hold=resetState!=0?double(0):scalars[i];vec2 acceleration=subv(a,previous),jerk=subv(acceleration,accel);if(lengthv(jerk)>controls[0]){burst=jerk;hold=controls[1];}if(hold>0){edited=addv(a,mulv(burst,controls[2]));--hold;}state[i]=a;state[count+i]=acceleration;state[2*count+i]=burst;scalars[i]=hold;break;}
+ case 81:{vec2 best=a;double peak=lengthv(best),decay=1;for(int age=1;age<int(controls[0])&&age<historyCount;++age){decay*=pct(controls[1]);vec2 q=mulv(historyAt(age,i),decay);double len=lengthv(q);if(len>peak){peak=len;best=q;}}edited=int(controls[2])!=0?mulv(unitv(a),peak):best;break;}
+ case 85:{double on=resetState!=0?double(0):scalars[i];vec2 held=resetState!=0?a:state[i];double speed=lengthv(a),off=min(controls[0],controls[1]);if(speed>=controls[0])on=1;else if(speed<=off)on=0;if(on!=0){edited=mulv(a,controls[2]);held=edited;}else if(int(controls[3])==1)edited=vec2(0);else if(int(controls[3])==2)edited=held;scalars[i]=on;state[i]=held;break;}
+ case 87:{vec2 held=resetState!=0||schedule.y!=0||triggered!=0?a:state[i];state[i]=held;int op=schedule.z;edited=op==1?held:op==2?mulv(a,-1):op==3?mulv(a,2):op==4?vec2(0):a;break;}
+ case 88:{vec2 q=vec2(0);double gain=1,total=0;for(int t=1;t<=int(controls[1]);++t){q=addv(q,mulv(historyAt(min(31,int(controls[0])*t),i),gain));total+=gain;gain*=pct(controls[2]);}edited=mulv(q,double(1)/max(1e-8LF,total));break;}
+ case 89:edited=mulv(historyAt(int(controls[0]),i),int(controls[1])!=0?double(-1):double(1));break;
+ case 90:edited=vec2(historyAt(int(controls[0]),i).x,historyAt(int(controls[1]),i).y);break;
+ case 91:edited=temporal(i,clockValues.x);break;
+ case 93:{vec2 held=resetState!=0?a:state[i];int size=max(1,int(controls[0])),hold=max(1,int(controls[1]));uint k=uint(x/size)+uint(y/size)*65537u;int offset=int(random01(k^editSeed)*double(hold)*pct(controls[2]));if(resetState!=0||(schedule.x+offset)%hold==0)held=a;state[i]=held;edited=held;break;}
+ case 94:{double age=int(controls[1])==0?double(x)/double(max(1,shape.x-1)):int(controls[1])==1?double(y)/double(max(1,shape.y-1)):.5LF*(double(x)/double(max(1,shape.x-1))+double(y)/double(max(1,shape.y-1)));edited=temporal(i,controls[0]*fractd(age+pct(controls[2])));break;}
+ case 96:{int size=max(1,int(controls[0]));uint k=uint(x/size)+uint(y/size)*65537u+uint(schedule.x)*257u;edited=temporal(i,random01(k^editSeed)*controls[1]);break;}
+ case 98:edited=mulv(unitv(historyAt(int(controls[0]),i)),lengthv(historyAt(int(controls[1]),i)));break;
+ case 99:{double scale=max(.25LF,controls[2]),feedback=min(.98LF,pct(controls[3]));vec2 q=mulv(rotv(vec2(double(x)-double(shape.x-1)*.5LF,double(y)-double(shape.y-1)*.5LF),constants.x,-constants.y),double(1)/scale);vec2 donor=sampleHistory(max(0,int(controls[0])-1),double(q.x)+double(shape.x-1)*.5LF,double(q.y)+double(shape.y-1)*.5LF);edited=bounded(addv(a,mulv(rotv(donor,constants.x,constants.y),feedback*scale)));state[7*count+i]=applyEffect!=0?edited:a;break;}
+ case 103:{double speed=resetState!=0?lengthv(a):scalars[i],hold=resetState!=0?double(0):scalars[count+i],cool=resetState!=0?double(0):scalars[2*count+i],current=lengthv(a),onset=(current-speed)*controls[0];if(cool<=0&&hold<=0&&onset>1){hold=controls[1];cool=controls[1]+controls[2];}if(hold>0){edited=mulv(a,controls[3]);--hold;}cool=max(double(0),cool-double(1));scalars[i]=current;scalars[count+i]=hold;scalars[2*count+i]=cool;break;}
+ case 104:{double energy=resetState!=0?double(0):scalars[i];energy=max(energy*pct(controls[1]),clamp(lengthv(a)*controls[0]/double(16),double(0),double(1)));edited=mulv(a,double(1)+controls[2]*energy);scalars[i]=energy;break;}
+ case 111:{vec2 previous=sampleMemory(double(x)-double(a.x)*controls[0]/double(16),double(y)-double(a.y)*controls[0]/double(16));edited=bounded(mixv(mulv(previous,pct(controls[1])),a,pct(controls[2])));state[7*count+i]=edited;break;}
+
+ case 78:{vec2 pos=resetState!=0?a:state[i],velocity=resetState!=0?vec2(0):state[count+i];double k=clamp(controls[0]*.01LF,double(0),double(1))*.45LF,d=double(1)-clamp(controls[1]*.01LF,double(0),double(1));velocity=bounded(mulv(addv(velocity,mulv(subv(a,pos),k)),d));pos=bounded(addv(pos,velocity));state[i]=pos;state[count+i]=velocity;edited=pos;break;}
+ }
+ edited=bounded(edited);ivec4 result=original;result.xy=ivec2(rounded(double(edited.x)),rounded(double(edited.y)));outgoing[i*4]=result;
+ for(int p=1;p<4;++p)outgoing[i*4+p]=incoming[i*4+p];
+}

@@ -1,0 +1,333 @@
+Mod,Control,Minimum,Maximum,Unit,Original default,Bay reset,Slot,Bay 1 ID,Bay 2 ID,Bay 3 ID
+Average,Amount,1.0,120.0,frames,60.0,60.0,2,59,172,285
+Shake 1,Length,1.0,60.0,frames,20.0,20.0,31,88,201,314
+Shake 2,Length,1.0,60.0,frames,20.0,20.0,31,88,201,314
+Delay,Length,1.0,120.0,frames,30.0,30.0,1,58,171,284
+Speed Multiply,Amount,0.0,10.0,,2.0,2.0,4,61,174,287
+Zoom Hori,Amount,-50.0,50.0,,-10.0,-10.0,5,62,175,288
+Random Fastest,Amount,0.0,100.0,%,90.0,90.0,42,99,212,325
+Zero Max,Limit,0.0,100.0,,20.0,20.0,62,119,232,345
+Zero Min,Limit,0.0,100.0,,20.0,20.0,62,119,232,345
+Random,Amount,0.0,100.0,,20.0,20.0,62,119,232,345
+Ring Buffer,Feedback,0.0,100.0,%,50.0,50.0,67,124,237,350
+Ring Buffer,Length,1.0,120.0,frames,10.0,10.0,70,127,240,353
+Split Phase,Length,1.0,120.0,frames,20.0,20.0,36,93,206,319
+Zoom Vert,Amount,-50.0,50.0,,-10.0,-10.0,5,62,175,288
+Zoom,Amount,-500.0,500.0,,100.0,100.0,6,63,176,289
+Zoom Slice Hori,Amount,-500.0,500.0,,100.0,100.0,6,63,176,289
+Shear,Amount,-200.0,200.0,,50.0,50.0,43,100,213,326
+Displace X,Amount,0.0,200.0,,100.0,100.0,9,66,179,292
+Displace X,Direction,0.0,1.0,,1.0,1.0,73,130,243,356
+Displace Y,Amount,0.0,200.0,,100.0,100.0,9,66,179,292
+Displace Y,Direction,0.0,1.0,,1.0,1.0,73,130,243,356
+Displace X Progressive,Amount,0.0,50.0,,5.0,5.0,11,68,181,294
+Displace Y Progressive,Amount,0.0,50.0,,5.0,5.0,11,68,181,294
+Random X,Amount,0.0,200.0,,50.0,50.0,8,65,178,291
+Random Y,Amount,0.0,200.0,,50.0,50.0,8,65,178,291
+Slice Hori-Top,Amount,0.0,200.0,,50.0,50.0,8,65,178,291
+Slice Hori-Bottom,Amount,0.0,200.0,,50.0,50.0,8,65,178,291
+Slice Vert-Left,Amount,0.0,200.0,,50.0,50.0,8,65,178,291
+Slice Vert-Right,Amount,0.0,200.0,,50.0,50.0,8,65,178,291
+Twitch,Amount,0.0,200.0,,2.0,2.0,10,67,180,293
+Speed Blur Fastest,Percent,0.0,100.0,%,75.0,75.0,61,118,231,344
+Speed Blur Fastest,Length,1.0,120.0,frames,20.0,20.0,36,93,206,319
+Speed Blur Slowest,Percent,0.0,100.0,%,99.0,99.0,63,120,233,346
+Speed Blur Slowest,Length,1.0,120.0,frames,20.0,20.0,36,93,206,319
+Speed Multiply Fastest,Amount,0.0,10.0,,10.0,10.0,3,60,173,286
+Speed Multiply Fastest,Percent,0.0,100.0,%,75.0,75.0,61,118,231,344
+Speed Multiply Slowest,Amount,0.0,10.0,,10.0,10.0,3,60,173,286
+Speed Multiply Slowest,Percent,0.0,100.0,%,99.0,99.0,63,120,233,346
+Motion Compass,Directions,2.0,32.0,,8.0,8.0,12,69,182,295
+Motion Compass,Angle Offset,-360.0,360.0,deg,0.0,0.0,69,126,239,352
+Vector Rotate,Angle,-360.0,360.0,deg,90.0,90.0,13,70,183,296
+Angle Fold,Fold Angle,1.0,180.0,deg,45.0,30.0,15,72,185,298
+Angle Fold,Axis,-360.0,360.0,deg,0.0,0.0,69,126,239,352
+Angle Multiply,Angle Mult,-8.0,8.0,,2.0,2.0,16,73,186,299
+Angle Multiply,Offset,-360.0,360.0,deg,0.0,0.0,69,126,239,352
+Radial,Project Mode,0.0,1.0,,0.0,0.0,68,125,238,351
+Radial,Center X,-100.0,100.0,%,0.0,0.0,30,87,200,313
+Radial,Center Y,-100.0,100.0,%,0.0,0.0,65,122,235,348
+Speed Turn,Turn Amt,-360.0,360.0,deg,180.0,180.0,14,71,184,297
+Speed Turn,Speed Range,0.1,128.0,mv,32.0,16.0,32,89,202,315
+Speed Turn,Curve,0.1,8.0,,1.0,1.0,77,134,247,360
+Dominant Heading,Heading Bins,4.0,64.0,,16.0,16.0,17,74,187,300
+Dominant Heading,Min Speed,0.0,64.0,mv,1.0,1.0,46,103,216,329
+Dominant Heading,Temporal Smooth,0.0,99.0,%,70.0,70.0,78,135,248,361
+Heading Gate,Heading,-360.0,360.0,deg,0.0,0.0,69,126,239,352
+Heading Gate,Angular Width,1.0,360.0,deg,90.0,90.0,47,104,217,330
+Heading Gate,Strength,-200.0,400.0,%,100.0,100.0,79,136,249,362
+Speed Palette,Levels,2.0,16.0,,5.0,5.0,18,75,188,301
+Speed Palette,Max Speed,1.0,128.0,mv,32.0,16.0,35,92,205,318
+Speed Palette,Distribution,0.0,2.0,,0.0,0.0,75,132,245,358
+Speed Inversion,Speed Ceiling,1.0,128.0,mv,32.0,16.0,35,92,205,318
+Speed Inversion,Curve,0.1,8.0,,1.0,1.0,77,134,247,360
+Speed Inversion,Min Input,0.0,32.0,mv,0.5,0.5,76,133,246,359
+Speed Constant,Target Speed,0.0,128.0,mv,16.0,4.0,19,76,189,302
+Speed Constant,Min Input,0.0,32.0,mv,0.5,0.5,76,133,246,359
+Speed Fold,Period,0.1,128.0,mv,16.0,16.0,32,89,202,315
+Speed Fold,Depth,0.0,128.0,mv,32.0,32.0,39,96,209,322
+Speed Fold,Phase,0.0,100.0,%,0.0,20.0,62,119,232,345
+Speed Window,Min Speed,0.0,128.0,mv,4.0,4.0,19,76,189,302
+Speed Window,Max Speed,0.0,128.0,mv,24.0,32.0,39,96,209,322
+Speed Window,Softness,0.0,64.0,mv,4.0,4.0,64,121,234,347
+Speed Window,Gain,-400.0,400.0,%,200.0,200.0,99,156,269,382
+Speed Rank Remap,Output Speed,0.0,128.0,mv,32.0,32.0,39,96,209,322
+Speed Rank Remap,Rank Curve,0.1,8.0,,1.0,1.0,77,134,247,360
+Speed Rank Remap,Histogram,0.0,99.0,%,70.0,70.0,80,137,250,363
+Vortex,Center X,-100.0,100.0,%,0.0,0.0,30,87,200,313
+Vortex,Center Y,-100.0,100.0,%,0.0,0.0,65,122,235,348
+Vortex,Radius,1.0,150.0,%,30.0,30.0,72,129,242,355
+Vortex,Spin,-128.0,128.0,mv,16.0,16.0,97,154,267,380
+Vortex,Falloff,0.1,8.0,,1.5,1.0,77,134,247,360
+Spiral Drain,Center X,-100.0,100.0,%,0.0,0.0,30,87,200,313
+Spiral Drain,Center Y,-100.0,100.0,%,0.0,0.0,65,122,235,348
+Spiral Drain,Radius,1.0,150.0,%,60.0,30.0,72,129,242,355
+Spiral Drain,Pull,-128.0,128.0,mv,16.0,16.0,97,154,267,380
+Spiral Drain,Spin,-128.0,128.0,mv,12.0,12.0,100,157,270,383
+Vortex Lattice,Vortex Count,1.0,64.0,,12.0,8.0,28,85,198,311
+Vortex Lattice,Spacing,2.0,100.0,%,25.0,25.0,49,106,219,332
+Vortex Lattice,Radius,1.0,150.0,%,25.0,30.0,72,129,242,355
+Vortex Lattice,Spin Pattern,0.0,2.0,,0.0,0.0,75,132,245,358
+Dipole,Pole Separation,1.0,150.0,%,50.0,30.0,72,129,242,355
+Dipole,Angle,-360.0,360.0,deg,0.0,0.0,69,126,239,352
+Dipole,Strength,-128.0,128.0,mv,16.0,16.0,97,154,267,380
+Dipole,Falloff,0.1,6.0,,1.5,1.5,101,158,271,384
+Orbit Attractor,Center X,-100.0,100.0,%,0.0,0.0,30,87,200,313
+Orbit Attractor,Center Y,-100.0,100.0,%,0.0,0.0,65,122,235,348
+Orbit Attractor,Orbit Radius,1.0,150.0,%,30.0,30.0,72,129,242,355
+Orbit Attractor,Capture Str,0.0,64.0,mv,16.0,4.0,64,121,234,347
+Orbit Attractor,Orbit Speed,-128.0,128.0,mv,12.0,12.0,100,157,270,383
+Tunnel Bands,Center X,-100.0,100.0,%,0.0,0.0,30,87,200,313
+Tunnel Bands,Center Y,-100.0,100.0,%,0.0,0.0,65,122,235,348
+Tunnel Bands,Ring Spacing,1.0,100.0,%,20.0,20.0,81,138,251,364
+Tunnel Bands,Strength,-128.0,128.0,mv,16.0,16.0,97,154,267,380
+Tunnel Bands,Phase,-360.0,360.0,deg,0.0,0.0,69,126,239,352
+Checker Counterflow,Tile Size,1.0,64.0,blocks,8.0,8.0,28,85,198,311
+Checker Counterflow,Counterflow,0.0,3.0,,0.0,0.0,40,97,210,323
+Checker Counterflow,Offset,-64.0,64.0,blocks,0.0,0.0,82,139,252,365
+Stripe Conveyor,Band Width,1.0,64.0,blocks,8.0,8.0,28,85,198,311
+Stripe Conveyor,Angle,-360.0,360.0,deg,0.0,0.0,69,126,239,352
+Stripe Conveyor,Speed,-128.0,128.0,mv,16.0,16.0,97,154,267,380
+Stripe Conveyor,Alternation,0.0,100.0,%,100.0,99.0,63,120,233,346
+Tile Spin,Tile Size,1.0,64.0,blocks,8.0,8.0,28,85,198,311
+Tile Spin,Spin,-128.0,128.0,mv,16.0,16.0,97,154,267,380
+Tile Spin,Spin Pattern,0.0,2.0,,0.0,0.0,75,132,245,358
+Tile Spin,Edge Fade,0.0,100.0,%,25.0,20.0,62,119,232,345
+Fault Lines,Line Count,1.0,32.0,,6.0,8.0,20,77,190,303
+Fault Lines,Angle,-360.0,360.0,deg,0.0,0.0,69,126,239,352
+Fault Lines,Slip,-128.0,128.0,mv,16.0,16.0,97,154,267,380
+Fault Lines,Seam Width,0.0,30.0,%,4.0,4.0,102,159,272,385
+Adaptive Motion Tiles,Min Tile,1.0,16.0,blocks,2.0,2.0,41,98,211,324
+Adaptive Motion Tiles,Max Tile,1.0,64.0,blocks,16.0,8.0,28,85,198,311
+Adaptive Motion Tiles,Variance Thresh,0.0,4096.0,mv squared,16.0,16.0,83,140,253,366
+Field Scroll,Scroll X,-8.0,8.0,blocks/frame,0.25,2.0,16,73,186,299
+Field Scroll,Scroll Y,-8.0,8.0,blocks/frame,0.0,0.0,45,102,215,328
+Field Scroll,Address Mode,0.0,2.0,,0.0,0.0,75,132,245,358
+Field Scroll,Interp,0.0,1.0,,1.0,1.0,73,130,243,356
+Heading Transplant,Heading Donor,-100.0,100.0,%,25.0,0.0,30,87,200,313
+Heading Transplant,Speed Donor,-100.0,100.0,%,-25.0,0.0,65,122,235,348
+Motion Relay,Cell Size,1.0,64.0,blocks,8.0,8.0,28,85,198,311
+Motion Relay,Relay Dir,0.0,3.0,,0.0,0.0,40,97,210,323
+Motion Relay,Retention,0.0,100.0,%,85.0,90.0,42,99,212,325
+Motion Sort,Region Size,1.0,32.0,blocks,8.0,8.0,20,77,190,303
+Motion Sort,Sort Key,0.0,3.0,,0.0,0.0,40,97,210,323
+Motion Weave,Weave Size,1.0,64.0,blocks,8.0,8.0,28,85,198,311
+Motion Weave,Pattern,0.0,2.0,,0.0,0.0,75,132,245,358
+Motion Weave,Donor Offset,-100.0,100.0,%,25.0,0.0,30,87,200,313
+Motion Magnifier,Center X,-100.0,100.0,%,0.0,0.0,30,87,200,313
+Motion Magnifier,Center Y,-100.0,100.0,%,0.0,0.0,65,122,235,348
+Motion Magnifier,Field Scale,0.125,8.0,,2.0,1.0,84,141,254,367
+Motion Magnifier,Mag Mode,0.0,2.0,,0.0,0.0,75,132,245,358
+Motion Kaleidoscope,Segments,2.0,32.0,,8.0,8.0,12,69,182,295
+Motion Kaleidoscope,Center X,-100.0,100.0,%,0.0,0.0,30,87,200,313
+Motion Kaleidoscope,Center Y,-100.0,100.0,%,0.0,0.0,65,122,235,348
+Motion Kaleidoscope,Rotation,-360.0,360.0,deg,0.0,0.0,69,126,239,352
+Address Scramble,Address Bits,1.0,9.0,,4.0,4.0,21,78,191,304
+Address Scramble,Scramble Amt,0.0,100.0,%,100.0,99.0,63,120,233,346
+Address Scramble,Tile Limit,1.0,512.0,blocks,32.0,32.0,85,142,255,368
+Polar Field Remap,Center X,-100.0,100.0,%,0.0,0.0,30,87,200,313
+Polar Field Remap,Center Y,-100.0,100.0,%,0.0,0.0,65,122,235,348
+Polar Field Remap,Radial Scale,0.125,8.0,,1.0,1.0,84,141,254,367
+Polar Field Remap,Angular Repeats,1.0,16.0,,2.0,2.0,41,98,211,324
+Recursive Motion Tiles,Depth,1.0,6.0,,3.0,3.0,86,143,256,369
+Recursive Motion Tiles,Tile Scale,1.25,8.0,,2.0,2.0,50,107,220,333
+Recursive Motion Tiles,Level Balance,0.0,100.0,%,50.0,50.0,67,124,237,350
+Spatial Smear,Radius,1.0,32.0,blocks,4.0,8.0,20,77,190,303
+Spatial Smear,Direction,-360.0,360.0,deg,0.0,0.0,69,126,239,352
+Spatial Smear,Anisotropy,0.0,100.0,%,50.0,50.0,67,124,237,350
+Vector Median,Radius,1.0,3.0,blocks,1.0,1.0,22,79,192,305
+Vector Median,Median Mode,0.0,1.0,,0.0,0.0,68,125,238,351
+Motion Contour,Contour Source,0.0,2.0,,0.0,0.0,75,132,245,358
+Motion Contour,Width,1.0,8.0,blocks,1.0,1.0,87,144,257,370
+Motion Contour,Direction,0.0,1.0,,0.0,0.0,68,125,238,351
+Motion Contour,Strength,-128.0,128.0,mv,16.0,16.0,97,154,267,380
+Curl Boost,Curl Amt,-8.0,8.0,,2.0,2.0,16,73,186,299
+Curl Boost,Radius,1.0,16.0,blocks,2.0,2.0,41,98,211,324
+Curl Boost,Thresh,0.0,32.0,mv/block,0.5,0.5,76,133,246,359
+Divergence Shape,Compression,-8.0,8.0,,2.0,2.0,16,73,186,299
+Divergence Shape,Expansion,-8.0,8.0,,2.0,0.0,45,102,215,328
+Divergence Shape,Radius,1.0,16.0,blocks,2.0,2.0,41,98,211,324
+Divergence Shape,Limit,1.0,128.0,mv,32.0,16.0,35,92,205,318
+Coherent Motion,Radius,1.0,32.0,blocks,3.0,8.0,20,77,190,303
+Coherent Motion,Cohe Thresh,0.0,100.0,%,50.0,50.0,67,124,237,350
+Coherent Motion,Invert,0.0,1.0,,0.0,0.0,68,125,238,351
+Motion Spread,Radius,1.0,16.0,blocks,2.0,2.0,41,98,211,324
+Motion Spread,Spread Amt,0.0,100.0,%,100.0,99.0,63,120,233,346
+Motion Spread,Decay,0.0,100.0,%,10.0,20.0,62,119,232,345
+Motion Spread,Iters,1.0,8.0,,1.0,1.0,87,144,257,370
+Motion Erode,Radius,1.0,16.0,blocks,2.0,2.0,41,98,211,324
+Motion Erode,Thresh,0.0,64.0,mv,4.0,4.0,64,121,234,347
+Motion Erode,Softness,0.0,32.0,mv,2.0,0.5,76,133,246,359
+Local Motion Contrast,Radius,1.0,32.0,blocks,4.0,8.0,20,77,190,303
+Local Motion Contrast,Contrast,-4.0,8.0,,2.0,2.0,51,108,221,334
+Local Motion Contrast,Base Motion,0.0,100.0,%,100.0,99.0,63,120,233,346
+Coherent Noise,Scale,1.0,128.0,blocks,16.0,16.0,35,92,205,318
+Coherent Noise,Strength,-128.0,128.0,mv,16.0,16.0,97,154,267,380
+Coherent Noise,Evolution,0.0,4.0,rate,0.1,1.0,74,131,244,357
+Coherent Noise,Octaves,1.0,6.0,,3.0,3.0,86,143,256,369
+Curl Noise,Scale,1.0,128.0,blocks,16.0,16.0,35,92,205,318
+Curl Noise,Strength,-128.0,128.0,mv,16.0,16.0,97,154,267,380
+Curl Noise,Evolution,0.0,4.0,rate,0.1,1.0,74,131,244,357
+Curl Noise,Detail,1.0,6.0,,3.0,3.0,86,143,256,369
+Cell Boundary Flow,Cell Scale,1.0,64.0,blocks,12.0,8.0,28,85,198,311
+Cell Boundary Flow,Border Width,0.1,12.0,blocks,2.0,2.0,52,109,222,335
+Cell Boundary Flow,Flow Speed,-128.0,128.0,mv,16.0,16.0,97,154,267,380
+Cell Boundary Flow,Cell Drift,0.0,4.0,blocks/frame,0.2,1.0,74,131,244,357
+Band Noise,Band Width,1.0,64.0,blocks,8.0,8.0,28,85,198,311
+Band Noise,Axis,0.0,1.0,,0.0,0.0,68,125,238,351
+Band Noise,Amount,-128.0,128.0,mv,16.0,16.0,97,154,267,380
+Band Noise,Hold,1.0,240.0,frames,10.0,30.0,98,155,268,381
+Band Noise,Evolution,0.0,100.0,%,50.0,50.0,67,124,237,350
+Traveling Ripple,Wavelength,1.0,128.0,blocks,16.0,16.0,35,92,205,318
+Traveling Ripple,Travel Speed,-8.0,8.0,blocks/frame,0.5,0.0,45,102,215,328
+Traveling Ripple,Dir,-360.0,360.0,deg,0.0,0.0,69,126,239,352
+Traveling Ripple,Strength,-128.0,128.0,mv,16.0,16.0,97,154,267,380
+Traveling Ripple,Wave Mode,0.0,1.0,,0.0,0.0,68,125,238,351
+Wave Interference,Wave Count,2.0,8.0,,3.0,6.0,37,94,207,320
+Wave Interference,Angle Spread,0.0,360.0,deg,90.0,90.0,53,110,223,336
+Wave Interference,Freq Ratio,0.125,4.0,,1.5,1.5,88,145,258,371
+Wave Interference,Strength,-128.0,128.0,mv,16.0,16.0,97,154,267,380
+Vector XOR,Bit Pos,0.0,7.0,,3.0,2.0,38,95,208,321
+Vector XOR,Bit Mask,1.0,255.0,,1.0,1.0,54,111,224,337
+Bit Permutation,Bit Order,0.0,3.0,,0.0,0.0,40,97,210,323
+Bit Permutation,Bit Range,2.0,8.0,,6.0,6.0,37,94,207,320
+Stuck Bit Patches,Fault Density,0.0,100.0,%,25.0,20.0,62,119,232,345
+Stuck Bit Patches,Cell Size,1.0,64.0,blocks,8.0,8.0,28,85,198,311
+Stuck Bit Patches,Fault Bit,0.0,7.0,,4.0,2.0,38,95,208,321
+Carry Bleed,Carry Thresh,1.0,64.0,mv,8.0,8.0,23,80,193,306
+Carry Bleed,Axis Coupling,-4.0,4.0,,1.0,1.0,29,86,199,312
+Vector Wrap,Wrap Width,1.0,128.0,mv,16.0,16.0,35,92,205,318
+Vector Wrap,Offset,-128.0,128.0,mv,0.0,12.0,100,157,270,383
+Vector Wrap,Axis Mode,0.0,2.0,,0.0,0.0,75,132,245,358
+Sign Fault Map,Fault Density,0.0,100.0,%,50.0,50.0,67,124,237,350
+Sign Fault Map,Patch Size,1.0,64.0,blocks,8.0,8.0,28,85,198,311
+Sign Fault Map,Renewal,1.0,240.0,frames,30.0,30.0,98,155,268,381
+Differential Drift,Predictor Gain,-1.0,1.0,,0.5,0.5,24,81,194,307
+Differential Drift,Reset Spacing,1.0,256.0,blocks,16.0,16.0,56,113,226,339
+Differential Drift,Scan Order,0.0,2.0,,0.0,0.0,75,132,245,358
+Bit Memory,Memory,0.0,100.0,%,75.0,75.0,61,118,231,344
+Bit Memory,Bit Mask,1.0,255.0,,15.0,1.0,54,111,224,337
+Bit Memory,Refresh,1.0,240.0,frames,30.0,30.0,98,155,268,381
+Gray-Code Motion,Code Mode,0.0,1.0,,0.0,0.0,68,125,238,351
+Gray-Code Motion,Bit Width,2.0,8.0,,6.0,6.0,37,94,207,320
+Gray-Code Motion,Scale,0.125,8.0,,1.0,1.0,84,141,254,367
+Vector Bit Planes,Bit Action,0.0,1.0,,0.0,0.0,105,162,275,388
+Vector Bit Planes,Low Bit,0.0,7.0,,0.0,0.0,106,163,276,389
+Vector Bit Planes,High Bit,0.0,7.0,,2.0,2.0,107,164,277,390
+Axis Cross Modulation,X-to-Y,-4.0,4.0,,1.0,1.0,29,86,199,312
+Axis Cross Modulation,Y-to-X,-4.0,4.0,,1.0,1.0,55,112,225,338
+Axis Cross Modulation,Freq,0.01,4.0,,0.25,0.25,89,146,259,372
+Vector Hash Remap,Input Quant,0.25,32.0,mv,4.0,4.0,25,82,195,308
+Vector Hash Remap,Output Range,0.0,128.0,mv,32.0,32.0,39,96,209,322
+Vector Hash Remap,Variation,0.0,255.0,,1.0,1.0,90,147,260,373
+Polar Misread,Interpretation,0.0,2.0,,0.0,0.0,75,132,245,358
+Polar Misread,Angle Scale,0.01,8.0,,1.0,1.0,57,114,227,340
+Polar Misread,Radius Scale,0.01,8.0,,1.0,1.0,91,148,261,374
+Motion Spring,Stiffness,0.0,100.0,%,25.0,50.0,67,124,237,350
+Motion Spring,Damping,0.0,100.0,%,20.0,20.0,62,119,232,345
+Acceleration Punch,Punch,0.0,8.0,,2.0,2.0,66,123,236,349
+Acceleration Punch,Sensitivity,0.0,4.0,,1.0,1.0,74,131,244,357
+Acceleration Punch,Decay,0.0,100.0,%,75.0,75.0,61,118,231,344
+Jerk Bursts,Thresh,0.0,64.0,,6.0,4.0,64,121,234,347
+Jerk Bursts,Burst Hold,1.0,31.0,frames,4.0,4.0,33,90,203,316
+Jerk Bursts,Strength,0.0,8.0,,2.0,2.0,66,123,236,349
+Motion Peak Memory,Peak Window,1.0,32.0,frames,16.0,8.0,20,77,190,303
+Motion Peak Memory,Decay,0.0,100.0,%,97.0,99.0,63,120,233,346
+Motion Peak Memory,Dir Mode,0.0,1.0,,0.0,0.0,68,125,238,351
+Motion Ratchet,Step Angle,1.0,180.0,degrees,30.0,30.0,15,72,185,298
+Motion Ratchet,Turn Dir,0.0,1.0,,0.0,0.0,68,125,238,351
+Motion Ratchet,Release,0.0,100.0,%,5.0,20.0,62,119,232,345
+Motion Hysteresis,On Thresh,0.0,64.0,,8.0,4.0,64,121,234,347
+Motion Hysteresis,Off Thresh,0.0,64.0,,3.0,1.0,46,103,216,329
+Motion Hysteresis,Active Gain,0.0,8.0,,2.0,2.0,66,123,236,349
+Motion Hysteresis,Inactive Mode,0.0,2.0,,0.0,0.0,75,132,245,358
+Motion Sequencer,Pattern,0.0,3.0,,0.0,0.0,40,97,210,323
+Motion Sequencer,Step Len,1.0,60.0,frames,4.0,20.0,31,88,201,314
+Motion Sequencer,Phase,0.0,7.0,steps,0.0,0.0,71,128,241,354
+Motion Echo Multi-Tap,Tap Spacing,1.0,31.0,frames,4.0,4.0,33,90,203,316
+Motion Echo Multi-Tap,Tap Count,1.0,8.0,taps,4.0,1.0,87,144,257,370
+Motion Echo Multi-Tap,Decay,0.0,100.0,%,70.0,75.0,61,118,231,344
+Temporal Comb,Delay,0.0,31.0,frames,8.0,0.0,27,84,197,310
+Temporal Comb,Polarity,0.0,1.0,,0.0,0.0,68,125,238,351
+Axis Desync,X Delay,0.0,31.0,frames,4.0,0.0,27,84,197,310
+Axis Desync,Y Delay,0.0,31.0,frames,12.0,24.0,34,91,204,317
+Motion Tape Flutter,Base Delay,0.0,31.0,frames,10.0,0.0,27,84,197,310
+Motion Tape Flutter,Flutter,0.0,15.0,frames,3.0,3.0,58,115,228,341
+Motion Tape Flutter,Flutter Rate,0.0,1.0,cycles/frame,0.05,0.05,92,149,262,375
+Staggered Hold,Cell Size,1.0,32.0,blocks,8.0,8.0,20,77,190,303
+Staggered Hold,Hold,1.0,31.0,frames,8.0,4.0,33,90,203,316
+Staggered Hold,Phase Spread,0.0,100.0,%,100.0,99.0,63,120,233,346
+Scan Delay,Delay Span,0.0,31.0,frames,24.0,24.0,34,91,204,317
+Scan Delay,Axis,0.0,2.0,,0.0,0.0,75,132,245,358
+Scan Delay,Scan Offset,0.0,100.0,%,0.0,20.0,62,119,232,345
+Temporal Quilt,Cell Size,1.0,32.0,blocks,8.0,8.0,20,77,190,303
+Temporal Quilt,Age Spread,0.0,31.0,frames,24.0,24.0,34,91,204,317
+Temporal Quilt,Change Rate,1.0,120.0,frames,12.0,10.0,70,127,240,353
+Heading Archive,Dir Age,0.0,31.0,frames,16.0,24.0,34,91,204,317
+Heading Archive,Mag Age,0.0,31.0,frames,0.0,0.0,27,84,197,310
+Transforming Echo,Delay,1.0,31.0,frames,6.0,4.0,33,90,203,316
+Transforming Echo,Echo Turn,-180.0,180.0,degrees,20.0,20.0,93,150,263,376
+Transforming Echo,Echo Scale,0.25,4.0,,1.05,1.05,94,151,264,377
+Transforming Echo,Fdbk,0.0,100.0,%,65.0,75.0,61,118,231,344
+Global Motion Reject,Global Reject,0.0,100.0,%,100.0,99.0,63,120,233,346
+Global Motion Reject,Robustness,0.0,100.0,%,75.0,75.0,61,118,231,344
+Global Motion Reject,Local Gain,0.0,4.0,,1.0,1.0,74,131,244,357
+Motion Entropy,Neighborhood,1.0,16.0,blocks,4.0,2.0,41,98,211,324
+Motion Entropy,Diversity Thresh,0.0,100.0,%,35.0,20.0,62,119,232,345
+Motion Entropy,Strength,0.0,6.0,,2.0,2.0,95,152,265,378
+Motion Onset Burst,Onset Sens,0.0,8.0,,2.0,2.0,66,123,236,349
+Motion Onset Burst,Burst Len,1.0,60.0,frames,6.0,20.0,31,88,201,314
+Motion Onset Burst,Cooldown,0.0,120.0,frames,18.0,18.0,96,153,266,379
+Motion Onset Burst,Boost,0.0,8.0,,3.0,3.0,103,160,273,386
+Kinetic Motion Memory,Sensitivity,0.0,4.0,,1.0,1.0,74,131,244,357
+Kinetic Motion Memory,Persistence,0.0,100.0,%,94.0,90.0,42,99,212,325
+Kinetic Motion Memory,Gain,0.0,8.0,,2.0,2.0,66,123,236,349
+Motion Centroid Pull,Follow,0.0,100.0,%,20.0,20.0,62,119,232,345
+Motion Centroid Pull,Radius,1.0,200.0,%,70.0,70.0,59,116,229,342
+Motion Centroid Pull,Pull/Orbit,0.0,2.0,,0.0,0.0,75,132,245,358
+Motion Centroid Pull,Strength,-32.0,32.0,,6.0,6.0,104,161,274,387
+Motion Islands,Similarity,0.1,32.0,,4.0,4.0,26,83,196,309
+Motion Islands,Min Region,1.0,1024.0,blocks,4.0,4.0,60,117,230,343
+Motion Islands,Region Trans,0.0,3.0,,0.0,0.0,40,97,210,323
+Pan to Spin,Input Axis,0.0,2.0,,0.0,0.0,75,132,245,358
+Pan to Spin,Output Force,0.0,2.0,,0.0,0.0,48,105,218,331
+Pan to Spin,Sens,0.0,4.0,,1.0,1.0,74,131,244,357
+Pan to Spin,Response,0.0,100.0,%,20.0,20.0,62,119,232,345
+Motion Palette,Palette Size,2.0,16.0,vectors,5.0,5.0,18,75,188,301
+Motion Palette,Learn Speed,0.0,100.0,%,10.0,20.0,62,119,232,345
+Motion Palette,Assign,0.0,2.0,,0.0,0.0,75,132,245,358
+Motion Ranked,Fraction,0.0,100.0,%,25.0,20.0,62,119,232,345
+Motion Ranked,Fast/Slow,0.0,1.0,,0.0,0.0,68,125,238,351
+Motion Ranked,Gain,0.0,8.0,,2.0,2.0,66,123,236,349
+Motion Ranked,Turn,-180.0,180.0,degrees,30.0,20.0,93,150,263,376
+Viscous Flow,Viscosity,0.0,100.0,%,65.0,75.0,61,118,231,344
+Viscous Flow,Source Feed,0.0,100.0,%,25.0,20.0,62,119,232,345
+Viscous Flow,Damping,0.0,100.0,%,5.0,50.0,67,124,237,350
+Viscous Flow,Iters,1.0,8.0,iterations,3.0,1.0,87,144,257,370
+Advected Motion Memory,Transport,-4.0,4.0,,1.0,1.0,29,86,199,312
+Advected Motion Memory,Decay,0.0,100.0,%,95.0,99.0,63,120,233,346
+Advected Motion Memory,Input Mix,0.0,100.0,%,20.0,20.0,62,119,232,345
+Flow Decompose,Rotation Gain,-200.0,200.0,%,100.0,100.0,7,64,177,290
+Flow Decompose,Expansion Gain,-200.0,200.0,%,0.0,0.0,44,101,214,327
+Flow Decompose,Global Gain,-200.0,200.0,%,100.0,50.0,43,100,213,326
+Flow Decompose,Solver Quality,0.0,2.0,,1.0,0.0,75,132,245,358

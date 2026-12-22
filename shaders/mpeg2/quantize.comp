@@ -1,0 +1,67 @@
+#version 430 core
+/*
+ * SPDX-License-Identifier: LGPL-2.1-or-later
+ * MPEG-2 scalar quantizer port of FFglitch 0.10.2 / FFmpeg
+ * libavcodec/mpegvideo_enc.c:ff_convert_matrix and dct_quantize_c.
+ * Copyright (c) 2000, 2001 Fabrice Bellard.
+ * Copyright (c) 2002-2013 Michael Niedermayer.
+ * This shader may be redistributed and/or modified under the GNU Lesser
+ * General Public License, version 2.1 or any later version; no warranty.
+ */
+layout(local_size_x=64) in;
+layout(std430,binding=0) readonly buffer Transformed { int transformed[]; };
+layout(std430,binding=1) buffer BlockMetadata { ivec4 block_meta[]; };
+layout(std430,binding=2) readonly buffer Matrices { int matrix[]; };
+layout(std430,binding=3) writeonly buffer Quantized { int qcoeff[]; };
+uniform int block_count;
+uniform int intra_dc_precision;
+uniform int q_scale_type;
+uniform int native_quantizer;
+const int nonlinear[32]=int[32](0,1,2,3,4,5,6,7,8,10,12,14,16,18,20,22,24,28,32,36,40,44,48,52,56,64,72,80,88,96,104,112);
+int narrow16(int v) { return int(uint(v)<<16)>>16; }
+void main() {
+    uint group=gl_WorkGroupID.y*gl_NumWorkGroups.x+gl_WorkGroupID.x;
+    int block=int(group*gl_WorkGroupSize.x+gl_LocalInvocationID.x);
+    if(block>=block_count)return;
+    ivec4 meta=block_meta[block];
+    int base=block*64;
+    int scale=q_scale_type!=0?nonlinear[meta.z]:meta.z*2;
+    // The MPEG-2 encoder aliases chroma intra tables to the luma tables.
+    // Unlike the decoder it has no separate chroma inter quantizer here.
+    int mbase=meta.x!=0?0:64;
+    int bias=meta.x!=0?786432:0; // (3 << (8-3)) << (21-8)
+    uint threshold=uint(2097152-bias-1);
+    bool coded=meta.x!=0;
+    for(int k=0;k<64;k++) {
+        int v=transformed[base+k];
+        int q=0;
+        if(meta.x!=0&&k==0) {
+            int divisor=1<<(6-intra_dc_precision);
+            q=(v+divisor/2)/divisor;
+        } else if(native_quantizer!=0) {
+            // Exact x64 SSE2/SSSE3 dct_quantize path. ff_convert_matrix uses
+            // 16-bit reciprocals and a separately rounded input-domain bias.
+            // Its truncation differs from the scalar 21-bit table near edges.
+            int reciprocal=131072/(scale*matrix[mbase+k]);
+            if(reciprocal==0||reciprocal==32768)reciprocal=32767;
+            int native_bias=meta.x!=0?24576:0;
+            int input_bias=(native_bias+reciprocal/2)/reciprocal;
+            // PADDUSW then signed PMULHW; retain lane behavior explicitly.
+            int adjusted=min(abs(v)+input_bias,65535);
+            int level=(narrow16(adjusted)*reciprocal)>>16;
+            q=v<0?narrow16(-level):level;
+        } else {
+            // Native reciprocal truncation is deliberate; replacing it with
+            // a single division changes coefficients near quantizer thresholds.
+            int reciprocal=4194304/(scale*matrix[mbase+k]);
+            int level=v*reciprocal;
+            if(uint(level)+threshold>threshold*2u) {
+                q=level>0?(bias+level)>>21:-((bias-level)>>21);
+            }
+        }
+        q=narrow16(q);
+        qcoeff[base+k]=q;
+        coded=coded||q!=0;
+    }
+    block_meta[block].y=coded?1:0;
+}

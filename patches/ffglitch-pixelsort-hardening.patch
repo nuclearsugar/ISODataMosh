@@ -1,0 +1,43 @@
+--- a/libavfilter/pixelsort.cpp
++++ b/libavfilter/pixelsort.cpp
+@@ -277,9 +277,9 @@
+     {
+         if ( reverse_sort )
+         {
+-            return (val_n == 0) ? (h >= b.h)
+-                 : (val_n == 1) ? (s >= b.s)
+-                 :                (v >= b.v);
++            return (val_n == 0) ? (h > b.h)
++                 : (val_n == 1) ? (s > b.s)
++                 :                (v > b.v);
+         }
+         else
+         {
+@@ -504,7 +504,7 @@
+     bool operator < (const yuv_t &b) const
+     {
+         if ( reverse_sort )
+-            return vals[sort_by_n] >= b.vals[sort_by_n];
++            return vals[sort_by_n] > b.vals[sort_by_n];
+         else
+             return vals[sort_by_n] < b.vals[sort_by_n];
+     }
+@@ -808,8 +808,18 @@
+     uint8_t *tmp_out = (uint8_t *) av_malloc((end_x - start_x + 32) * sizeof(yuv_base_t));
+     hsvl_base_t *hsvl = nullptr;
+ 
++    /* ISO Datamosh: propagate allocation failure to the embedding host. */
++    if ( !tmp_out )
++        return AVERROR(ENOMEM);
+     if ( is_hsvl )
++    {
+         hsvl = (hsvl_base_t *) av_malloc((end_x - start_x + 32) * sizeof(hsvl_base_t));
++        if ( !hsvl )
++        {
++            av_free(tmp_out);
++            return AVERROR(ENOMEM);
++        }
++    }
+ 
+     if ( td->mode_is_threshold )
+     {

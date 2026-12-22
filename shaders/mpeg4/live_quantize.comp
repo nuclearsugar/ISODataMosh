@@ -1,0 +1,74 @@
+#version 430
+/* SPDX-License-Identifier: LGPL-2.1-or-later
+ * Scalar MPEG-4 Part 2 H.263 quantization, derived from FFglitch 0.10.2
+ * libavcodec/mpegvideo_enc.c dct_quantize_c and ff_convert_matrix.
+ * Scope: 8-bit YUV420P, integer FDCT, H.263 quantization, default biases,
+ * normal zigzag scan, no trellis/noise shaping/AC prediction.
+ *
+ * Records retain the existing decoder boundary: intra quantized, inter
+ * inverse-quantized. Both are natural order. Reconstruction uses idct.comp.
+ * qscale / chroma_qscale are 1..31; MPEG-4 DC scales come from record metadata.
+ */
+layout(local_size_x=64) in;
+layout(std430,binding=0) buffer Records { int rec[]; };
+layout(std430,binding=7) readonly buffer ForwardCoefficients { int fdct[]; };
+// Source x86 dct_quantize uses 16-bit reciprocals and an unsigned-saturating
+// bias subtraction. Keep the original 21-bit scalar path separately selectable.
+uniform int native_quantizer;
+shared int last[64];
+// Natural coefficient index -> normal zigzag position.
+const int scanpos[64]=int[64](
+     0, 1, 5, 6,14,15,27,28,
+     2, 4, 7,13,16,26,29,42,
+     3, 8,12,17,25,30,41,43,
+     9,11,18,24,31,40,44,53,
+    10,19,23,32,39,45,52,54,
+    20,22,33,38,46,51,55,60,
+    21,34,37,47,50,56,59,61,
+    35,36,48,49,57,58,62,63);
+int s16(int x) { return bitfieldExtract(x,0,16); }
+
+void main() {
+    int block=int(gl_WorkGroupID.x+gl_WorkGroupID.y*gl_NumWorkGroups.x);
+    if(block>=(rec.length()/416)*6)return;
+    int mb=block/6,b=block%6,base=mb*416,i=int(gl_LocalInvocationID.x);
+    bool intra=rec[base+6]!=0;
+    int q=rec[base+(b<4?10:11)];
+    int c=fdct[block*64+i],quantized;
+    if(intra && i==0) {
+        int divisor=rec[base+(b<4?12:13)]*8;
+        quantized=(c+divisor/2)/divisor;
+    } else if(native_quantizer!=0) {
+        int qmat16=4096/q;
+        int bias16=intra?0:-((16384+(qmat16>>1))/qmat16);
+        int magnitude=max(abs(c)+bias16,0); // PSUBUSW -bias16
+        int level=(s16(magnitude)*qmat16)>>16; // PMULHW
+        quantized=clamp(c<0?-level:level,-2048,2047);
+    } else {
+        // FFglitch's integer FDCT matrix includes the FDCT scaling by eight.
+        int qmat=4194304/(32*q);
+        int bias=intra?0:-524288;
+        int level=c*qmat;
+        uint threshold1=uint(2097152-bias-1);
+        if(uint(level)+threshold1>(threshold1<<1)) {
+            quantized=level>0?((bias+level)>>21):-((bias-level)>>21);
+        } else quantized=0;
+        quantized=clamp(quantized,-2048,2047);
+    }
+    last[i]=quantized!=0?scanpos[i]:-1;
+    // Native intra quantization always reports DC position zero, even for black.
+    if(intra && i==0)last[i]=0;
+    int coefficient=quantized;
+    if(!intra && coefficient!=0)
+        coefficient=s16(coefficient*(2*q)+(coefficient<0?-1:1)*((q-1)|1));
+    rec[base+32+b*64+i]=coefficient;
+    barrier();
+    for(int span=32;span>0;span>>=1) {
+        if(i<span)last[i]=max(last[i],last[i+span]);
+        barrier();
+    }
+    if(i==0) {
+        rec[base+18+b]=last[0];
+        if(b==0)rec[base+15]=intra?0:1;
+    }
+}

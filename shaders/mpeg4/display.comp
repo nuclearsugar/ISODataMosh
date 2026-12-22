@@ -1,0 +1,26 @@
+#version 430
+/* Display conversion only, deliberately separate from byte-exact YUV parity.
+ * BT.601 limited range with fixed point coefficients scaled by 256:
+ * R=1.1640625(Y-16)+1.59765625(V-128)
+ * G=1.1640625(Y-16)-0.390625(U-128)-0.8125(V-128)
+ * B=1.1640625(Y-16)+2.015625(U-128)
+ * Each RGB component is rounded by +128 before >>8, then clamped 0..255.
+ * Chroma is nearest-neighbor 4:2:0; alpha is always 1.0.
+ */
+layout(local_size_x=16, local_size_y=16) in;
+layout(std430,binding=3) readonly buffer Reference { int reference_pixels[]; };
+layout(rgba8,binding=0) uniform writeonly image2D display_image;
+uniform int width,height,coded_width,coded_height,flip_y;
+void main() {
+    ivec2 p=ivec2(gl_GlobalInvocationID.xy);
+    if(p.x>=width || p.y>=height)return;
+    int yn=coded_width*coded_height,cn=yn/4;
+    int ci=(p.y/2)*(coded_width/2)+p.x/2;
+    int Y=reference_pixels[p.y*coded_width+p.x]-16;
+    int U=reference_pixels[yn+ci]-128;
+    int V=reference_pixels[yn+cn+ci]-128;
+    ivec3 rgb=ivec3(298*Y+409*V,298*Y-100*U-208*V,298*Y+516*U);
+    rgb=clamp((rgb+128)>>8,ivec3(0),ivec3(255));
+    ivec2 dst=ivec2(p.x,flip_y!=0?height-1-p.y:p.y);
+    imageStore(display_image,dst,vec4(vec3(rgb)/255.0,1.0));
+}

@@ -1,0 +1,9 @@
+{
+    global:
+        plugMain;
+        SetLogCallback;
+        ISODataMoshGetGpuSchedulerInfo;
+        ISODataMoshGetGpuModInfo;
+    local:
+        *;
+};

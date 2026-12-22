@@ -1,0 +1,13 @@
+--- a/libavutil/json.c
++++ b/libavutil/json.c
+@@ -91,6 +91,10 @@
+ 
+ void *json_allocator_get(json_ctx_t *jctx, size_t len)
+ {
++    /* ISO Datamosh: byte-sized macroblock arrays share this arena with json_t
++     * and pointer-bearing structs. Keep subsequent allocations suitably aligned
++     * even when the picture has an odd number of coded macroblocks. */
++    len = (len + 15) & ~(size_t)15;
+     return json_allocator_get_internal(&jctx->data, jctx->data_chunk, len);
+ }
+ 

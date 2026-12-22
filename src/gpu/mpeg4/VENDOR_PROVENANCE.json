@@ -1,0 +1,70 @@
+{
+  "source_project": "ISO MPEG4 Shader Lab 0.3.0",
+  "supplied_archive_sha256": "b49b2a0895d4e29dbcb20cffe36e6ee3199ec41f49dfe3b1def88301a5687229",
+  "integration_abi": 6,
+  "unchanged_host_files": {
+    "src/gl_api.cpp": "3ee761e02f409548650268a37b7dafef8dd561bfb9be2b021e01a75768d233d3",
+    "src/gl_api.hpp": "e5eb80e8bd152f528a238f574f46f43463aa30d586435f15dfcb578679d22dc7",
+    "include/GL/glcorearb.h": "20d5168d6ab35fc3bc43c42d1b104702d1f4b117392abdd6bb8f5767083cfdd2",
+    "include/KHR/khrplatform.h": "7b1e01aaa7ad8f6fc34b5c7bdf79ebf5189bb09e2c4d2e79fc5d350623d11e83"
+  },
+  "modified_host_files": [
+    "include/mp4gpu.h",
+    "src/mp4gpu.cpp"
+  ],
+  "changes": [
+    "Static-link MP4GPU_STATIC path",
+    "Exact current kernel embedding without runtime filesystem access",
+    "Optional GPU-only edited-motion callback after clean reconstruction",
+    "Private integration ABI6 rejects incompatible structures from preceding API revisions",
+    "Immutable opt-in native SSE2 FDCT, saturating SSE2/AVX IDCT, non-bitexact diagonal SAD, 16-bit quantizer, and no-rounding single-axis half-pixel prediction profiles; original scalar branches remain default",
+    "GPU source-analysis callback, per-frame control buffer and selective intra refresh before transform choice",
+    "GPU predictive Freeze All descriptor/motion capture and replay with clean reference advancement and live coefficient gains",
+    "Two-dimensional transform/copy dispatches respecting actual workgroup limits"
+  ],
+  "upstream_kernel_sha256": {
+    "display.comp": "1a16f508b40e9e159910b5e49a49402ec48d97cc092569086c45c8aad1992152",
+    "edit_mv.comp": "8b94e7a9424a15496f71bb7aaaa4c12f681d7ff39b51a5db87a73fa5abc4c9f7",
+    "idct.comp": "93d893dbb194f53db2cb7258738bb5f968956db0339d04a44a721cb4a984a2f7",
+    "live_display.comp": "33593256e7aabaec2bfbc7698464cc5858f1d9ba1e72a9325ab85dbc53dcdb85",
+    "live_epzs.comp": "ec9c71992774579983f4cbfcaf277ba8b55ee72c135de3b36a8ef0f11e99cfb7",
+    "live_epzs_state.comp": "48bf3c4ceeaeae8d613d8e2fe51523dcdf6bec31976016ae9a19787165ccf03a",
+    "live_fdct.comp": "193a53077240355ac93022d547d23201149b49e2d4aa8e7ab45b1876d62237c8",
+    "live_idct.comp": "487df7675466c7c58dad64e34b99db4793ec54954a89ac676143675e443d6735",
+    "live_ingest.comp": "f831620133fd157251b51f0efbc9624c7f575101be707f35a87a69bf12e79d1b",
+    "live_motion.comp": "cf734a3240f88f4259ae41382373f4647e8f96114e187cfec97085b43a353b8f",
+    "live_quantize.comp": "6c2313a7738124ba15e6c7ac7ae6b8f03c4ca33dec0218a54e7d17a48f39f612",
+    "live_residual.comp": "84a29526a32cb7613a4af5abf690504a0b974e288be638cc5a144368d2e6cc2e",
+    "live_skip_dct.comp": "72da95c61e907a9ae0fb1efb87420752c97c47946c9fa96fb27d54ee5bc3ba3b",
+    "reconstruct.comp": "fbffa9fe9464f5a232f072ad08566920b655c89e94ed8f636fb33d6dc96e2ef8"
+  },
+  "current_kernel_sha256": {
+    "display.comp": "1a16f508b40e9e159910b5e49a49402ec48d97cc092569086c45c8aad1992152",
+    "edit_mv.comp": "8b94e7a9424a15496f71bb7aaaa4c12f681d7ff39b51a5db87a73fa5abc4c9f7",
+    "idct.comp": "93d893dbb194f53db2cb7258738bb5f968956db0339d04a44a721cb4a984a2f7",
+    "live_display.comp": "33593256e7aabaec2bfbc7698464cc5858f1d9ba1e72a9325ab85dbc53dcdb85",
+    "live_epzs.comp": "fab9f604954ab9c4c27b2c494d6f72913c3c130e3ff4db8a0ae3e25828d6c109",
+    "live_epzs_state.comp": "0e9a3ff187a8b78d08f3279ecd7c107c2b389ca907c45e84fca865114ab0b1ec",
+    "live_fdct.comp": "193a53077240355ac93022d547d23201149b49e2d4aa8e7ab45b1876d62237c8",
+    "live_idct.comp": "32025f05a846ed0101663699e3f80a030c12bf5565d679598cd92ffaa992562f",
+    "live_ingest.comp": "f831620133fd157251b51f0efbc9624c7f575101be707f35a87a69bf12e79d1b",
+    "live_motion.comp": "cf734a3240f88f4259ae41382373f4647e8f96114e187cfec97085b43a353b8f",
+    "live_quantize.comp": "c75b65df507b4bbec79fd05817fae2374eb4eefc66d7d93efffabca55d516b78",
+    "live_residual.comp": "0a67ce7923a8db2bac33b697c6cc1b8596482ec081d65d0cd13dc7882ea898f4",
+    "live_skip_dct.comp": "72da95c61e907a9ae0fb1efb87420752c97c47946c9fa96fb27d54ee5bc3ba3b",
+    "reconstruct.comp": "ea03975e4b3875474fff99aea6d212330bf2e2eb02f43d18a53bafe2fa3800e2"
+  },
+  "modified_kernel_files": [
+    "live_epzs.comp",
+    "live_epzs_state.comp",
+    "live_idct.comp",
+    "live_quantize.comp",
+    "live_residual.comp",
+    "reconstruct.comp"
+  ],
+  "shared_kernel_sha256": {
+    "fdct_sse2.comp": "509878512d1922501e9cfa0a6a90b48ab9f09e9752aa5c1335de355fa7aa9c1a",
+    "idct_simd.comp": "21006dbac5c4934c2e5f4c7671bf3f035c979b1fc93439759ffcb4d0d646d054",
+    "copy_words.comp": "21f322b804a230da9ff929b3b98860fbe50a5633b7a8cbd8d1e30053e25d3f8d"
+  }
+}

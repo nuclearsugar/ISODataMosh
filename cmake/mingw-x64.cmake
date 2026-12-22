@@ -1,0 +1,36 @@
+set(CMAKE_SYSTEM_NAME Windows)
+set(CMAKE_SYSTEM_PROCESSOR x86_64)
+
+# Use a real x64 MinGW-w64 POSIX toolchain already present on PATH. On native
+# Windows/MSYS2 the unprefixed compiler names are also accepted. Never silently
+# fall back to a Linux host compiler during a cross build.
+set(ISO_MINGW_PREFIX "x86_64-w64-mingw32" CACHE STRING "MinGW-w64 executable prefix")
+set(_iso_c_names "${ISO_MINGW_PREFIX}-gcc-posix" "${ISO_MINGW_PREFIX}-gcc")
+set(_iso_cxx_names "${ISO_MINGW_PREFIX}-g++-posix" "${ISO_MINGW_PREFIX}-g++")
+set(_iso_rc_names "${ISO_MINGW_PREFIX}-windres")
+if(CMAKE_HOST_WIN32)
+    list(APPEND _iso_c_names gcc)
+    list(APPEND _iso_cxx_names g++)
+    list(APPEND _iso_rc_names windres)
+endif()
+find_program(ISO_MINGW_C_COMPILER NAMES ${_iso_c_names} REQUIRED)
+find_program(ISO_MINGW_CXX_COMPILER NAMES ${_iso_cxx_names} REQUIRED)
+find_program(ISO_MINGW_RC_COMPILER NAMES ${_iso_rc_names} REQUIRED)
+execute_process(COMMAND "${ISO_MINGW_C_COMPILER}" -dumpmachine OUTPUT_VARIABLE _iso_target OUTPUT_STRIP_TRAILING_WHITESPACE RESULT_VARIABLE _iso_target_result)
+if(NOT _iso_target_result EQUAL 0 OR NOT _iso_target MATCHES "^x86_64-w64-mingw32")
+    message(FATAL_ERROR "The selected compiler is not an x86_64-w64-mingw32 toolchain: ${_iso_target}")
+endif()
+execute_process(COMMAND "${ISO_MINGW_CXX_COMPILER}" -v OUTPUT_VARIABLE _iso_cxx_stdout ERROR_VARIABLE _iso_cxx_stderr RESULT_VARIABLE _iso_cxx_result)
+if(NOT _iso_cxx_result EQUAL 0 OR NOT "${_iso_cxx_stdout}${_iso_cxx_stderr}" MATCHES "Thread model: posix")
+    message(FATAL_ERROR "Use the MinGW-w64 POSIX C++ thread model to match this release's codec/runtime configuration.")
+endif()
+set(CMAKE_C_COMPILER "${ISO_MINGW_C_COMPILER}")
+set(CMAKE_CXX_COMPILER "${ISO_MINGW_CXX_COMPILER}")
+set(CMAKE_RC_COMPILER "${ISO_MINGW_RC_COMPILER}")
+# Relocated MinGW installations may otherwise let windres discover a host GCC.
+# Use the same verified target compiler for resource preprocessing.
+set(CMAKE_RC_FLAGS_INIT "--preprocessor=\"${ISO_MINGW_C_COMPILER}\" --preprocessor-arg=-E --preprocessor-arg=-xc --preprocessor-arg=-DRC_INVOKED")
+set(CMAKE_FIND_ROOT_PATH_MODE_PROGRAM NEVER)
+set(CMAKE_FIND_ROOT_PATH_MODE_LIBRARY ONLY)
+set(CMAKE_FIND_ROOT_PATH_MODE_INCLUDE ONLY)
+set(CMAKE_FIND_ROOT_PATH_MODE_PACKAGE ONLY)

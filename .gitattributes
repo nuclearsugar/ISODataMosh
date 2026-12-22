@@ -1,0 +1,17 @@
+# Build scripts and generated shaders require stable line endings.
+* text=auto eol=lf
+# Preserve exact upstream bytes, including the pinned script hashes.
+third_party/** -text linguist-vendored
+patches/*.patch -text
+*.pdf binary
+
+src/gpu/metal/EmbeddedMetal* linguist-generated
+src/gpu/metal/Metal*Manifest.json linguist-generated
+src/gpu/metal/MetalVariants.* linguist-generated
+src/gpu/mpeg2/Embedded* linguist-generated
+src/gpu/mpeg4/src/embedded_shaders.hpp linguist-generated
+src/gpu/mpeg4/src/EmbeddedEpzs4.hpp linguist-generated
+src/gpu/windows/KernelCandidates.hpp linguist-generated
+src/help/HelpCatalog.inc linguist-generated
+src/scripts/*Catalog.inc linguist-generated
+docs/help/ExpectedHelp.inc linguist-generated

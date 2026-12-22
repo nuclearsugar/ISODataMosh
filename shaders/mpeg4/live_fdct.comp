@@ -1,0 +1,66 @@
+#version 430
+/* Integer forward DCT used by FFglitch 0.10.2 with -cpuflags 0 -dct int.
+ * Derived from libavcodec/jfdctint_template.c, copyright (C) 1991-1996
+ * Thomas G. Lane, Independent JPEG Group. See third_party/IJG-README.txt.
+ * Changes: GLSL compute translation; one workgroup per 8x8 block; explicit
+ * signed-16-bit narrowing; planar residual SSBO input and int32 SSBO output.
+ * This software is based in part on the work of the Independent JPEG Group.
+ *
+ * Input is raw 8-bit intra samples or signed differences of 8-bit samples.
+ * Output retains the original FDCT's factor-of-eight scaling.
+ */
+layout(local_size_x=8, local_size_y=8) in;
+layout(std430,binding=0) readonly buffer Records { int rec[]; };
+layout(std430,binding=6) readonly buffer SpatialBlocks { int spatial[]; };
+layout(std430,binding=7) writeonly buffer ForwardCoefficients { int fdct[]; };
+shared int v[64];
+
+int s16(int x) { return bitfieldExtract(x,0,16); }
+int descale(int x,int n) { return (x+(1<<(n-1)))>>n; }
+
+void transform(in int r[8],out int o[8],bool row) {
+    int t0=r[0]+r[7],t7=r[0]-r[7];
+    int t1=r[1]+r[6],t6=r[1]-r[6];
+    int t2=r[2]+r[5],t5=r[2]-r[5];
+    int t3=r[3]+r[4],t4=r[3]-r[4];
+    int t10=t0+t3,t13=t0-t3,t11=t1+t2,t12=t1-t2;
+    int shift=row?9:17;
+    o[0]=s16(row?(t10+t11)*16:descale(t10+t11,4));
+    o[4]=s16(row?(t10-t11)*16:descale(t10-t11,4));
+    int z1=(t12+t13)*4433;
+    o[2]=s16(descale(z1+t13*6270,shift));
+    o[6]=s16(descale(z1-t12*15137,shift));
+
+    z1=t4+t7;
+    int z2=t5+t6,z3=t4+t6,z4=t5+t7,z5=(z3+z4)*9633;
+    t4*=2446; t5*=16819; t6*=25172; t7*=12299;
+    z1*=-7373; z2*=-20995; z3*=-16069; z4*=-3196;
+    z3+=z5; z4+=z5;
+    o[7]=s16(descale(t4+z1+z3,shift));
+    o[5]=s16(descale(t5+z2+z4,shift));
+    o[3]=s16(descale(t6+z2+z3,shift));
+    o[1]=s16(descale(t7+z1+z4,shift));
+}
+
+void main() {
+    int block=int(gl_WorkGroupID.x+gl_WorkGroupID.y*gl_NumWorkGroups.x);
+    if(block>=(rec.length()/416)*6)return;
+    int x=int(gl_LocalInvocationID.x),y=int(gl_LocalInvocationID.y),i=y*8+x;
+    v[i]=spatial[block*64+i];
+    barrier();
+    if(x==0) {
+        int r[8],o[8];
+        for(int j=0;j<8;j++)r[j]=v[y*8+j];
+        transform(r,o,true);
+        for(int j=0;j<8;j++)v[y*8+j]=o[j];
+    }
+    barrier();
+    if(y==0) {
+        int r[8],o[8];
+        for(int j=0;j<8;j++)r[j]=v[j*8+x];
+        transform(r,o,false);
+        for(int j=0;j<8;j++)v[j*8+x]=o[j];
+    }
+    barrier();
+    fdct[block*64+i]=v[i];
+}

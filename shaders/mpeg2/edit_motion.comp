@@ -1,0 +1,44 @@
+#version 430 core
+/*
+SPDX-License-Identifier: LGPL-2.1-or-later
+Explicit bounded mutation policy for FFglitch MPEG-2 motion-vector descriptors.
+
+This shader may be redistributed and/or modified under the GNU Lesser General
+Public License, version 2.1 or (at your option) any later version. It is provided
+without warranty; see the project license files for the full terms.
+*/
+layout(local_size_x=64) in;
+layout(std430,binding=0) readonly buffer OriginalVectors { ivec4 original[]; };
+layout(std430,binding=1) readonly buffer Metadata { ivec4 mb_meta[]; };
+layout(std430,binding=2) writeonly buffer EditedVectors { ivec4 vectors[]; };
+layout(std430,binding=3) readonly buffer VectorOwners { ivec2 owners[]; };
+uniform int mb_count;
+uniform ivec2 mb_shape;
+uniform ivec2 frame_shape;
+uniform ivec4 f_code;
+uniform int mv_num;
+uniform int mv_den;
+uniform ivec2 mv_offset;
+void main(){
+    int mb=int(gl_GlobalInvocationID.x);if(mb>=mb_count)return;
+    ivec4 vec=original[mb];ivec4 meta=mb_meta[mb];
+    if(meta.x==0&&(mv_num!=mv_den||any(notEqual(mv_offset,ivec2(0))))){
+        for(int direction=0;direction<2;direction++){
+            int owner=owners[mb][direction];
+            if(owner<0||meta[direction+1]==0)continue;
+            // A skipped B block inherits the preceding explicit vector's edits,
+            // including the clamp computed at that vector's original location.
+            // Read original owner inputs directly; no inter-invocation dependency.
+            ivec2 origin=ivec2(owner%mb_shape.x,owner/mb_shape.x)*16;
+            ivec2 lo=-origin*2;
+            ivec2 hi=(frame_shape-ivec2(16)-origin)*2;
+            for(int axis=0;axis<2;axis++){
+                int index=2*direction+axis;
+                int limit=1<<(f_code[index]+3);
+                int value=original[owner][index]*mv_num/mv_den+mv_offset[axis];
+                vec[index]=clamp(value,max(lo[axis],-limit),min(hi[axis],limit-1));
+            }
+        }
+    }
+    vectors[mb]=vec;
+}

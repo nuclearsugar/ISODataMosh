@@ -1,0 +1,64 @@
+{
+  "inputs": {
+    "search": "ea527f406af5d7caf82eba1aa67a1cd461c2d4dfea4a84258161c40244a7657f",
+    "generator": "362fbae9fc25924e463bfaf09e0b1158c1fa22153341f3ecc8aff88b99a82ff8",
+    "translator": "c2485ba9c55aeb68486d376807460e8a244687f3cb652df93bd5aba77d2ce203",
+    "lowering": {
+      "lower_legacy_numeric.py": "bf4d6fa3d7a655b929808a3af23236f7adbeeb582aae6e11eb7e77e1375027e2",
+      "lower_angle_decisions.py": "2a471a8ff9e7a5367a548ebf4e64b488e89243201e46bb57d75c6a44fbe232bb",
+      "lower_mod_quantization.py": "47743c233d2cfaf7ff59ae874d622f0180113b6d4c1aed166d6c8b5e6f7ab6dd"
+    },
+    "reference": "b34ed87e9466f828429e2cd6d940e325136515ba29650d5020b9e47eef8e68b6"
+  },
+  "variants": [
+    {
+      "key": "epzs_motion_shared",
+      "reference": "mpeg2/epzs_motion.comp",
+      "sourceSha256": "33e10c496b210ec63433aef8b4dc6ff0352e59fc1605f692fd0fefee71176af6",
+      "mslSha256": "49f8b6223f0242580cc35dd4220899ead008503f0d9f4e880268b02bd17338e9",
+      "lanes": 32,
+      "simd": false
+    },
+    {
+      "key": "epzs_motion_simd",
+      "reference": "mpeg2/epzs_motion.comp",
+      "sourceSha256": "4026d167247e0685e6cffc7134585be38a5e6f1b28019d6e155de35f23cdc45f",
+      "mslSha256": "55d760a18654b52c999adbcec4759f06374664a24e49c8944446fdf350a692f9",
+      "lanes": 32,
+      "simd": true
+    },
+    {
+      "key": "epzs_motion_lean_shared",
+      "reference": "mpeg2/epzs_motion_lean.comp",
+      "sourceSha256": "5532a0f8699c2758ddf9863f59e0b980708c90900b2ba6e676faf4a6d59517c6",
+      "mslSha256": "24f3b1242c53a20811e174dddf5f863c48cfff98639e794fc85c677afc2982c2",
+      "lanes": 32,
+      "simd": false
+    },
+    {
+      "key": "epzs_motion_lean_simd",
+      "reference": "mpeg2/epzs_motion_lean.comp",
+      "sourceSha256": "c18a4d44d960b5ac11d6da4b757e5f524dba4a8c88ec399a21a1da6cf4987b08",
+      "mslSha256": "1ee80c3bb9f5c900ada1a1b427ebaf6ea9080e53f96e4bc794d8adcb9cf58ded",
+      "lanes": 32,
+      "simd": true
+    },
+    {
+      "key": "epzs_motion_64_shared",
+      "reference": "mpeg2/epzs_motion_64.comp",
+      "sourceSha256": "615f24905c04199fe9999ea23dfdc22096fc31674c100c53bbee5e4bda405d5a",
+      "mslSha256": "20333d815279a073ef0e880bb9f01068e0e06e40a0a41f76b9d542f5cd2c2e70",
+      "lanes": 64,
+      "simd": false
+    },
+    {
+      "key": "epzs_motion_lean_64_shared",
+      "reference": "mpeg2/epzs_motion_lean_64.comp",
+      "sourceSha256": "7c9eee90574775d22190cc8e279b8479de4f021f12b259ad8b142ff741e8b448",
+      "mslSha256": "52f080008d7628b312ccee85841d6285584fe595ac69b94fce14db3d282afc37",
+      "lanes": 64,
+      "simd": false
+    }
+  ],
+  "headerSha256": "41b297628dd157e8c60e5dfb57fd668dca3c7ad64fde2364601e7ebaee78af91"
+}

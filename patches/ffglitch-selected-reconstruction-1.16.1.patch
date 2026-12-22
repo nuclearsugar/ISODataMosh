@@ -1,0 +1,99 @@
+--- a/libavcodec/avcodec.h
++++ b/libavcodec/avcodec.h
+@@ -2115,6 +2115,18 @@
+     uint64_t iso_intra_blocks;
+     void *(*iso_acquire_json)(void *opaque, int large);
+     void *iso_json_opaque;
++
++    /* ISO DataMosh 1.16.1 selected coefficient reconstruction (private ABI).
++     * Final software MPEG-4, 8-bit 4:2:0, one decoding thread only.
++     * Receives dequantized coefficients immediately before inverse DCT.
++     * permutation maps natural u+8*v indices to decoder storage; blocks 0..3
++     * are luma, 4 is Cb and 5 is Cr. Return whether any coefficient is nonzero.
++     * The callback must not throw. Null preserves the original decoder path. */
++    int (*iso_reconstruct_block_callback)(void *opaque, int16_t block[64],
++                                         const uint8_t permutation[64],
++                                         int block_index, int mb_x, int mb_y,
++                                         int mb_width, int mb_height, int intra);
++    void *iso_reconstruct_block_opaque;
+ } AVCodecContext;
+ 
+ /**
+--- a/libavcodec/mpegvideo_dec.c
++++ b/libavcodec/mpegvideo_dec.c
+@@ -992,10 +992,38 @@
+     return s->mb_height - 1;
+ }
+ 
++static inline int iso_reconstruction_active(const MpegEncContext *s)
++{
++    return s->avctx->iso_reconstruct_block_callback && !s->encoding &&
++           s->codec_id == AV_CODEC_ID_MPEG4 && !s->avctx->lowres &&
++           s->avctx->thread_count == 1 && s->chroma_x_shift == 1 &&
++           s->chroma_y_shift == 1 && s->avctx->bits_per_raw_sample <= 8 &&
++           !(s->avctx->ffedit_flags & FFEDIT_FLAGS_PARSE_ONLY) &&
++           !s->avctx->ffedit_export && !s->avctx->ffedit_import &&
++           !s->avctx->ffedit_apply;
++}
++
++static inline int iso_reconstruct_coefficients(MpegEncContext *s,
++                                               int16_t *block, int i, int intra)
++{
++    return s->avctx->iso_reconstruct_block_callback(
++        s->avctx->iso_reconstruct_block_opaque, block, s->idsp.idct_permutation,
++        i, s->mb_x, s->mb_y, s->mb_width, s->mb_height, intra);
++}
++
+ /* add block[] to dest[] */
+ static inline void add_dct(MpegEncContext *s,
+                            int16_t *block, int i, uint8_t *dest, int line_size)
+ {
++    if (iso_reconstruction_active(s)) {
++        /* The parser does not guarantee cleared storage for uncoded blocks.
++         * No residual or AC gain may expose stale coefficient storage. */
++        if (s->block_last_index[i] < 0)
++            memset(block, 0, 64 * sizeof(*block));
++        if (iso_reconstruct_coefficients(s, block, i, 0))
++            s->idsp.idct_add(dest, line_size, block);
++        return;
++    }
+     if (s->block_last_index[i] >= 0) {
+         s->idsp.idct_add(dest, line_size, block);
+     }
+--- a/libavcodec/mpv_reconstruct_mb_template.c
++++ b/libavcodec/mpv_reconstruct_mb_template.c
+@@ -29,6 +29,10 @@
+                            int16_t *block, int i, uint8_t *dest, int line_size, int qscale)
+ {
+     s->dct_unquantize_intra(s, block, i, qscale);
++#if !IS_ENCODER
++    if (iso_reconstruction_active(s))
++        iso_reconstruct_coefficients(s, block, i, 1);
++#endif
+     s->idsp.idct_put(dest, line_size, block);
+ }
+ 
+@@ -37,9 +41,22 @@
+ {
+     if (s->block_last_index[i] >= 0) {
+         s->dct_unquantize_inter(s, block, i, qscale);
+-
++#if !IS_ENCODER
++        if (iso_reconstruction_active(s)) {
++            if (iso_reconstruct_coefficients(s, block, i, 0))
++                s->idsp.idct_add(dest, line_size, block);
++            return;
++        }
++#endif
+         s->idsp.idct_add(dest, line_size, block);
+     }
++#if !IS_ENCODER
++    else if (iso_reconstruction_active(s)) {
++        memset(block, 0, 64 * sizeof(*block));
++        if (iso_reconstruct_coefficients(s, block, i, 0))
++            s->idsp.idct_add(dest, line_size, block);
++    }
++#endif
+ }
+ 
+ /* generic function called after a macroblock has been parsed by the

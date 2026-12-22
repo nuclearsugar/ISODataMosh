@@ -1,0 +1,20 @@
+{
+  "name": "FFglitch",
+  "version": "0.10.2",
+  "source": "https://ffglitch.org/pub/src/ffglitch-0.10.2.tar.xz",
+  "sha256": "7aecbbd4ce1b042846e43038be8b4cab16616505279d5310d33d16aa425ba46e",
+  "patches": [
+    "patches/ffglitch-native-macroblock-hook.patch",
+    "patches/ffglitch-json-alignment.patch",
+    "patches/ffglitch-pixelsort-hardening.patch",
+    "patches/ffglitch-json-macroblock-ownership.patch",
+    "patches/ffglitch-jpeg-dc-import.patch",
+    "patches/ffglitch-integer-motion-quality.patch",
+    "patches/ffglitch-live-pipeline-1.13.0.patch",
+    "patches/ffglitch-motion-sense.patch",
+    "patches/ffglitch-motion-search-bias.patch",
+    "patches/ffglitch-selected-reconstruction-1.16.1.patch",
+    "patches/ffglitch-mpeg2-codec-1.52.31.patch"
+  ],
+  "distribution_note": "Patched source subset for the MPEG-4 Part 2 and MPEG-2 plugin build. Includes FFglitch avcodec and avutil sources, QuickJS, and configure and Make inputs. The patches are recorded for reference and are already applied."
+}

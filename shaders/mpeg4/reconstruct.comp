@@ -1,0 +1,81 @@
+#version 430
+/* Integer MPEG4 hpel prediction, H.263 chroma rules, residual add, saturation.
+ * Derived from FFmpeg/FFglitch mpegvideo_motion.c and motion_est.h;
+ * LGPL-2.1-or-later. Reference storage includes the coded macroblock padding.
+ */
+layout(local_size_x=256) in;
+layout(std430,binding=0) readonly buffer Records { int rec[]; };
+layout(std430,binding=1) readonly buffer Residuals { int resid[]; };
+layout(std430,binding=2) readonly buffer Vectors { int edited[]; };
+layout(std430,binding=3) readonly buffer Reference { int reference_pixels[]; };
+layout(std430,binding=4) writeonly buffer Output { int output_pixels[]; };
+uniform int width, height, coded_width, coded_height, mb_width;
+// Exact original x86 non-bitexact no-rounding x2/y2 profile, optional.
+uniform int native_mc;
+const int roundtab[16]=int[16](0,0,0,1,1,1,1,1,0,0,0,0,0,0,1,1);
+int chroma_round(int v) { return (v>>3)+roundtab[v&15]; }
+ivec2 getmv(int mb,int j) { int a=mb*8+j*2;return ivec2(edited[a],edited[a+1]); }
+int sample_pixel(int plane,int x,int y) {
+    int w=plane==0?coded_width:coded_width/2,h=plane==0?coded_height:coded_height/2;
+    int base=plane==0?0:coded_width*coded_height+(plane-1)*(coded_width/2)*(coded_height/2);
+    return reference_pixels[base+clamp(y,0,h-1)*w+clamp(x,0,w-1)];
+}
+int predict(int plane,ivec2 p,ivec2 frac,int nr,int relative_y) {
+    int a=sample_pixel(plane,p.x,p.y);
+    if(frac==ivec2(0))return a;
+    if(frac.y==0) {
+        int b=sample_pixel(plane,p.x+1,p.y);
+        if(native_mc!=0 && nr!=0)return (max(a-1,0)+b+1)>>1;
+        return (a+b+1-nr)>>1;
+    }
+    if(frac.x==0) {
+        int b=sample_pixel(plane,p.x,p.y+1);
+        if(native_mc!=0 && nr!=0) {
+            if((relative_y&1)==0)b=max(b-1,0);else a=max(a-1,0);
+            return (a+b+1)>>1;
+        }
+        return (a+b+1-nr)>>1;
+    }
+    return (a+sample_pixel(plane,p.x+1,p.y)+sample_pixel(plane,p.x,p.y+1)+sample_pixel(plane,p.x+1,p.y+1)+2-nr)>>2;
+}
+void main() {
+    int index=int(gl_GlobalInvocationID.x+gl_WorkGroupID.y*gl_NumWorkGroups.x*256u), yn=coded_width*coded_height, cn=yn/4;
+    if(index>=yn+cn*2)return;
+    int plane=index<yn?0:(index<yn+cn?1:2);
+    int pw=plane==0?coded_width:coded_width/2;
+    int pi=plane==0?index:index-yn-(plane-1)*cn;
+    ivec2 pos=ivec2(pi%pw,pi/pw);
+    int bs=plane==0?16:8;
+    ivec2 mbpos=pos/bs;
+    int mb=mbpos.y*mb_width+mbpos.x,base=mb*416;
+    ivec2 inmb=pos%bs;
+    int b=plane==0?(inmb.y/8)*2+inmb.x/8:3+plane;
+    ivec2 inblock=inmb%8;
+    int r=resid[(mb*6+b)*64+inblock.y*8+inblock.x];
+    if(rec[base+6]!=0){output_pixels[index]=clamp(r,0,255);return;}
+    ivec2 src,frac;
+    if(rec[base+8]==4) {
+        if(plane==0) {
+            ivec2 mv=getmv(mb,b);
+            ivec2 origin=mbpos*16+ivec2((b&1)*8,(b>>1)*8)+(mv>>1);
+            origin=clamp(origin,ivec2(-16),ivec2(width,height));
+            frac=mv&1;
+            if(origin.x==width)frac.x=0;if(origin.y==height)frac.y=0;
+            src=origin+inblock;
+        } else {
+            ivec2 sum=getmv(mb,0)+getmv(mb,1)+getmv(mb,2)+getmv(mb,3);
+            ivec2 cmv=ivec2(chroma_round(sum.x),chroma_round(sum.y));
+            ivec2 origin=mbpos*8+(cmv>>1);
+            origin=clamp(origin,ivec2(-8),ivec2(width/2,height/2));
+            frac=cmv&1;
+            if(origin.x==width/2)frac.x=0;if(origin.y==height/2)frac.y=0;
+            src=origin+inmb;
+        }
+    } else {
+        ivec2 mv=getmv(mb,0);
+        if(plane==0){src=pos+(mv>>1);frac=mv&1;}
+        else {src=pos+(mv>>2);frac=(mv&1)|((mv>>1)&1);}
+    }
+    int p=predict(plane,src,frac,rec[base+9],inmb.y);
+    output_pixels[index]=clamp(p+r,0,255);
+}

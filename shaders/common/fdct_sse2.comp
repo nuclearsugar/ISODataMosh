@@ -1,0 +1,165 @@
+#version 430 core
+/*
+ * SPDX-License-Identifier: LGPL-2.1-or-later
+ * Exact integer translation of FFglitch/FFmpeg libavcodec/x86/fdct.c,
+ * ff_fdct_sse2 (Intel AP-922 forward DCT).
+ * GCC port Copyright (c) 2001 Fabrice Bellard.
+ * Cleanup/optimizations Copyright (c) 2002-2004 Michael Niedermayer.
+ * SSE2 optimization Copyright (c) 2004 Denes Balatoni.
+ * Changes: cooperative GLSL compute, explicit saturating signed 16-bit lanes,
+ * wrapping 16-bit shifts and 32-bit additions, signed high multiplication,
+ * and packssdw-equivalent output. All arithmetic is integer; no approximation.
+ *
+ * This shader is free software under the GNU Lesser General Public License,
+ * version 2.1 or (at your option) any later version, without any warranty.
+ * The full license accompanies the FFglitch source in this distribution.
+ *
+ * Contract: one workgroup per natural-order 8x8 block. Input and output are
+ * int32 SSBO elements carrying signed 16-bit sample/coefficient values.
+ * Intra samples are 0..255; prediction residuals are -255..255. Output keeps
+ * FFmpeg's factor-of-eight scale. Do not replace the scalar lab profile with
+ * this profile: the two native FDCT implementations intentionally differ.
+ */
+layout(local_size_x=8,local_size_y=8) in;
+layout(std430,binding=0) readonly buffer SpatialBlocks { int spatial[]; };
+layout(std430,binding=1) writeonly buffer ForwardCoefficients { int fdct[]; };
+uniform int block_count;
+shared int intermediate[64];
+
+int s16(int value) { return bitfieldExtract(value,0,16); }
+int adds16(int a,int b) { return clamp(a+b,-32768,32767); }
+int subs16(int a,int b) { return clamp(a-b,-32768,32767); }
+int shl16(int a,int count) { return s16(int(uint(a)<<uint(count))); }
+int mulhi16(int a,int b) { return (a*b)>>16; }
+int add32(int a,int b) { return int(uint(a)+uint(b)); }
+int madd16(int a,int b,int c,int d) { return add32(a*b,c*d); }
+
+// One scalar invocation emulates one lane of FDCT_COL(sse2,xmm,movdqa).
+// Preserve instruction order: saturation and truncation make reassociation
+// observably different even where the algebraic transform looks equivalent.
+void columns(in int a[8],out int o[8]) {
+    int r0=a[1],r1=a[6],r2=r0,r3=a[2],r4=a[5],r5,r6,r7;
+    r0=adds16(r0,r1);
+    r0=shl16(r0,3);
+    r5=a[0];
+    r4=adds16(r4,r3);
+    r5=adds16(r5,a[7]);
+    r4=shl16(r4,3);
+    r6=r0;
+    r2=subs16(r2,r1);
+    r1=27146;
+    r0=subs16(r0,r4);
+    r7=a[3];
+    r1=mulhi16(r1,r0);
+    r7=adds16(r7,a[4]);
+    r5=shl16(r5,3);
+    r6=adds16(r6,r4);
+    r7=shl16(r7,3);
+    r4=r5;
+    r5=subs16(r5,r7);
+    r1=adds16(r1,r5);
+    r4=adds16(r4,r7);
+    r1=r1|1;
+    r2=shl16(r2,4);
+    r5=mulhi16(r5,27146);
+    r7=r4;
+    r3=subs16(r3,a[5]);
+    r4=subs16(r4,r6);
+    o[2]=r1;
+    r7=adds16(r7,r6);
+    r1=a[3];
+    r3=shl16(r3,4);
+    r1=subs16(r1,a[4]);
+    r6=r2;
+    o[4]=r4;
+    r2=adds16(r2,r3);
+    r2=mulhi16(r2,23170);
+    r6=subs16(r6,r3);
+    r6=mulhi16(r6,23170);
+    r5=subs16(r5,r0);
+    r5=r5|1;
+    r1=shl16(r1,3);
+    r2=r2|1;
+    r4=r1;
+    r3=a[0];
+    r1=adds16(r1,r6);
+    r3=subs16(r3,a[7]);
+    r4=subs16(r4,r6);
+    r0=13036;
+    r3=shl16(r3,3);
+    r6=-21746;
+    r0=mulhi16(r0,r1);
+    o[0]=r7;
+    r6=mulhi16(r6,r4);
+    o[6]=r5;
+    r7=r3;
+    r5=-21746;
+    r7=subs16(r7,r2);
+    r3=adds16(r3,r2);
+    r5=mulhi16(r5,r7);
+    r0=adds16(r0,r3);
+    r6=adds16(r6,r4);
+    r3=mulhi16(r3,13036);
+    r0=r0|1;
+    r5=adds16(r5,r7);
+    r7=subs16(r7,r6);
+    o[1]=r0;
+    r5=adds16(r5,r4);
+    o[3]=r7;
+    r3=subs16(r3,r1);
+    o[5]=r5;
+    o[7]=r3;
+}
+
+void rows(in int a[8],out int o[8],int row) {
+    const int c1[8]=int[8](22725,31521,29692,26722,22725,26722,29692,31521);
+    const int c2[8]=int[8](21407,29692,27969,25172,21407,25172,27969,29692);
+    const int c3[8]=int[8](19266,26722,25172,22654,19266,22654,25172,26722);
+    const int c4[8]=int[8](16384,22725,21407,19266,16384,19266,21407,22725);
+    const int c5[8]=int[8](12873,17855,16819,15137,12873,15137,16819,17855);
+    const int c6[8]=int[8](8867,12299,11585,10426,8867,10426,11585,12299);
+    const int c7[8]=int[8](4520,6270,5906,5315,4520,5315,5906,6270);
+    int C1=c1[row],C2=c2[row],C3=c3[row],C4=c4[row],C5=c5[row],C6=c6[row],C7=c7[row];
+    int s0=adds16(a[0],a[7]),s1=adds16(a[1],a[6]);
+    int s2=adds16(a[2],a[5]),s3=adds16(a[3],a[4]);
+    int d0=subs16(a[0],a[7]),d1=subs16(a[1],a[6]);
+    int d2=subs16(a[2],a[5]),d3=subs16(a[3],a[4]);
+    int first[8]=int[8](s0,s1,d0,d1,s2,s3,d2,d3);
+    int second[8]=int[8](s2,s3,d2,d3,s0,s1,d0,d1);
+    int t0[8]=int[8](C4,C4,C1,C3,-C6,-C2,-C1,-C5);
+    int t1[8]=int[8](C4,C4,C5,C7,C2,C6,C3,-C7);
+    int t2[8]=int[8](-C4,C4,C7,C3,C6,-C2,C7,-C5);
+    int t3[8]=int[8](C4,-C4,C5,-C1,C2,-C6,C3,-C1);
+    for(int j=0;j<4;++j) {
+        int k=2*j;
+        int low=add32(madd16(first[k],t0[k],first[k+1],t0[k+1]),
+                      madd16(second[k],t1[k],second[k+1],t1[k+1]));
+        int high=add32(madd16(second[k],t2[k],second[k+1],t2[k+1]),
+                       madd16(first[k],t3[k],first[k+1],t3[k+1]));
+        o[j]=clamp(add32(low,65536)>>17,-32768,32767);
+        o[j+4]=clamp(add32(high,65536)>>17,-32768,32767);
+    }
+}
+
+void main() {
+    int block=int(gl_WorkGroupID.x+gl_WorkGroupID.y*gl_NumWorkGroups.x);
+    if(block>=block_count)return;
+    int x=int(gl_LocalInvocationID.x),y=int(gl_LocalInvocationID.y),index=y*8+x;
+    intermediate[index]=s16(spatial[block*64+index]);
+    barrier();
+    if(y==0) {
+        int a[8],o[8];
+        for(int j=0;j<8;++j)a[j]=intermediate[j*8+x];
+        columns(a,o);
+        for(int j=0;j<8;++j)intermediate[j*8+x]=o[j];
+    }
+    barrier();
+    if(x==0) {
+        int a[8],o[8];
+        for(int j=0;j<8;++j)a[j]=intermediate[y*8+j];
+        rows(a,o,y);
+        for(int j=0;j<8;++j)intermediate[y*8+j]=o[j];
+    }
+    barrier();
+    fdct[block*64+index]=intermediate[index];
+}

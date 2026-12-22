@@ -1,0 +1,99 @@
+#version 430 core
+// GPU recording/playback state machine from src/codec/MoshMotion.c.
+layout(local_size_x=1) in;
+layout(std430,binding=1) buffer LooperState {
+    ivec4 storage; // capacity, captured_count, remaining, background recording
+    ivec4 playback; // pinned_count, pinned, reserved, reserved
+    dvec2 clock;
+    uvec4 seenCapturePlayback;
+    uvec4 seenBackgroundBlockedCapture;
+    uvec4 blockedPlaybackReserved;
+    ivec4 command; // capture index, pin count, any valid capture, donor index
+    ivec4 draw; // donor enabled, clamp after blend, reserved, reserved
+};
+uniform int phase,active_frame,change_motion,geometry_active,finish_at_looper;
+uniform int requested_capacity,preserve_capture,direction;
+uniform uvec2 capture_token,playback_token,background_token;
+uniform double donor_mix,loop_speed;
+bool same(uvec2 a,uvec2 b){return all(equal(a,b));}
+uvec2 press(uvec2 token){
+    uvec2 value=uvec2((token.x>>2)|(token.y<<30),token.y>>2);
+    uint old=value.x;value.x+=token.x&1u;if(value.x<old)++value.y;return value;
+}
+bool held(){
+    return ((capture_token.x&1u)!=0u&&!same(press(capture_token),seenBackgroundBlockedCapture.zw)) ||
+           ((playback_token.x&1u)!=0u&&!same(press(playback_token),blockedPlaybackReserved.xy));
+}
+void clear_storage(){
+    storage=ivec4(0);playback=ivec4(0);clock=dvec2(0);
+    command=ivec4(-1,-1,0,0);draw=ivec4(0);
+}
+int donor_index(int count){
+    if(count<2)return 0;
+    int length=direction==2?(count-1)*2:count;
+    int index=int(floor(mod(clock.x,double(length))));
+    if(index<0)index+=length;
+    if(direction==1)return count-1-index;
+    if(direction==2&&index>=count)return length-index;
+    return index;
+}
+void main(){
+    if(phase==3){clear_storage();return;}
+    if(phase==2){
+        if(preserve_capture==0)clear_storage();
+        storage.z=0;storage.w=0;playback=ivec4(0);clock.x=0;
+        seenCapturePlayback=uvec4(capture_token,playback_token);
+        seenBackgroundBlockedCapture=uvec4(background_token,press(capture_token));
+        blockedPlaybackReserved.xy=press(playback_token);
+        command=ivec4(-1,-1,0,0);draw=ivec4(0);return;
+    }
+    if(phase==0){
+        command=ivec4(-1,-1,0,0);draw=ivec4(0);
+        if(!same(playback_token,seenCapturePlayback.zw)){
+            if((playback_token.x&1u)!=0u){clock.x=0;playback=ivec4(0);}
+            seenCapturePlayback.zw=playback_token;
+        }
+        bool new_background=!same(press(background_token),press(seenBackgroundBlockedCapture.xy));
+        seenBackgroundBlockedCapture.xy=background_token;
+        if(active_frame==0&&!new_background&&storage.w==0)return;
+        bool new_capture=active_frame!=0&&!same(press(capture_token),press(seenCapturePlayback.xy));
+        bool loop_held=held();
+        if(new_capture||!loop_held)playback=ivec4(0);
+        if(new_background&&!new_capture&&loop_held&&playback.y==0){
+            command.y=storage.z!=0&&storage.y!=0?1:storage.y;
+            playback.x=command.y;playback.y=1;
+        }
+        bool capture_held=(capture_token.x&1u)!=0u&&!same(press(capture_token),seenBackgroundBlockedCapture.zw);
+        seenCapturePlayback.xy=capture_token;
+        if(!new_capture&&!new_background&&(storage.x==0||(storage.z==0&&!capture_held)))return;
+        if(storage.x!=requested_capacity){
+            storage.y=min(storage.y,requested_capacity);
+            if(storage.z!=0)storage.z=requested_capacity-storage.y;
+            storage.x=requested_capacity;if(storage.y==0)clock.x=0;
+        }
+        if(new_capture||new_background){
+            storage.y=0;storage.z=storage.x;storage.w=new_capture?0:1;
+            if(playback.y==0)clock.x=0;
+        }
+        if(storage.z>0)command.x=storage.y;
+        return;
+    }
+    // Recording is eligible only if the GPU found a real forward vector.
+    if(command.x>=0&&command.z!=0){++storage.y;--storage.z;}
+    draw=ivec4(0,finish_at_looper==0?1:0,0,0);
+    if(active_frame==0||change_motion==0)return;
+    int count=playback.y!=0?playback.x:storage.y;
+    bool recording=playback.y==0&&storage.z!=0;
+    bool loop_held=held();
+    bool donor=loop_held&&count!=0&&donor_mix>0;
+    if(donor||(finish_at_looper!=0&&geometry_active!=0)){
+        if(recording)clock.x=0;
+        command.w=recording?0:donor_index(count);
+        draw.x=donor?1:0;
+    }
+    // A zero-mix held loop advances only while geometry is active.
+    if(loop_held&&count!=0&&!recording&&(donor||geometry_active!=0)){
+        clock.x+=loop_speed;
+        if(abs(clock.x)>1000000.0)clock.x=mod(clock.x,double(2*count));
+    }
+}

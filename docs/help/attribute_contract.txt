@@ -1,0 +1,857 @@
+# ISO DataMosh 1.54.7 FFGL compatibility contract.
+# Source archive SHA256: 4051d49c0b216cf7927812f216d26508f5f3fbbeef8f194faec8efba5a9d74e3
+# Captured from production FFGL queries; floats are IEEE-754 uint32 bit patterns.
+# parameter index registered display group type usage default instance_default min max visible element_count [label value]...
+identity "IDMO" 2 2 0 419 1 1
+parameter 0 "Frame" "Frame" "Live Refresh" 10 0 0 0 0 1106247680 1 1 "" 0
+parameter 1 "Blocks" "Blocks" "Live Refresh" 10 0 1084227584 1084227584 0 1120403456 1 1 "" 0
+parameter 2 "Detect Motion" "Detect Motion" "Live Refresh" 10 0 0 0 0 1120403456 1 1 "" 0
+parameter 3 "Detect Rate" "Detect Rate" "Live Refresh" 10 0 0 0 0 1106247680 1 1 "" 0
+parameter 4 "Slice Mode" "Slice Mode" "Live Refresh" 11 0 1065353216 1065353216 0 1065353216 1 2 "Manual Trigger" 1065353216 "Auto Trigger" 0
+parameter 5 "Slice Axis" "Slice Axis" "Live Refresh" 11 0 1065353216 1065353216 0 1065353216 1 3 "Rows" 1065353216 "Columns" 1073741824 "Radial" 1082130432
+parameter 6 "Slice Direction" "Slice Direction" "Live Refresh" 11 0 0 0 0 1065353216 1 3 "Forward" 0 "Backward" 1065353216 "Ping-Pong" 1073741824
+parameter 7 "Slice Duration" "Slice Duration" "Live Refresh" 10 0 1065353216 1065353216 1036831949 1094713344 1 1 "" 0
+parameter 8 "Slice Delay" "Slice Delay" "Live Refresh" 10 0 1065353216 1065353216 0 1094713344 1 1 "" 0
+parameter 9 "Slice Offset" "Slice Offset" "Live Refresh" 10 0 0 0 0 1120403456 1 1 "" 0
+parameter 10 "Slice Trigger" "Slice Trigger" "Live Refresh" 1 0 0 0 0 1065353216 1 1 "" 0
+parameter 11 "Mask Refresh" "Mask Refresh" "Live Refresh" 11 0 0 0 0 1065353216 1 3 "Off" 0 "Brights" 1065353216 "Darks" 1073741824
+parameter 12 "Mask Thresh" "Mask Thresh" "Live Refresh" 10 0 1103626240 1103626240 0 1120403456 1 1 "" 0
+parameter 13 "Detect Cut" "Detect Cut" "Cut Detection" 0 0 1065353216 1065353216 0 1065353216 1 1 "" 0
+parameter 14 "Detect Diff" "Detect Diff" "Cut Detection" 10 0 1120403456 1120403456 0 1120403456 1 1 "" 0
+parameter 15 "Handoff Residual" "Handoff Residual" "Cut Detection" 10 0 1073741824 1073741824 0 1092616192 1 1 "" 0
+parameter 16 "Handoff Motion" "Handoff Motion" "Cut Detection" 10 0 1048576000 1048576000 0 1092616192 1 1 "" 0
+parameter 17 "Behavior" "Behavior" "Mosh Mode" 11 0 0 0 0 1065353216 1 2 "Continuous" 0 "On Trigger" 1065353216
+parameter 18 "Trigger Mosh" "Trigger Mosh" "Mosh Mode" 1 0 0 0 0 1065353216 1 1 "" 0
+parameter 19 "Reset Mosh" "Reset Mosh" "Mosh Mode" 1 0 0 0 0 1065353216 1 1 "" 0
+parameter 20 "Reset + Trigger Mosh" "Reset + Trigger Mosh" "Mosh Mode" 1 0 0 0 0 1065353216 1 1 "" 0
+parameter 21 "Reset Time" "Reset Time" "Mosh Mode" 10 0 1048576000 1048576000 0 1073741824 1 1 "" 0
+parameter 22 "Codec" "Codec" "Mosh Core" 11 0 0 0 0 1065353216 1 2 "MPEG-4 Part 2" 0 "MPEG-2" 1065353216
+parameter 23 "Passes" "Passes" "Mosh Core" 11 0 1065353216 1065353216 1065353216 1082130432 1 4 "1" 1065353216 "2" 1073741824 "3" 1077936128 "4" 1082130432
+parameter 24 "Mosh Density" "Mosh Density" "Mosh Core" 10 0 1120403456 1120403456 0 1120403456 1 1 "" 0
+parameter 25 "Motion Amt" "Motion Amt" "Mosh Core" 10 0 1125515264 1125515264 3284664320 1137180672 1 1 "" 0
+parameter 26 "Motion Hold" "Motion Hold" "Mosh Core" 10 0 1108082688 1108082688 0 1120403456 1 1 "" 0
+parameter 27 "Motion Grid" "Motion Grid" "Mosh Core" 10 0 1065353216 1065353216 1065353216 1090519040 1 1 "" 0
+parameter 28 "Motion Step" "Motion Step" "Mosh Core" 10 0 0 0 0 1107296256 1 1 "" 0
+parameter 29 "Motion Thresh" "Motion Thresh" "Mosh Core" 10 0 0 0 0 1107296256 1 1 "" 0
+parameter 30 "Texture Detail" "Texture Detail" "Mosh Core" 10 0 1120403456 1120403456 0 1137180672 1 1 "" 0
+parameter 31 "Residual Total" "Residual Total" "Mosh Core" 10 0 1120403456 1120403456 0 1133903872 1 1 "" 0
+parameter 32 "Residual Color" "Residual Color" "Mosh Core" 10 0 1120403456 1120403456 0 1133903872 1 1 "" 0
+parameter 33 "Residual Luma" "Residual Luma" "Mosh Core" 10 0 1120403456 1120403456 0 1133903872 1 1 "" 0
+parameter 34 "Freeze Motion" "Freeze Motion" "Mosh Core" 1 0 0 0 0 1065353216 1 1 "" 0
+parameter 35 "Freeze All" "Freeze All" "Mosh Core" 1 0 0 0 0 1065353216 1 1 "" 0
+parameter 36 "Position X" "Position X" "Mosh Drift" 10 0 0 0 3276275712 1128792064 1 1 "" 0
+parameter 37 "Position Y" "Position Y" "Mosh Drift" 10 0 0 0 3276275712 1128792064 1 1 "" 0
+parameter 38 "Scale" "Scale" "Mosh Drift" 10 0 0 0 3284664320 1137180672 1 1 "" 0
+parameter 39 "Scale X" "Scale X" "Mosh Drift" 10 0 0 0 3284664320 1137180672 1 1 "" 0
+parameter 40 "Scale Y" "Scale Y" "Mosh Drift" 10 0 0 0 3284664320 1137180672 1 1 "" 0
+parameter 41 "Rotation" "Rotation" "Mosh Drift" 10 0 0 0 3274964992 1127481344 1 1 "" 0
+parameter 42 "Anchor X" "Anchor X" "Mosh Drift" 10 0 0 0 3267887104 1120403456 1 1 "" 0
+parameter 43 "Anchor Y" "Anchor Y" "Mosh Drift" 10 0 0 0 3267887104 1120403456 1 1 "" 0
+parameter 44 "B1 Mod" "B1 Mod" "Mosh Mods - Bay 1" 11 0 0 0 0 1065353216 1 144 "Off" 0 "Acceleration Punch" 1127415808 "Adaptive Motion Tiles" 1124335616 "Address Scramble" 1125187584 "Advected Motion Memory" 1129512960 "Angle Fold" 1120796672 "Angle Multiply" 1120927744 "Average" 1065353216 "Axis Cross Modulation" 1127153664 "Axis Desync" 1128136704 "Band Noise" 1126236160 "Bit Memory" 1126957056 "Bit Permutation" 1126563840 "Carry Bleed" 1126694912 "Cell Boundary Flow" 1126170624 "Checker Counterflow" 1123811328 "Coherent Motion" 1125777408 "Coherent Noise" 1126039552 "Curl Boost" 1125646336 "Curl Noise" 1126105088 "Delay" 1091567616 "Differential Drift" 1126891520 "Dipole" 1123155968 "Displace X" 1108606976 "Displace X Progressive" 1110441984 "Displace Y" 1108869120 "Displace Y Progressive" 1110704128 "Divergence Shape" 1125711872 "Dominant Heading" 1121320960 "Fall Down" 1101004800 "Fall Up" 1100480512 "Fault Lines" 1124270080 "Field Scroll" 1124597760 "Flow Decompose" 1130430464 "Global Motion Reject" 1128792064 "Gravity" 1108082688 "Gravity Invert" 1109393408 "Gray-Code Motion" 1127022592 "Heading Archive" 1128660992 "Heading Gate" 1121452032 "Heading Transplant" 1124794368 "Invert" 1109655552 "Jerk Bursts" 1127481344 "Kinetic Motion Memory" 1129054208 "Local Motion Contrast" 1125974016 "Mirror X" 1099431936 "Mirror Y" 1099956224 "Motion Centroid Pull" 1129119744 "Motion Compass" 1120534528 "Motion Contour" 1125580800 "Motion Echo Multi-Tap" 1128005632 "Motion Entropy" 1128923136 "Motion Erode" 1125908480 "Motion Hysteresis" 1127809024 "Motion Islands" 1129185280 "Motion Kaleidoscope" 1125122048 "Motion Magnifier" 1125056512 "Motion Peak Memory" 1127546880 "Motion Onset Burst" 1128988672 "Motion Palette" 1129316352 "Motion Ranked" 1129381888 "Motion Ratchet" 1127743488 "Motion Relay" 1124859904 "Motion Sequencer" 1127940096 "Motion Sort" 1124925440 "Motion Spread" 1125842944 "Motion Spring" 1127350272 "Motion Tape Flutter" 1128202240 "Motion Weave" 1124990976 "Orbit Attractor" 1123287040 "Pan to Spin" 1129250816 "Polar Field Remap" 1125253120 "Polar Misread" 1127284736 "Radial" 1121058816 "Random" 1101529088 "Random Fastest" 1096810496 "Random X" 1112014848 "Random Y" 1112276992 "Recursive Motion Tiles" 1125384192 "Reverse" 1102053376 "Ring Buffer" 1102577664 "Rotate 180" 1103101952 "Rotate 180 Negative" 1103626240 "Scan Delay" 1128398848 "Shake 1" 1077936128 "Shake 2" 1082130432 "Shake 3" 1084227584 "Shear" 1107558400 "Sign Fault Map" 1126825984 "Slice Hori-Bottom" 1113587712 "Slice Hori-Top" 1113325568 "Slice Vert-Left" 1113849856 "Slice Vert-Right" 1114112000 "Spatial Smear" 1125449728 "Speed Blur Fastest" 1116602368 "Speed Blur Slowest" 1116733440 "Speed Constant" 1121976320 "Speed Fold" 1122107392 "Speed Inversion" 1121845248 "Speed Multiply" 1093664768 "Speed Multiply Fastest" 1116864512 "Speed Multiply Slowest" 1116995584 "Speed Palette" 1121583104 "Speed Rank Remap" 1122500608 "Speed Turn" 1121189888 "Speed Window" 1122369536 "Spiral Drain" 1122762752 "Split Phase" 1104674816 "Staggered Hold" 1128333312 "Stop" 1114374144 "Stop X" 1114636288 "Stop Y" 1115422720 "Stretch Vert" 1073741824 "Stripe Conveyor" 1123942400 "Stuck Bit Patches" 1126629376 "Swap" 1115684864 "Temporal Comb" 1128071168 "Temporal Quilt" 1128529920 "Tile Spin" 1124204544 "Transforming Echo" 1128726528 "Traveling Ripple" 1126301696 "Tunnel Bands" 1123549184 "Twitch" 1116078080 "Vector Bit Planes" 1127088128 "Vector Hash Remap" 1127219200 "Vector Median" 1125515264 "Vector Rotate" 1120665600 "Vector Wrap" 1126760448 "Vector XOR" 1126498304 "Viscous Flow" 1129447424 "Vortex" 1122631680 "Vortex Lattice" 1122893824 "Wave 1" 1116209152 "Wave 2" 1116340224 "Wave 3" 1090519040 "Wave 4" 1088421888 "Wave Interference" 1126367232 "Zero Max" 1097859072 "Zero Min" 1098907648 "Zoom" 1106247680 "Zoom Hori" 1095761920 "Zoom Progressive" 1111228416 "Zoom Slice Hori" 1106771968 "Zoom Vert" 1105723392
+parameter 45 "B1 Trigger" "B1 Trigger" "Mosh Mods - Bay 1" 1 0 0 0 0 1065353216 0 1 "" 0
+parameter 46 "Length" "Length" "Mosh Mods - Bay 1" 10 0 1101004800 1101004800 1065353216 1123024896 0 1 "" 0
+parameter 47 "Amount" "Amount" "Mosh Mods - Bay 1" 10 0 1101004800 1101004800 3287941120 1140457472 0 1 "" 0
+parameter 48 "Legacy Thresh" "Legacy Thresh" "Mosh Mods - Bay 1" 10 0 1119748096 1119748096 0 1120403456 0 1 "" 0
+parameter 49 "Percent" "Percent" "Mosh Mods - Bay 1" 10 0 1092616192 1092616192 0 1120403456 0 1 "" 0
+parameter 50 "Reset Script" "Reset Script" "Mosh Mods - Bay 1" 1 0 0 0 0 1065353216 0 1 "" 0
+parameter 51 "B1 Latch" "B1 Latch" "Mosh Mods - Bay 1" 0 0 1065353216 1065353216 0 1065353216 0 1 "" 0
+parameter 52 "B1 Latch Random" "B1 Latch Random" "Mosh Mods - Bay 1" 10 0 0 0 0 1120403456 0 1 "" 0
+parameter 53 "B1 Latch Burst" "B1 Latch Burst" "Mosh Mods - Bay 1" 10 0 1092616192 1092616192 1065353216 1123024896 0 1 "" 0
+parameter 54 "B1 Mod Mix" "B1 Mod Mix" "Mosh Mods - Bay 1" 10 0 1120403456 1120403456 0 1120403456 0 1 "" 0
+parameter 55 "B1 Slot 1" "B1 Slot 1" "Mosh Mods - Bay 1" 10 0 1106247680 1106247680 1065353216 1123024896 0 1 "" 0
+parameter 56 "B1 Slot 2" "B1 Slot 2" "Mosh Mods - Bay 1" 10 0 1114636288 1114636288 1065353216 1123024896 0 1 "" 0
+parameter 57 "B1 Slot 3" "B1 Slot 3" "Mosh Mods - Bay 1" 10 0 1092616192 1092616192 0 1092616192 0 1 "" 0
+parameter 58 "B1 Slot 4" "B1 Slot 4" "Mosh Mods - Bay 1" 10 0 1073741824 1073741824 0 1092616192 0 1 "" 0
+parameter 59 "B1 Slot 5" "B1 Slot 5" "Mosh Mods - Bay 1" 10 0 3240099840 3240099840 3259498496 1112014848 0 1 "" 0
+parameter 60 "B1 Slot 6" "B1 Slot 6" "Mosh Mods - Bay 1" 10 0 1120403456 1120403456 3287941120 1140457472 0 1 "" 0
+parameter 61 "B1 Slot 7" "B1 Slot 7" "Mosh Mods - Bay 1" 10 0 1120403456 1120403456 3276275712 1128792064 0 1 "" 0
+parameter 62 "B1 Slot 8" "B1 Slot 8" "Mosh Mods - Bay 1" 10 0 1112014848 1112014848 0 1128792064 0 1 "" 0
+parameter 63 "B1 Slot 9" "B1 Slot 9" "Mosh Mods - Bay 1" 10 0 1120403456 1120403456 0 1128792064 0 1 "" 0
+parameter 64 "B1 Slot 10" "B1 Slot 10" "Mosh Mods - Bay 1" 10 0 1073741824 1073741824 0 1128792064 0 1 "" 0
+parameter 65 "B1 Slot 11" "B1 Slot 11" "Mosh Mods - Bay 1" 10 0 1084227584 1084227584 0 1112014848 0 1 "" 0
+parameter 66 "B1 Slot 12" "B1 Slot 12" "Mosh Mods - Bay 1" 10 0 1090519040 1090519040 1073741824 1107296256 0 1 "" 0
+parameter 67 "B1 Slot 13" "B1 Slot 13" "Mosh Mods - Bay 1" 10 0 1119092736 1119092736 3283353600 1135869952 0 1 "" 0
+parameter 68 "B1 Slot 14" "B1 Slot 14" "Mosh Mods - Bay 1" 10 0 1127481344 1127481344 3283353600 1135869952 0 1 "" 0
+parameter 69 "B1 Slot 15" "B1 Slot 15" "Mosh Mods - Bay 1" 10 0 1106247680 1106247680 1065353216 1127481344 0 1 "" 0
+parameter 70 "B1 Slot 16" "B1 Slot 16" "Mosh Mods - Bay 1" 10 0 1073741824 1073741824 3238002688 1090519040 0 1 "" 0
+parameter 71 "B1 Slot 17" "B1 Slot 17" "Mosh Mods - Bay 1" 10 0 1098907648 1098907648 1082130432 1115684864 0 1 "" 0
+parameter 72 "B1 Slot 18" "B1 Slot 18" "Mosh Mods - Bay 1" 10 0 1084227584 1084227584 1073741824 1098907648 0 1 "" 0
+parameter 73 "B1 Slot 19" "B1 Slot 19" "Mosh Mods - Bay 1" 10 0 1082130432 1082130432 0 1124073472 0 1 "" 0
+parameter 74 "B1 Slot 20" "B1 Slot 20" "Mosh Mods - Bay 1" 10 0 1090519040 1090519040 1065353216 1107296256 0 1 "" 0
+parameter 75 "B1 Slot 21" "B1 Slot 21" "Mosh Mods - Bay 1" 10 0 1082130432 1082130432 1065353216 1091567616 0 1 "" 0
+parameter 76 "B1 Slot 22" "B1 Slot 22" "Mosh Mods - Bay 1" 10 0 1065353216 1065353216 1065353216 1077936128 0 1 "" 0
+parameter 77 "B1 Slot 23" "B1 Slot 23" "Mosh Mods - Bay 1" 10 0 1090519040 1090519040 1065353216 1115684864 0 1 "" 0
+parameter 78 "B1 Slot 24" "B1 Slot 24" "Mosh Mods - Bay 1" 10 0 1056964608 1056964608 3212836864 1065353216 0 1 "" 0
+parameter 79 "B1 Slot 25" "B1 Slot 25" "Mosh Mods - Bay 1" 10 0 1082130432 1082130432 1048576000 1107296256 0 1 "" 0
+parameter 80 "B1 Slot 26" "B1 Slot 26" "Mosh Mods - Bay 1" 10 0 1082130432 1082130432 1036831949 1107296256 0 1 "" 0
+parameter 81 "B1 Slot 27" "B1 Slot 27" "Mosh Mods - Bay 1" 10 0 0 0 0 1106771968 0 1 "" 0
+parameter 82 "B1 Slot 28" "B1 Slot 28" "Mosh Mods - Bay 1" 10 0 1090519040 1090519040 1065353216 1115684864 0 1 "" 0
+parameter 83 "B1 Slot 29" "B1 Slot 29" "Mosh Mods - Bay 1" 10 0 1065353216 1065353216 3229614080 1082130432 0 1 "" 0
+parameter 84 "B1 Slot 30" "B1 Slot 30" "Mosh Mods - Bay 1" 10 0 0 0 3267887104 1120403456 0 1 "" 0
+parameter 85 "B1 Slot 31" "B1 Slot 31" "Mosh Mods - Bay 1" 10 0 1101004800 1101004800 1065353216 1114636288 0 1 "" 0
+parameter 86 "B1 Slot 32" "B1 Slot 32" "Mosh Mods - Bay 1" 10 0 1098907648 1098907648 1036831949 1124073472 0 1 "" 0
+parameter 87 "B1 Slot 33" "B1 Slot 33" "Mosh Mods - Bay 1" 10 0 1082130432 1082130432 1065353216 1106771968 0 1 "" 0
+parameter 88 "B1 Slot 34" "B1 Slot 34" "Mosh Mods - Bay 1" 10 0 1103101952 1103101952 0 1106771968 0 1 "" 0
+parameter 89 "B1 Slot 35" "B1 Slot 35" "Mosh Mods - Bay 1" 10 0 1098907648 1098907648 1065353216 1124073472 0 1 "" 0
+parameter 90 "B1 Slot 36" "B1 Slot 36" "Mosh Mods - Bay 1" 10 0 1101004800 1101004800 1065353216 1123024896 0 1 "" 0
+parameter 91 "B1 Slot 37" "B1 Slot 37" "Mosh Mods - Bay 1" 10 0 1086324736 1086324736 1073741824 1090519040 0 1 "" 0
+parameter 92 "B1 Slot 38" "B1 Slot 38" "Mosh Mods - Bay 1" 10 0 1073741824 1073741824 0 1088421888 0 1 "" 0
+parameter 93 "B1 Slot 39" "B1 Slot 39" "Mosh Mods - Bay 1" 10 0 1107296256 1107296256 0 1124073472 0 1 "" 0
+parameter 94 "B1 Slot 40" "B1 Slot 40" "Mosh Mods - Bay 1" 11 0 0 0 0 1077936128 0 4 "Invert" 0 "Flip X" 1065353216 "Flip Y" 1073741824 "Quarter Turn" 1077936128
+parameter 95 "B1 Slot 41" "B1 Slot 41" "Mosh Mods - Bay 1" 10 0 1073741824 1073741824 1065353216 1098907648 0 1 "" 0
+parameter 96 "B1 Slot 42" "B1 Slot 42" "Mosh Mods - Bay 1" 10 0 1119092736 1119092736 0 1120403456 0 1 "" 0
+parameter 97 "B1 Slot 43" "B1 Slot 43" "Mosh Mods - Bay 1" 10 0 1112014848 1112014848 3276275712 1128792064 0 1 "" 0
+parameter 98 "B1 Slot 44" "B1 Slot 44" "Mosh Mods - Bay 1" 10 0 0 0 3276275712 1128792064 0 1 "" 0
+parameter 99 "B1 Slot 45" "B1 Slot 45" "Mosh Mods - Bay 1" 10 0 0 0 3238002688 1090519040 0 1 "" 0
+parameter 100 "B1 Slot 46" "B1 Slot 46" "Mosh Mods - Bay 1" 10 0 1065353216 1065353216 0 1115684864 0 1 "" 0
+parameter 101 "B1 Slot 47" "B1 Slot 47" "Mosh Mods - Bay 1" 10 0 1119092736 1119092736 1065353216 1135869952 0 1 "" 0
+parameter 102 "B1 Slot 48" "B1 Slot 48" "Mosh Mods - Bay 1" 11 0 0 0 0 1073741824 0 3 "Spin" 0 "Expand" 1065353216 "Contract" 1073741824
+parameter 103 "B1 Slot 49" "B1 Slot 49" "Mosh Mods - Bay 1" 10 0 1103626240 1103626240 1073741824 1120403456 0 1 "" 0
+parameter 104 "B1 Slot 50" "B1 Slot 50" "Mosh Mods - Bay 1" 10 0 1073741824 1073741824 1067450368 1090519040 0 1 "" 0
+parameter 105 "B1 Slot 51" "B1 Slot 51" "Mosh Mods - Bay 1" 10 0 1073741824 1073741824 3229614080 1090519040 0 1 "" 0
+parameter 106 "B1 Slot 52" "B1 Slot 52" "Mosh Mods - Bay 1" 10 0 1073741824 1073741824 1036831949 1094713344 0 1 "" 0
+parameter 107 "B1 Slot 53" "B1 Slot 53" "Mosh Mods - Bay 1" 10 0 1119092736 1119092736 0 1135869952 0 1 "" 0
+parameter 108 "B1 Slot 54" "B1 Slot 54" "Mosh Mods - Bay 1" 10 0 1065353216 1065353216 1065353216 1132396544 0 1 "" 0
+parameter 109 "B1 Slot 55" "B1 Slot 55" "Mosh Mods - Bay 1" 10 0 1065353216 1065353216 3229614080 1082130432 0 1 "" 0
+parameter 110 "B1 Slot 56" "B1 Slot 56" "Mosh Mods - Bay 1" 10 0 1098907648 1098907648 1065353216 1132462080 0 1 "" 0
+parameter 111 "B1 Slot 57" "B1 Slot 57" "Mosh Mods - Bay 1" 10 0 1065353216 1065353216 1008981770 1090519040 0 1 "" 0
+parameter 112 "B1 Slot 58" "B1 Slot 58" "Mosh Mods - Bay 1" 10 0 1077936128 1077936128 0 1097859072 0 1 "" 0
+parameter 113 "B1 Slot 59" "B1 Slot 59" "Mosh Mods - Bay 1" 10 0 1116471296 1116471296 1065353216 1128792064 0 1 "" 0
+parameter 114 "B1 Slot 60" "B1 Slot 60" "Mosh Mods - Bay 1" 10 0 1082130432 1082130432 1065353216 1149239296 0 1 "" 0
+parameter 115 "B1 Slot 61" "B1 Slot 61" "Mosh Mods - Bay 1" 10 0 1117126656 1117126656 0 1120403456 0 1 "" 0
+parameter 116 "B1 Slot 62" "B1 Slot 62" "Mosh Mods - Bay 1" 10 0 1101004800 1101004800 0 1120403456 0 1 "" 0
+parameter 117 "B1 Slot 63" "B1 Slot 63" "Mosh Mods - Bay 1" 10 0 1120272384 1120272384 0 1120403456 0 1 "" 0
+parameter 118 "B1 Slot 64" "B1 Slot 64" "Mosh Mods - Bay 1" 10 0 1082130432 1082130432 0 1115684864 0 1 "" 0
+parameter 119 "B1 Slot 65" "B1 Slot 65" "Mosh Mods - Bay 1" 10 0 0 0 3267887104 1120403456 0 1 "" 0
+parameter 120 "B1 Slot 66" "B1 Slot 66" "Mosh Mods - Bay 1" 10 0 1073741824 1073741824 0 1090519040 0 1 "" 0
+parameter 121 "B1 Slot 67" "B1 Slot 67" "Mosh Mods - Bay 1" 10 0 1112014848 1112014848 0 1120403456 0 1 "" 0
+parameter 122 "B1 Slot 68" "B1 Slot 68" "Mosh Mods - Bay 1" 11 0 0 0 0 1065353216 0 2 "Radial" 0 "Tangent" 1065353216
+parameter 123 "B1 Slot 69" "B1 Slot 69" "Mosh Mods - Bay 1" 10 0 0 0 3283353600 1135869952 0 1 "" 0
+parameter 124 "B1 Slot 70" "B1 Slot 70" "Mosh Mods - Bay 1" 10 0 1092616192 1092616192 1065353216 1123024896 0 1 "" 0
+parameter 125 "B1 Slot 71" "B1 Slot 71" "Mosh Mods - Bay 1" 10 0 0 0 0 1088421888 0 1 "" 0
+parameter 126 "B1 Slot 72" "B1 Slot 72" "Mosh Mods - Bay 1" 10 0 1106247680 1106247680 1065353216 1125515264 0 1 "" 0
+parameter 127 "B1 Slot 73" "B1 Slot 73" "Mosh Mods - Bay 1" 11 0 1065353216 1065353216 0 1065353216 0 2 "Right" 0 "Left" 1065353216
+parameter 128 "B1 Slot 74" "B1 Slot 74" "Mosh Mods - Bay 1" 10 0 1065353216 1065353216 0 1082130432 0 1 "" 0
+parameter 129 "B1 Slot 75" "B1 Slot 75" "Mosh Mods - Bay 1" 11 0 0 0 0 1073741824 0 3 "Linear" 0 "Squared" 1065353216 "Square Root" 1073741824
+parameter 130 "B1 Slot 76" "B1 Slot 76" "Mosh Mods - Bay 1" 10 0 1056964608 1056964608 0 1107296256 0 1 "" 0
+parameter 131 "B1 Slot 77" "B1 Slot 77" "Mosh Mods - Bay 1" 10 0 1065353216 1065353216 1036831949 1090519040 0 1 "" 0
+parameter 132 "B1 Slot 78" "B1 Slot 78" "Mosh Mods - Bay 1" 10 0 1116471296 1116471296 0 1120272384 0 1 "" 0
+parameter 133 "B1 Slot 79" "B1 Slot 79" "Mosh Mods - Bay 1" 10 0 1120403456 1120403456 3276275712 1137180672 0 1 "" 0
+parameter 134 "B1 Slot 80" "B1 Slot 80" "Mosh Mods - Bay 1" 10 0 1116471296 1116471296 0 1120272384 0 1 "" 0
+parameter 135 "B1 Slot 81" "B1 Slot 81" "Mosh Mods - Bay 1" 10 0 1101004800 1101004800 1065353216 1120403456 0 1 "" 0
+parameter 136 "B1 Slot 82" "B1 Slot 82" "Mosh Mods - Bay 1" 10 0 0 0 3263168512 1115684864 0 1 "" 0
+parameter 137 "B1 Slot 83" "B1 Slot 83" "Mosh Mods - Bay 1" 10 0 1098907648 1098907648 0 1166016512 0 1 "" 0
+parameter 138 "B1 Slot 84" "B1 Slot 84" "Mosh Mods - Bay 1" 10 0 1065353216 1065353216 1040187392 1090519040 0 1 "" 0
+parameter 139 "B1 Slot 85" "B1 Slot 85" "Mosh Mods - Bay 1" 10 0 1107296256 1107296256 1065353216 1140850688 0 1 "" 0
+parameter 140 "B1 Slot 86" "B1 Slot 86" "Mosh Mods - Bay 1" 10 0 1077936128 1077936128 1065353216 1086324736 0 1 "" 0
+parameter 141 "B1 Slot 87" "B1 Slot 87" "Mosh Mods - Bay 1" 10 0 1065353216 1065353216 1065353216 1090519040 0 1 "" 0
+parameter 142 "B1 Slot 88" "B1 Slot 88" "Mosh Mods - Bay 1" 10 0 1069547520 1069547520 1040187392 1082130432 0 1 "" 0
+parameter 143 "B1 Slot 89" "B1 Slot 89" "Mosh Mods - Bay 1" 10 0 1048576000 1048576000 1008981770 1082130432 0 1 "" 0
+parameter 144 "B1 Slot 90" "B1 Slot 90" "Mosh Mods - Bay 1" 10 0 1065353216 1065353216 0 1132396544 0 1 "" 0
+parameter 145 "B1 Slot 91" "B1 Slot 91" "Mosh Mods - Bay 1" 10 0 1065353216 1065353216 1008981770 1090519040 0 1 "" 0
+parameter 146 "B1 Slot 92" "B1 Slot 92" "Mosh Mods - Bay 1" 10 0 1028443341 1028443341 0 1065353216 0 1 "" 0
+parameter 147 "B1 Slot 93" "B1 Slot 93" "Mosh Mods - Bay 1" 10 0 1101004800 1101004800 3274964992 1127481344 0 1 "" 0
+parameter 148 "B1 Slot 94" "B1 Slot 94" "Mosh Mods - Bay 1" 10 0 1065772646 1065772646 1048576000 1082130432 0 1 "" 0
+parameter 149 "B1 Slot 95" "B1 Slot 95" "Mosh Mods - Bay 1" 10 0 1073741824 1073741824 0 1086324736 0 1 "" 0
+parameter 150 "B1 Slot 96" "B1 Slot 96" "Mosh Mods - Bay 1" 10 0 1099956224 1099956224 0 1123024896 0 1 "" 0
+parameter 151 "B1 Slot 97" "B1 Slot 97" "Mosh Mods - Bay 1" 10 0 1098907648 1098907648 3271557120 1124073472 0 1 "" 0
+parameter 152 "B1 Slot 98" "B1 Slot 98" "Mosh Mods - Bay 1" 10 0 1106247680 1106247680 1065353216 1131413504 0 1 "" 0
+parameter 153 "B1 Slot 99" "B1 Slot 99" "Mosh Mods - Bay 1" 10 0 1128792064 1128792064 3284664320 1137180672 0 1 "" 0
+parameter 154 "B1 Slot 100" "B1 Slot 100" "Mosh Mods - Bay 1" 10 0 1094713344 1094713344 3271557120 1124073472 0 1 "" 0
+parameter 155 "B1 Slot 101" "B1 Slot 101" "Mosh Mods - Bay 1" 10 0 1069547520 1069547520 1036831949 1086324736 0 1 "" 0
+parameter 156 "B1 Slot 102" "B1 Slot 102" "Mosh Mods - Bay 1" 10 0 1082130432 1082130432 0 1106247680 0 1 "" 0
+parameter 157 "B1 Slot 103" "B1 Slot 103" "Mosh Mods - Bay 1" 10 0 1077936128 1077936128 0 1090519040 0 1 "" 0
+parameter 158 "B1 Slot 104" "B1 Slot 104" "Mosh Mods - Bay 1" 10 0 1086324736 1086324736 3254779904 1107296256 0 1 "" 0
+parameter 159 "B1 Bit Action" "B1 Bit Action" "Mosh Mods - Bay 1" 11 0 0 0 0 1065353216 0 2 "Remove" 0 "Keep" 1065353216
+parameter 160 "B1 Low Bit" "B1 Low Bit" "Mosh Mods - Bay 1" 10 0 0 0 0 1088421888 0 1 "" 0
+parameter 161 "B1 High Bit" "B1 High Bit" "Mosh Mods - Bay 1" 10 0 1073741824 1073741824 0 1088421888 0 1 "" 0
+parameter 162 "B2 Mod" "Mod" "Mosh Mods - Bay 2" 11 0 0 0 0 1065353216 1 144 "Off" 0 "Acceleration Punch" 1127415808 "Adaptive Motion Tiles" 1124335616 "Address Scramble" 1125187584 "Advected Motion Memory" 1129512960 "Angle Fold" 1120796672 "Angle Multiply" 1120927744 "Average" 1065353216 "Axis Cross Modulation" 1127153664 "Axis Desync" 1128136704 "Band Noise" 1126236160 "Bit Memory" 1126957056 "Bit Permutation" 1126563840 "Carry Bleed" 1126694912 "Cell Boundary Flow" 1126170624 "Checker Counterflow" 1123811328 "Coherent Motion" 1125777408 "Coherent Noise" 1126039552 "Curl Boost" 1125646336 "Curl Noise" 1126105088 "Delay" 1091567616 "Differential Drift" 1126891520 "Dipole" 1123155968 "Displace X" 1108606976 "Displace X Progressive" 1110441984 "Displace Y" 1108869120 "Displace Y Progressive" 1110704128 "Divergence Shape" 1125711872 "Dominant Heading" 1121320960 "Fall Down" 1101004800 "Fall Up" 1100480512 "Fault Lines" 1124270080 "Field Scroll" 1124597760 "Flow Decompose" 1130430464 "Global Motion Reject" 1128792064 "Gravity" 1108082688 "Gravity Invert" 1109393408 "Gray-Code Motion" 1127022592 "Heading Archive" 1128660992 "Heading Gate" 1121452032 "Heading Transplant" 1124794368 "Invert" 1109655552 "Jerk Bursts" 1127481344 "Kinetic Motion Memory" 1129054208 "Local Motion Contrast" 1125974016 "Mirror X" 1099431936 "Mirror Y" 1099956224 "Motion Centroid Pull" 1129119744 "Motion Compass" 1120534528 "Motion Contour" 1125580800 "Motion Echo Multi-Tap" 1128005632 "Motion Entropy" 1128923136 "Motion Erode" 1125908480 "Motion Hysteresis" 1127809024 "Motion Islands" 1129185280 "Motion Kaleidoscope" 1125122048 "Motion Magnifier" 1125056512 "Motion Peak Memory" 1127546880 "Motion Onset Burst" 1128988672 "Motion Palette" 1129316352 "Motion Ranked" 1129381888 "Motion Ratchet" 1127743488 "Motion Relay" 1124859904 "Motion Sequencer" 1127940096 "Motion Sort" 1124925440 "Motion Spread" 1125842944 "Motion Spring" 1127350272 "Motion Tape Flutter" 1128202240 "Motion Weave" 1124990976 "Orbit Attractor" 1123287040 "Pan to Spin" 1129250816 "Polar Field Remap" 1125253120 "Polar Misread" 1127284736 "Radial" 1121058816 "Random" 1101529088 "Random Fastest" 1096810496 "Random X" 1112014848 "Random Y" 1112276992 "Recursive Motion Tiles" 1125384192 "Reverse" 1102053376 "Ring Buffer" 1102577664 "Rotate 180" 1103101952 "Rotate 180 Negative" 1103626240 "Scan Delay" 1128398848 "Shake 1" 1077936128 "Shake 2" 1082130432 "Shake 3" 1084227584 "Shear" 1107558400 "Sign Fault Map" 1126825984 "Slice Hori-Bottom" 1113587712 "Slice Hori-Top" 1113325568 "Slice Vert-Left" 1113849856 "Slice Vert-Right" 1114112000 "Spatial Smear" 1125449728 "Speed Blur Fastest" 1116602368 "Speed Blur Slowest" 1116733440 "Speed Constant" 1121976320 "Speed Fold" 1122107392 "Speed Inversion" 1121845248 "Speed Multiply" 1093664768 "Speed Multiply Fastest" 1116864512 "Speed Multiply Slowest" 1116995584 "Speed Palette" 1121583104 "Speed Rank Remap" 1122500608 "Speed Turn" 1121189888 "Speed Window" 1122369536 "Spiral Drain" 1122762752 "Split Phase" 1104674816 "Staggered Hold" 1128333312 "Stop" 1114374144 "Stop X" 1114636288 "Stop Y" 1115422720 "Stretch Vert" 1073741824 "Stripe Conveyor" 1123942400 "Stuck Bit Patches" 1126629376 "Swap" 1115684864 "Temporal Comb" 1128071168 "Temporal Quilt" 1128529920 "Tile Spin" 1124204544 "Transforming Echo" 1128726528 "Traveling Ripple" 1126301696 "Tunnel Bands" 1123549184 "Twitch" 1116078080 "Vector Bit Planes" 1127088128 "Vector Hash Remap" 1127219200 "Vector Median" 1125515264 "Vector Rotate" 1120665600 "Vector Wrap" 1126760448 "Vector XOR" 1126498304 "Viscous Flow" 1129447424 "Vortex" 1122631680 "Vortex Lattice" 1122893824 "Wave 1" 1116209152 "Wave 2" 1116340224 "Wave 3" 1090519040 "Wave 4" 1088421888 "Wave Interference" 1126367232 "Zero Max" 1097859072 "Zero Min" 1098907648 "Zoom" 1106247680 "Zoom Hori" 1095761920 "Zoom Progressive" 1111228416 "Zoom Slice Hori" 1106771968 "Zoom Vert" 1105723392
+parameter 163 "B2 Trigger" "Trigger Script" "Mosh Mods - Bay 2" 1 0 0 0 0 1065353216 0 1 "" 0
+parameter 164 "B2 Latch" "Latch" "Mosh Mods - Bay 2" 0 0 1065353216 1065353216 0 1065353216 0 1 "" 0
+parameter 165 "B2 Latch Random" "Latch Random" "Mosh Mods - Bay 2" 10 0 0 0 0 1120403456 0 1 "" 0
+parameter 166 "B2 Latch Burst" "Latch Burst" "Mosh Mods - Bay 2" 10 0 1092616192 1092616192 1065353216 1123024896 0 1 "" 0
+parameter 167 "B2 Mod Mix" "Mod Mix" "Mosh Mods - Bay 2" 10 0 1120403456 1120403456 0 1120403456 0 1 "" 0
+parameter 168 "B2 Slot 1" "B2 Slot 1" "Mosh Mods - Bay 2" 10 0 1106247680 1106247680 1065353216 1123024896 0 1 "" 0
+parameter 169 "B2 Slot 2" "B2 Slot 2" "Mosh Mods - Bay 2" 10 0 1114636288 1114636288 1065353216 1123024896 0 1 "" 0
+parameter 170 "B2 Slot 3" "B2 Slot 3" "Mosh Mods - Bay 2" 10 0 1092616192 1092616192 0 1092616192 0 1 "" 0
+parameter 171 "B2 Slot 4" "B2 Slot 4" "Mosh Mods - Bay 2" 10 0 1073741824 1073741824 0 1092616192 0 1 "" 0
+parameter 172 "B2 Slot 5" "B2 Slot 5" "Mosh Mods - Bay 2" 10 0 3240099840 3240099840 3259498496 1112014848 0 1 "" 0
+parameter 173 "B2 Slot 6" "B2 Slot 6" "Mosh Mods - Bay 2" 10 0 1120403456 1120403456 3287941120 1140457472 0 1 "" 0
+parameter 174 "B2 Slot 7" "B2 Slot 7" "Mosh Mods - Bay 2" 10 0 1120403456 1120403456 3276275712 1128792064 0 1 "" 0
+parameter 175 "B2 Slot 8" "B2 Slot 8" "Mosh Mods - Bay 2" 10 0 1112014848 1112014848 0 1128792064 0 1 "" 0
+parameter 176 "B2 Slot 9" "B2 Slot 9" "Mosh Mods - Bay 2" 10 0 1120403456 1120403456 0 1128792064 0 1 "" 0
+parameter 177 "B2 Slot 10" "B2 Slot 10" "Mosh Mods - Bay 2" 10 0 1073741824 1073741824 0 1128792064 0 1 "" 0
+parameter 178 "B2 Slot 11" "B2 Slot 11" "Mosh Mods - Bay 2" 10 0 1084227584 1084227584 0 1112014848 0 1 "" 0
+parameter 179 "B2 Slot 12" "B2 Slot 12" "Mosh Mods - Bay 2" 10 0 1090519040 1090519040 1073741824 1107296256 0 1 "" 0
+parameter 180 "B2 Slot 13" "B2 Slot 13" "Mosh Mods - Bay 2" 10 0 1119092736 1119092736 3283353600 1135869952 0 1 "" 0
+parameter 181 "B2 Slot 14" "B2 Slot 14" "Mosh Mods - Bay 2" 10 0 1127481344 1127481344 3283353600 1135869952 0 1 "" 0
+parameter 182 "B2 Slot 15" "B2 Slot 15" "Mosh Mods - Bay 2" 10 0 1106247680 1106247680 1065353216 1127481344 0 1 "" 0
+parameter 183 "B2 Slot 16" "B2 Slot 16" "Mosh Mods - Bay 2" 10 0 1073741824 1073741824 3238002688 1090519040 0 1 "" 0
+parameter 184 "B2 Slot 17" "B2 Slot 17" "Mosh Mods - Bay 2" 10 0 1098907648 1098907648 1082130432 1115684864 0 1 "" 0
+parameter 185 "B2 Slot 18" "B2 Slot 18" "Mosh Mods - Bay 2" 10 0 1084227584 1084227584 1073741824 1098907648 0 1 "" 0
+parameter 186 "B2 Slot 19" "B2 Slot 19" "Mosh Mods - Bay 2" 10 0 1082130432 1082130432 0 1124073472 0 1 "" 0
+parameter 187 "B2 Slot 20" "B2 Slot 20" "Mosh Mods - Bay 2" 10 0 1090519040 1090519040 1065353216 1107296256 0 1 "" 0
+parameter 188 "B2 Slot 21" "B2 Slot 21" "Mosh Mods - Bay 2" 10 0 1082130432 1082130432 1065353216 1091567616 0 1 "" 0
+parameter 189 "B2 Slot 22" "B2 Slot 22" "Mosh Mods - Bay 2" 10 0 1065353216 1065353216 1065353216 1077936128 0 1 "" 0
+parameter 190 "B2 Slot 23" "B2 Slot 23" "Mosh Mods - Bay 2" 10 0 1090519040 1090519040 1065353216 1115684864 0 1 "" 0
+parameter 191 "B2 Slot 24" "B2 Slot 24" "Mosh Mods - Bay 2" 10 0 1056964608 1056964608 3212836864 1065353216 0 1 "" 0
+parameter 192 "B2 Slot 25" "B2 Slot 25" "Mosh Mods - Bay 2" 10 0 1082130432 1082130432 1048576000 1107296256 0 1 "" 0
+parameter 193 "B2 Slot 26" "B2 Slot 26" "Mosh Mods - Bay 2" 10 0 1082130432 1082130432 1036831949 1107296256 0 1 "" 0
+parameter 194 "B2 Slot 27" "B2 Slot 27" "Mosh Mods - Bay 2" 10 0 0 0 0 1106771968 0 1 "" 0
+parameter 195 "B2 Slot 28" "B2 Slot 28" "Mosh Mods - Bay 2" 10 0 1090519040 1090519040 1065353216 1115684864 0 1 "" 0
+parameter 196 "B2 Slot 29" "B2 Slot 29" "Mosh Mods - Bay 2" 10 0 1065353216 1065353216 3229614080 1082130432 0 1 "" 0
+parameter 197 "B2 Slot 30" "B2 Slot 30" "Mosh Mods - Bay 2" 10 0 0 0 3267887104 1120403456 0 1 "" 0
+parameter 198 "B2 Slot 31" "B2 Slot 31" "Mosh Mods - Bay 2" 10 0 1101004800 1101004800 1065353216 1114636288 0 1 "" 0
+parameter 199 "B2 Slot 32" "B2 Slot 32" "Mosh Mods - Bay 2" 10 0 1098907648 1098907648 1036831949 1124073472 0 1 "" 0
+parameter 200 "B2 Slot 33" "B2 Slot 33" "Mosh Mods - Bay 2" 10 0 1082130432 1082130432 1065353216 1106771968 0 1 "" 0
+parameter 201 "B2 Slot 34" "B2 Slot 34" "Mosh Mods - Bay 2" 10 0 1103101952 1103101952 0 1106771968 0 1 "" 0
+parameter 202 "B2 Slot 35" "B2 Slot 35" "Mosh Mods - Bay 2" 10 0 1098907648 1098907648 1065353216 1124073472 0 1 "" 0
+parameter 203 "B2 Slot 36" "B2 Slot 36" "Mosh Mods - Bay 2" 10 0 1101004800 1101004800 1065353216 1123024896 0 1 "" 0
+parameter 204 "B2 Slot 37" "B2 Slot 37" "Mosh Mods - Bay 2" 10 0 1086324736 1086324736 1073741824 1090519040 0 1 "" 0
+parameter 205 "B2 Slot 38" "B2 Slot 38" "Mosh Mods - Bay 2" 10 0 1073741824 1073741824 0 1088421888 0 1 "" 0
+parameter 206 "B2 Slot 39" "B2 Slot 39" "Mosh Mods - Bay 2" 10 0 1107296256 1107296256 0 1124073472 0 1 "" 0
+parameter 207 "B2 Slot 40" "B2 Slot 40" "Mosh Mods - Bay 2" 11 0 0 0 0 1077936128 0 4 "Invert" 0 "Flip X" 1065353216 "Flip Y" 1073741824 "Quarter Turn" 1077936128
+parameter 208 "B2 Slot 41" "B2 Slot 41" "Mosh Mods - Bay 2" 10 0 1073741824 1073741824 1065353216 1098907648 0 1 "" 0
+parameter 209 "B2 Slot 42" "B2 Slot 42" "Mosh Mods - Bay 2" 10 0 1119092736 1119092736 0 1120403456 0 1 "" 0
+parameter 210 "B2 Slot 43" "B2 Slot 43" "Mosh Mods - Bay 2" 10 0 1112014848 1112014848 3276275712 1128792064 0 1 "" 0
+parameter 211 "B2 Slot 44" "B2 Slot 44" "Mosh Mods - Bay 2" 10 0 0 0 3276275712 1128792064 0 1 "" 0
+parameter 212 "B2 Slot 45" "B2 Slot 45" "Mosh Mods - Bay 2" 10 0 0 0 3238002688 1090519040 0 1 "" 0
+parameter 213 "B2 Slot 46" "B2 Slot 46" "Mosh Mods - Bay 2" 10 0 1065353216 1065353216 0 1115684864 0 1 "" 0
+parameter 214 "B2 Slot 47" "B2 Slot 47" "Mosh Mods - Bay 2" 10 0 1119092736 1119092736 1065353216 1135869952 0 1 "" 0
+parameter 215 "B2 Slot 48" "B2 Slot 48" "Mosh Mods - Bay 2" 11 0 0 0 0 1073741824 0 3 "Spin" 0 "Expand" 1065353216 "Contract" 1073741824
+parameter 216 "B2 Slot 49" "B2 Slot 49" "Mosh Mods - Bay 2" 10 0 1103626240 1103626240 1073741824 1120403456 0 1 "" 0
+parameter 217 "B2 Slot 50" "B2 Slot 50" "Mosh Mods - Bay 2" 10 0 1073741824 1073741824 1067450368 1090519040 0 1 "" 0
+parameter 218 "B2 Slot 51" "B2 Slot 51" "Mosh Mods - Bay 2" 10 0 1073741824 1073741824 3229614080 1090519040 0 1 "" 0
+parameter 219 "B2 Slot 52" "B2 Slot 52" "Mosh Mods - Bay 2" 10 0 1073741824 1073741824 1036831949 1094713344 0 1 "" 0
+parameter 220 "B2 Slot 53" "B2 Slot 53" "Mosh Mods - Bay 2" 10 0 1119092736 1119092736 0 1135869952 0 1 "" 0
+parameter 221 "B2 Slot 54" "B2 Slot 54" "Mosh Mods - Bay 2" 10 0 1065353216 1065353216 1065353216 1132396544 0 1 "" 0
+parameter 222 "B2 Slot 55" "B2 Slot 55" "Mosh Mods - Bay 2" 10 0 1065353216 1065353216 3229614080 1082130432 0 1 "" 0
+parameter 223 "B2 Slot 56" "B2 Slot 56" "Mosh Mods - Bay 2" 10 0 1098907648 1098907648 1065353216 1132462080 0 1 "" 0
+parameter 224 "B2 Slot 57" "B2 Slot 57" "Mosh Mods - Bay 2" 10 0 1065353216 1065353216 1008981770 1090519040 0 1 "" 0
+parameter 225 "B2 Slot 58" "B2 Slot 58" "Mosh Mods - Bay 2" 10 0 1077936128 1077936128 0 1097859072 0 1 "" 0
+parameter 226 "B2 Slot 59" "B2 Slot 59" "Mosh Mods - Bay 2" 10 0 1116471296 1116471296 1065353216 1128792064 0 1 "" 0
+parameter 227 "B2 Slot 60" "B2 Slot 60" "Mosh Mods - Bay 2" 10 0 1082130432 1082130432 1065353216 1149239296 0 1 "" 0
+parameter 228 "B2 Slot 61" "B2 Slot 61" "Mosh Mods - Bay 2" 10 0 1117126656 1117126656 0 1120403456 0 1 "" 0
+parameter 229 "B2 Slot 62" "B2 Slot 62" "Mosh Mods - Bay 2" 10 0 1101004800 1101004800 0 1120403456 0 1 "" 0
+parameter 230 "B2 Slot 63" "B2 Slot 63" "Mosh Mods - Bay 2" 10 0 1120272384 1120272384 0 1120403456 0 1 "" 0
+parameter 231 "B2 Slot 64" "B2 Slot 64" "Mosh Mods - Bay 2" 10 0 1082130432 1082130432 0 1115684864 0 1 "" 0
+parameter 232 "B2 Slot 65" "B2 Slot 65" "Mosh Mods - Bay 2" 10 0 0 0 3267887104 1120403456 0 1 "" 0
+parameter 233 "B2 Slot 66" "B2 Slot 66" "Mosh Mods - Bay 2" 10 0 1073741824 1073741824 0 1090519040 0 1 "" 0
+parameter 234 "B2 Slot 67" "B2 Slot 67" "Mosh Mods - Bay 2" 10 0 1112014848 1112014848 0 1120403456 0 1 "" 0
+parameter 235 "B2 Slot 68" "B2 Slot 68" "Mosh Mods - Bay 2" 11 0 0 0 0 1065353216 0 2 "Radial" 0 "Tangent" 1065353216
+parameter 236 "B2 Slot 69" "B2 Slot 69" "Mosh Mods - Bay 2" 10 0 0 0 3283353600 1135869952 0 1 "" 0
+parameter 237 "B2 Slot 70" "B2 Slot 70" "Mosh Mods - Bay 2" 10 0 1092616192 1092616192 1065353216 1123024896 0 1 "" 0
+parameter 238 "B2 Slot 71" "B2 Slot 71" "Mosh Mods - Bay 2" 10 0 0 0 0 1088421888 0 1 "" 0
+parameter 239 "B2 Slot 72" "B2 Slot 72" "Mosh Mods - Bay 2" 10 0 1106247680 1106247680 1065353216 1125515264 0 1 "" 0
+parameter 240 "B2 Slot 73" "B2 Slot 73" "Mosh Mods - Bay 2" 11 0 1065353216 1065353216 0 1065353216 0 2 "Right" 0 "Left" 1065353216
+parameter 241 "B2 Slot 74" "B2 Slot 74" "Mosh Mods - Bay 2" 10 0 1065353216 1065353216 0 1082130432 0 1 "" 0
+parameter 242 "B2 Slot 75" "B2 Slot 75" "Mosh Mods - Bay 2" 11 0 0 0 0 1073741824 0 3 "Linear" 0 "Squared" 1065353216 "Square Root" 1073741824
+parameter 243 "B2 Slot 76" "B2 Slot 76" "Mosh Mods - Bay 2" 10 0 1056964608 1056964608 0 1107296256 0 1 "" 0
+parameter 244 "B2 Slot 77" "B2 Slot 77" "Mosh Mods - Bay 2" 10 0 1065353216 1065353216 1036831949 1090519040 0 1 "" 0
+parameter 245 "B2 Slot 78" "B2 Slot 78" "Mosh Mods - Bay 2" 10 0 1116471296 1116471296 0 1120272384 0 1 "" 0
+parameter 246 "B2 Slot 79" "B2 Slot 79" "Mosh Mods - Bay 2" 10 0 1120403456 1120403456 3276275712 1137180672 0 1 "" 0
+parameter 247 "B2 Slot 80" "B2 Slot 80" "Mosh Mods - Bay 2" 10 0 1116471296 1116471296 0 1120272384 0 1 "" 0
+parameter 248 "B2 Slot 81" "B2 Slot 81" "Mosh Mods - Bay 2" 10 0 1101004800 1101004800 1065353216 1120403456 0 1 "" 0
+parameter 249 "B2 Slot 82" "B2 Slot 82" "Mosh Mods - Bay 2" 10 0 0 0 3263168512 1115684864 0 1 "" 0
+parameter 250 "B2 Slot 83" "B2 Slot 83" "Mosh Mods - Bay 2" 10 0 1098907648 1098907648 0 1166016512 0 1 "" 0
+parameter 251 "B2 Slot 84" "B2 Slot 84" "Mosh Mods - Bay 2" 10 0 1065353216 1065353216 1040187392 1090519040 0 1 "" 0
+parameter 252 "B2 Slot 85" "B2 Slot 85" "Mosh Mods - Bay 2" 10 0 1107296256 1107296256 1065353216 1140850688 0 1 "" 0
+parameter 253 "B2 Slot 86" "B2 Slot 86" "Mosh Mods - Bay 2" 10 0 1077936128 1077936128 1065353216 1086324736 0 1 "" 0
+parameter 254 "B2 Slot 87" "B2 Slot 87" "Mosh Mods - Bay 2" 10 0 1065353216 1065353216 1065353216 1090519040 0 1 "" 0
+parameter 255 "B2 Slot 88" "B2 Slot 88" "Mosh Mods - Bay 2" 10 0 1069547520 1069547520 1040187392 1082130432 0 1 "" 0
+parameter 256 "B2 Slot 89" "B2 Slot 89" "Mosh Mods - Bay 2" 10 0 1048576000 1048576000 1008981770 1082130432 0 1 "" 0
+parameter 257 "B2 Slot 90" "B2 Slot 90" "Mosh Mods - Bay 2" 10 0 1065353216 1065353216 0 1132396544 0 1 "" 0
+parameter 258 "B2 Slot 91" "B2 Slot 91" "Mosh Mods - Bay 2" 10 0 1065353216 1065353216 1008981770 1090519040 0 1 "" 0
+parameter 259 "B2 Slot 92" "B2 Slot 92" "Mosh Mods - Bay 2" 10 0 1028443341 1028443341 0 1065353216 0 1 "" 0
+parameter 260 "B2 Slot 93" "B2 Slot 93" "Mosh Mods - Bay 2" 10 0 1101004800 1101004800 3274964992 1127481344 0 1 "" 0
+parameter 261 "B2 Slot 94" "B2 Slot 94" "Mosh Mods - Bay 2" 10 0 1065772646 1065772646 1048576000 1082130432 0 1 "" 0
+parameter 262 "B2 Slot 95" "B2 Slot 95" "Mosh Mods - Bay 2" 10 0 1073741824 1073741824 0 1086324736 0 1 "" 0
+parameter 263 "B2 Slot 96" "B2 Slot 96" "Mosh Mods - Bay 2" 10 0 1099956224 1099956224 0 1123024896 0 1 "" 0
+parameter 264 "B2 Slot 97" "B2 Slot 97" "Mosh Mods - Bay 2" 10 0 1098907648 1098907648 3271557120 1124073472 0 1 "" 0
+parameter 265 "B2 Slot 98" "B2 Slot 98" "Mosh Mods - Bay 2" 10 0 1106247680 1106247680 1065353216 1131413504 0 1 "" 0
+parameter 266 "B2 Slot 99" "B2 Slot 99" "Mosh Mods - Bay 2" 10 0 1128792064 1128792064 3284664320 1137180672 0 1 "" 0
+parameter 267 "B2 Slot 100" "B2 Slot 100" "Mosh Mods - Bay 2" 10 0 1094713344 1094713344 3271557120 1124073472 0 1 "" 0
+parameter 268 "B2 Slot 101" "B2 Slot 101" "Mosh Mods - Bay 2" 10 0 1069547520 1069547520 1036831949 1086324736 0 1 "" 0
+parameter 269 "B2 Slot 102" "B2 Slot 102" "Mosh Mods - Bay 2" 10 0 1082130432 1082130432 0 1106247680 0 1 "" 0
+parameter 270 "B2 Slot 103" "B2 Slot 103" "Mosh Mods - Bay 2" 10 0 1077936128 1077936128 0 1090519040 0 1 "" 0
+parameter 271 "B2 Slot 104" "B2 Slot 104" "Mosh Mods - Bay 2" 10 0 1086324736 1086324736 3254779904 1107296256 0 1 "" 0
+parameter 272 "B2 Bit Action" "B2 Bit Action" "Mosh Mods - Bay 2" 11 0 0 0 0 1065353216 0 2 "Remove" 0 "Keep" 1065353216
+parameter 273 "B2 Low Bit" "B2 Low Bit" "Mosh Mods - Bay 2" 10 0 0 0 0 1088421888 0 1 "" 0
+parameter 274 "B2 High Bit" "B2 High Bit" "Mosh Mods - Bay 2" 10 0 1073741824 1073741824 0 1088421888 0 1 "" 0
+parameter 275 "B3 Mod" "Mod" "Mosh Mods - Bay 3" 11 0 0 0 0 1065353216 1 144 "Off" 0 "Acceleration Punch" 1127415808 "Adaptive Motion Tiles" 1124335616 "Address Scramble" 1125187584 "Advected Motion Memory" 1129512960 "Angle Fold" 1120796672 "Angle Multiply" 1120927744 "Average" 1065353216 "Axis Cross Modulation" 1127153664 "Axis Desync" 1128136704 "Band Noise" 1126236160 "Bit Memory" 1126957056 "Bit Permutation" 1126563840 "Carry Bleed" 1126694912 "Cell Boundary Flow" 1126170624 "Checker Counterflow" 1123811328 "Coherent Motion" 1125777408 "Coherent Noise" 1126039552 "Curl Boost" 1125646336 "Curl Noise" 1126105088 "Delay" 1091567616 "Differential Drift" 1126891520 "Dipole" 1123155968 "Displace X" 1108606976 "Displace X Progressive" 1110441984 "Displace Y" 1108869120 "Displace Y Progressive" 1110704128 "Divergence Shape" 1125711872 "Dominant Heading" 1121320960 "Fall Down" 1101004800 "Fall Up" 1100480512 "Fault Lines" 1124270080 "Field Scroll" 1124597760 "Flow Decompose" 1130430464 "Global Motion Reject" 1128792064 "Gravity" 1108082688 "Gravity Invert" 1109393408 "Gray-Code Motion" 1127022592 "Heading Archive" 1128660992 "Heading Gate" 1121452032 "Heading Transplant" 1124794368 "Invert" 1109655552 "Jerk Bursts" 1127481344 "Kinetic Motion Memory" 1129054208 "Local Motion Contrast" 1125974016 "Mirror X" 1099431936 "Mirror Y" 1099956224 "Motion Centroid Pull" 1129119744 "Motion Compass" 1120534528 "Motion Contour" 1125580800 "Motion Echo Multi-Tap" 1128005632 "Motion Entropy" 1128923136 "Motion Erode" 1125908480 "Motion Hysteresis" 1127809024 "Motion Islands" 1129185280 "Motion Kaleidoscope" 1125122048 "Motion Magnifier" 1125056512 "Motion Peak Memory" 1127546880 "Motion Onset Burst" 1128988672 "Motion Palette" 1129316352 "Motion Ranked" 1129381888 "Motion Ratchet" 1127743488 "Motion Relay" 1124859904 "Motion Sequencer" 1127940096 "Motion Sort" 1124925440 "Motion Spread" 1125842944 "Motion Spring" 1127350272 "Motion Tape Flutter" 1128202240 "Motion Weave" 1124990976 "Orbit Attractor" 1123287040 "Pan to Spin" 1129250816 "Polar Field Remap" 1125253120 "Polar Misread" 1127284736 "Radial" 1121058816 "Random" 1101529088 "Random Fastest" 1096810496 "Random X" 1112014848 "Random Y" 1112276992 "Recursive Motion Tiles" 1125384192 "Reverse" 1102053376 "Ring Buffer" 1102577664 "Rotate 180" 1103101952 "Rotate 180 Negative" 1103626240 "Scan Delay" 1128398848 "Shake 1" 1077936128 "Shake 2" 1082130432 "Shake 3" 1084227584 "Shear" 1107558400 "Sign Fault Map" 1126825984 "Slice Hori-Bottom" 1113587712 "Slice Hori-Top" 1113325568 "Slice Vert-Left" 1113849856 "Slice Vert-Right" 1114112000 "Spatial Smear" 1125449728 "Speed Blur Fastest" 1116602368 "Speed Blur Slowest" 1116733440 "Speed Constant" 1121976320 "Speed Fold" 1122107392 "Speed Inversion" 1121845248 "Speed Multiply" 1093664768 "Speed Multiply Fastest" 1116864512 "Speed Multiply Slowest" 1116995584 "Speed Palette" 1121583104 "Speed Rank Remap" 1122500608 "Speed Turn" 1121189888 "Speed Window" 1122369536 "Spiral Drain" 1122762752 "Split Phase" 1104674816 "Staggered Hold" 1128333312 "Stop" 1114374144 "Stop X" 1114636288 "Stop Y" 1115422720 "Stretch Vert" 1073741824 "Stripe Conveyor" 1123942400 "Stuck Bit Patches" 1126629376 "Swap" 1115684864 "Temporal Comb" 1128071168 "Temporal Quilt" 1128529920 "Tile Spin" 1124204544 "Transforming Echo" 1128726528 "Traveling Ripple" 1126301696 "Tunnel Bands" 1123549184 "Twitch" 1116078080 "Vector Bit Planes" 1127088128 "Vector Hash Remap" 1127219200 "Vector Median" 1125515264 "Vector Rotate" 1120665600 "Vector Wrap" 1126760448 "Vector XOR" 1126498304 "Viscous Flow" 1129447424 "Vortex" 1122631680 "Vortex Lattice" 1122893824 "Wave 1" 1116209152 "Wave 2" 1116340224 "Wave 3" 1090519040 "Wave 4" 1088421888 "Wave Interference" 1126367232 "Zero Max" 1097859072 "Zero Min" 1098907648 "Zoom" 1106247680 "Zoom Hori" 1095761920 "Zoom Progressive" 1111228416 "Zoom Slice Hori" 1106771968 "Zoom Vert" 1105723392
+parameter 276 "B3 Trigger" "Trigger Script" "Mosh Mods - Bay 3" 1 0 0 0 0 1065353216 0 1 "" 0
+parameter 277 "B3 Latch" "Latch" "Mosh Mods - Bay 3" 0 0 1065353216 1065353216 0 1065353216 0 1 "" 0
+parameter 278 "B3 Latch Random" "Latch Random" "Mosh Mods - Bay 3" 10 0 0 0 0 1120403456 0 1 "" 0
+parameter 279 "B3 Latch Burst" "Latch Burst" "Mosh Mods - Bay 3" 10 0 1092616192 1092616192 1065353216 1123024896 0 1 "" 0
+parameter 280 "B3 Mod Mix" "Mod Mix" "Mosh Mods - Bay 3" 10 0 1120403456 1120403456 0 1120403456 0 1 "" 0
+parameter 281 "B3 Slot 1" "B3 Slot 1" "Mosh Mods - Bay 3" 10 0 1106247680 1106247680 1065353216 1123024896 0 1 "" 0
+parameter 282 "B3 Slot 2" "B3 Slot 2" "Mosh Mods - Bay 3" 10 0 1114636288 1114636288 1065353216 1123024896 0 1 "" 0
+parameter 283 "B3 Slot 3" "B3 Slot 3" "Mosh Mods - Bay 3" 10 0 1092616192 1092616192 0 1092616192 0 1 "" 0
+parameter 284 "B3 Slot 4" "B3 Slot 4" "Mosh Mods - Bay 3" 10 0 1073741824 1073741824 0 1092616192 0 1 "" 0
+parameter 285 "B3 Slot 5" "B3 Slot 5" "Mosh Mods - Bay 3" 10 0 3240099840 3240099840 3259498496 1112014848 0 1 "" 0
+parameter 286 "B3 Slot 6" "B3 Slot 6" "Mosh Mods - Bay 3" 10 0 1120403456 1120403456 3287941120 1140457472 0 1 "" 0
+parameter 287 "B3 Slot 7" "B3 Slot 7" "Mosh Mods - Bay 3" 10 0 1120403456 1120403456 3276275712 1128792064 0 1 "" 0
+parameter 288 "B3 Slot 8" "B3 Slot 8" "Mosh Mods - Bay 3" 10 0 1112014848 1112014848 0 1128792064 0 1 "" 0
+parameter 289 "B3 Slot 9" "B3 Slot 9" "Mosh Mods - Bay 3" 10 0 1120403456 1120403456 0 1128792064 0 1 "" 0
+parameter 290 "B3 Slot 10" "B3 Slot 10" "Mosh Mods - Bay 3" 10 0 1073741824 1073741824 0 1128792064 0 1 "" 0
+parameter 291 "B3 Slot 11" "B3 Slot 11" "Mosh Mods - Bay 3" 10 0 1084227584 1084227584 0 1112014848 0 1 "" 0
+parameter 292 "B3 Slot 12" "B3 Slot 12" "Mosh Mods - Bay 3" 10 0 1090519040 1090519040 1073741824 1107296256 0 1 "" 0
+parameter 293 "B3 Slot 13" "B3 Slot 13" "Mosh Mods - Bay 3" 10 0 1119092736 1119092736 3283353600 1135869952 0 1 "" 0
+parameter 294 "B3 Slot 14" "B3 Slot 14" "Mosh Mods - Bay 3" 10 0 1127481344 1127481344 3283353600 1135869952 0 1 "" 0
+parameter 295 "B3 Slot 15" "B3 Slot 15" "Mosh Mods - Bay 3" 10 0 1106247680 1106247680 1065353216 1127481344 0 1 "" 0
+parameter 296 "B3 Slot 16" "B3 Slot 16" "Mosh Mods - Bay 3" 10 0 1073741824 1073741824 3238002688 1090519040 0 1 "" 0
+parameter 297 "B3 Slot 17" "B3 Slot 17" "Mosh Mods - Bay 3" 10 0 1098907648 1098907648 1082130432 1115684864 0 1 "" 0
+parameter 298 "B3 Slot 18" "B3 Slot 18" "Mosh Mods - Bay 3" 10 0 1084227584 1084227584 1073741824 1098907648 0 1 "" 0
+parameter 299 "B3 Slot 19" "B3 Slot 19" "Mosh Mods - Bay 3" 10 0 1082130432 1082130432 0 1124073472 0 1 "" 0
+parameter 300 "B3 Slot 20" "B3 Slot 20" "Mosh Mods - Bay 3" 10 0 1090519040 1090519040 1065353216 1107296256 0 1 "" 0
+parameter 301 "B3 Slot 21" "B3 Slot 21" "Mosh Mods - Bay 3" 10 0 1082130432 1082130432 1065353216 1091567616 0 1 "" 0
+parameter 302 "B3 Slot 22" "B3 Slot 22" "Mosh Mods - Bay 3" 10 0 1065353216 1065353216 1065353216 1077936128 0 1 "" 0
+parameter 303 "B3 Slot 23" "B3 Slot 23" "Mosh Mods - Bay 3" 10 0 1090519040 1090519040 1065353216 1115684864 0 1 "" 0
+parameter 304 "B3 Slot 24" "B3 Slot 24" "Mosh Mods - Bay 3" 10 0 1056964608 1056964608 3212836864 1065353216 0 1 "" 0
+parameter 305 "B3 Slot 25" "B3 Slot 25" "Mosh Mods - Bay 3" 10 0 1082130432 1082130432 1048576000 1107296256 0 1 "" 0
+parameter 306 "B3 Slot 26" "B3 Slot 26" "Mosh Mods - Bay 3" 10 0 1082130432 1082130432 1036831949 1107296256 0 1 "" 0
+parameter 307 "B3 Slot 27" "B3 Slot 27" "Mosh Mods - Bay 3" 10 0 0 0 0 1106771968 0 1 "" 0
+parameter 308 "B3 Slot 28" "B3 Slot 28" "Mosh Mods - Bay 3" 10 0 1090519040 1090519040 1065353216 1115684864 0 1 "" 0
+parameter 309 "B3 Slot 29" "B3 Slot 29" "Mosh Mods - Bay 3" 10 0 1065353216 1065353216 3229614080 1082130432 0 1 "" 0
+parameter 310 "B3 Slot 30" "B3 Slot 30" "Mosh Mods - Bay 3" 10 0 0 0 3267887104 1120403456 0 1 "" 0
+parameter 311 "B3 Slot 31" "B3 Slot 31" "Mosh Mods - Bay 3" 10 0 1101004800 1101004800 1065353216 1114636288 0 1 "" 0
+parameter 312 "B3 Slot 32" "B3 Slot 32" "Mosh Mods - Bay 3" 10 0 1098907648 1098907648 1036831949 1124073472 0 1 "" 0
+parameter 313 "B3 Slot 33" "B3 Slot 33" "Mosh Mods - Bay 3" 10 0 1082130432 1082130432 1065353216 1106771968 0 1 "" 0
+parameter 314 "B3 Slot 34" "B3 Slot 34" "Mosh Mods - Bay 3" 10 0 1103101952 1103101952 0 1106771968 0 1 "" 0
+parameter 315 "B3 Slot 35" "B3 Slot 35" "Mosh Mods - Bay 3" 10 0 1098907648 1098907648 1065353216 1124073472 0 1 "" 0
+parameter 316 "B3 Slot 36" "B3 Slot 36" "Mosh Mods - Bay 3" 10 0 1101004800 1101004800 1065353216 1123024896 0 1 "" 0
+parameter 317 "B3 Slot 37" "B3 Slot 37" "Mosh Mods - Bay 3" 10 0 1086324736 1086324736 1073741824 1090519040 0 1 "" 0
+parameter 318 "B3 Slot 38" "B3 Slot 38" "Mosh Mods - Bay 3" 10 0 1073741824 1073741824 0 1088421888 0 1 "" 0
+parameter 319 "B3 Slot 39" "B3 Slot 39" "Mosh Mods - Bay 3" 10 0 1107296256 1107296256 0 1124073472 0 1 "" 0
+parameter 320 "B3 Slot 40" "B3 Slot 40" "Mosh Mods - Bay 3" 11 0 0 0 0 1077936128 0 4 "Invert" 0 "Flip X" 1065353216 "Flip Y" 1073741824 "Quarter Turn" 1077936128
+parameter 321 "B3 Slot 41" "B3 Slot 41" "Mosh Mods - Bay 3" 10 0 1073741824 1073741824 1065353216 1098907648 0 1 "" 0
+parameter 322 "B3 Slot 42" "B3 Slot 42" "Mosh Mods - Bay 3" 10 0 1119092736 1119092736 0 1120403456 0 1 "" 0
+parameter 323 "B3 Slot 43" "B3 Slot 43" "Mosh Mods - Bay 3" 10 0 1112014848 1112014848 3276275712 1128792064 0 1 "" 0
+parameter 324 "B3 Slot 44" "B3 Slot 44" "Mosh Mods - Bay 3" 10 0 0 0 3276275712 1128792064 0 1 "" 0
+parameter 325 "B3 Slot 45" "B3 Slot 45" "Mosh Mods - Bay 3" 10 0 0 0 3238002688 1090519040 0 1 "" 0
+parameter 326 "B3 Slot 46" "B3 Slot 46" "Mosh Mods - Bay 3" 10 0 1065353216 1065353216 0 1115684864 0 1 "" 0
+parameter 327 "B3 Slot 47" "B3 Slot 47" "Mosh Mods - Bay 3" 10 0 1119092736 1119092736 1065353216 1135869952 0 1 "" 0
+parameter 328 "B3 Slot 48" "B3 Slot 48" "Mosh Mods - Bay 3" 11 0 0 0 0 1073741824 0 3 "Spin" 0 "Expand" 1065353216 "Contract" 1073741824
+parameter 329 "B3 Slot 49" "B3 Slot 49" "Mosh Mods - Bay 3" 10 0 1103626240 1103626240 1073741824 1120403456 0 1 "" 0
+parameter 330 "B3 Slot 50" "B3 Slot 50" "Mosh Mods - Bay 3" 10 0 1073741824 1073741824 1067450368 1090519040 0 1 "" 0
+parameter 331 "B3 Slot 51" "B3 Slot 51" "Mosh Mods - Bay 3" 10 0 1073741824 1073741824 3229614080 1090519040 0 1 "" 0
+parameter 332 "B3 Slot 52" "B3 Slot 52" "Mosh Mods - Bay 3" 10 0 1073741824 1073741824 1036831949 1094713344 0 1 "" 0
+parameter 333 "B3 Slot 53" "B3 Slot 53" "Mosh Mods - Bay 3" 10 0 1119092736 1119092736 0 1135869952 0 1 "" 0
+parameter 334 "B3 Slot 54" "B3 Slot 54" "Mosh Mods - Bay 3" 10 0 1065353216 1065353216 1065353216 1132396544 0 1 "" 0
+parameter 335 "B3 Slot 55" "B3 Slot 55" "Mosh Mods - Bay 3" 10 0 1065353216 1065353216 3229614080 1082130432 0 1 "" 0
+parameter 336 "B3 Slot 56" "B3 Slot 56" "Mosh Mods - Bay 3" 10 0 1098907648 1098907648 1065353216 1132462080 0 1 "" 0
+parameter 337 "B3 Slot 57" "B3 Slot 57" "Mosh Mods - Bay 3" 10 0 1065353216 1065353216 1008981770 1090519040 0 1 "" 0
+parameter 338 "B3 Slot 58" "B3 Slot 58" "Mosh Mods - Bay 3" 10 0 1077936128 1077936128 0 1097859072 0 1 "" 0
+parameter 339 "B3 Slot 59" "B3 Slot 59" "Mosh Mods - Bay 3" 10 0 1116471296 1116471296 1065353216 1128792064 0 1 "" 0
+parameter 340 "B3 Slot 60" "B3 Slot 60" "Mosh Mods - Bay 3" 10 0 1082130432 1082130432 1065353216 1149239296 0 1 "" 0
+parameter 341 "B3 Slot 61" "B3 Slot 61" "Mosh Mods - Bay 3" 10 0 1117126656 1117126656 0 1120403456 0 1 "" 0
+parameter 342 "B3 Slot 62" "B3 Slot 62" "Mosh Mods - Bay 3" 10 0 1101004800 1101004800 0 1120403456 0 1 "" 0
+parameter 343 "B3 Slot 63" "B3 Slot 63" "Mosh Mods - Bay 3" 10 0 1120272384 1120272384 0 1120403456 0 1 "" 0
+parameter 344 "B3 Slot 64" "B3 Slot 64" "Mosh Mods - Bay 3" 10 0 1082130432 1082130432 0 1115684864 0 1 "" 0
+parameter 345 "B3 Slot 65" "B3 Slot 65" "Mosh Mods - Bay 3" 10 0 0 0 3267887104 1120403456 0 1 "" 0
+parameter 346 "B3 Slot 66" "B3 Slot 66" "Mosh Mods - Bay 3" 10 0 1073741824 1073741824 0 1090519040 0 1 "" 0
+parameter 347 "B3 Slot 67" "B3 Slot 67" "Mosh Mods - Bay 3" 10 0 1112014848 1112014848 0 1120403456 0 1 "" 0
+parameter 348 "B3 Slot 68" "B3 Slot 68" "Mosh Mods - Bay 3" 11 0 0 0 0 1065353216 0 2 "Radial" 0 "Tangent" 1065353216
+parameter 349 "B3 Slot 69" "B3 Slot 69" "Mosh Mods - Bay 3" 10 0 0 0 3283353600 1135869952 0 1 "" 0
+parameter 350 "B3 Slot 70" "B3 Slot 70" "Mosh Mods - Bay 3" 10 0 1092616192 1092616192 1065353216 1123024896 0 1 "" 0
+parameter 351 "B3 Slot 71" "B3 Slot 71" "Mosh Mods - Bay 3" 10 0 0 0 0 1088421888 0 1 "" 0
+parameter 352 "B3 Slot 72" "B3 Slot 72" "Mosh Mods - Bay 3" 10 0 1106247680 1106247680 1065353216 1125515264 0 1 "" 0
+parameter 353 "B3 Slot 73" "B3 Slot 73" "Mosh Mods - Bay 3" 11 0 1065353216 1065353216 0 1065353216 0 2 "Right" 0 "Left" 1065353216
+parameter 354 "B3 Slot 74" "B3 Slot 74" "Mosh Mods - Bay 3" 10 0 1065353216 1065353216 0 1082130432 0 1 "" 0
+parameter 355 "B3 Slot 75" "B3 Slot 75" "Mosh Mods - Bay 3" 11 0 0 0 0 1073741824 0 3 "Linear" 0 "Squared" 1065353216 "Square Root" 1073741824
+parameter 356 "B3 Slot 76" "B3 Slot 76" "Mosh Mods - Bay 3" 10 0 1056964608 1056964608 0 1107296256 0 1 "" 0
+parameter 357 "B3 Slot 77" "B3 Slot 77" "Mosh Mods - Bay 3" 10 0 1065353216 1065353216 1036831949 1090519040 0 1 "" 0
+parameter 358 "B3 Slot 78" "B3 Slot 78" "Mosh Mods - Bay 3" 10 0 1116471296 1116471296 0 1120272384 0 1 "" 0
+parameter 359 "B3 Slot 79" "B3 Slot 79" "Mosh Mods - Bay 3" 10 0 1120403456 1120403456 3276275712 1137180672 0 1 "" 0
+parameter 360 "B3 Slot 80" "B3 Slot 80" "Mosh Mods - Bay 3" 10 0 1116471296 1116471296 0 1120272384 0 1 "" 0
+parameter 361 "B3 Slot 81" "B3 Slot 81" "Mosh Mods - Bay 3" 10 0 1101004800 1101004800 1065353216 1120403456 0 1 "" 0
+parameter 362 "B3 Slot 82" "B3 Slot 82" "Mosh Mods - Bay 3" 10 0 0 0 3263168512 1115684864 0 1 "" 0
+parameter 363 "B3 Slot 83" "B3 Slot 83" "Mosh Mods - Bay 3" 10 0 1098907648 1098907648 0 1166016512 0 1 "" 0
+parameter 364 "B3 Slot 84" "B3 Slot 84" "Mosh Mods - Bay 3" 10 0 1065353216 1065353216 1040187392 1090519040 0 1 "" 0
+parameter 365 "B3 Slot 85" "B3 Slot 85" "Mosh Mods - Bay 3" 10 0 1107296256 1107296256 1065353216 1140850688 0 1 "" 0
+parameter 366 "B3 Slot 86" "B3 Slot 86" "Mosh Mods - Bay 3" 10 0 1077936128 1077936128 1065353216 1086324736 0 1 "" 0
+parameter 367 "B3 Slot 87" "B3 Slot 87" "Mosh Mods - Bay 3" 10 0 1065353216 1065353216 1065353216 1090519040 0 1 "" 0
+parameter 368 "B3 Slot 88" "B3 Slot 88" "Mosh Mods - Bay 3" 10 0 1069547520 1069547520 1040187392 1082130432 0 1 "" 0
+parameter 369 "B3 Slot 89" "B3 Slot 89" "Mosh Mods - Bay 3" 10 0 1048576000 1048576000 1008981770 1082130432 0 1 "" 0
+parameter 370 "B3 Slot 90" "B3 Slot 90" "Mosh Mods - Bay 3" 10 0 1065353216 1065353216 0 1132396544 0 1 "" 0
+parameter 371 "B3 Slot 91" "B3 Slot 91" "Mosh Mods - Bay 3" 10 0 1065353216 1065353216 1008981770 1090519040 0 1 "" 0
+parameter 372 "B3 Slot 92" "B3 Slot 92" "Mosh Mods - Bay 3" 10 0 1028443341 1028443341 0 1065353216 0 1 "" 0
+parameter 373 "B3 Slot 93" "B3 Slot 93" "Mosh Mods - Bay 3" 10 0 1101004800 1101004800 3274964992 1127481344 0 1 "" 0
+parameter 374 "B3 Slot 94" "B3 Slot 94" "Mosh Mods - Bay 3" 10 0 1065772646 1065772646 1048576000 1082130432 0 1 "" 0
+parameter 375 "B3 Slot 95" "B3 Slot 95" "Mosh Mods - Bay 3" 10 0 1073741824 1073741824 0 1086324736 0 1 "" 0
+parameter 376 "B3 Slot 96" "B3 Slot 96" "Mosh Mods - Bay 3" 10 0 1099956224 1099956224 0 1123024896 0 1 "" 0
+parameter 377 "B3 Slot 97" "B3 Slot 97" "Mosh Mods - Bay 3" 10 0 1098907648 1098907648 3271557120 1124073472 0 1 "" 0
+parameter 378 "B3 Slot 98" "B3 Slot 98" "Mosh Mods - Bay 3" 10 0 1106247680 1106247680 1065353216 1131413504 0 1 "" 0
+parameter 379 "B3 Slot 99" "B3 Slot 99" "Mosh Mods - Bay 3" 10 0 1128792064 1128792064 3284664320 1137180672 0 1 "" 0
+parameter 380 "B3 Slot 100" "B3 Slot 100" "Mosh Mods - Bay 3" 10 0 1094713344 1094713344 3271557120 1124073472 0 1 "" 0
+parameter 381 "B3 Slot 101" "B3 Slot 101" "Mosh Mods - Bay 3" 10 0 1069547520 1069547520 1036831949 1086324736 0 1 "" 0
+parameter 382 "B3 Slot 102" "B3 Slot 102" "Mosh Mods - Bay 3" 10 0 1082130432 1082130432 0 1106247680 0 1 "" 0
+parameter 383 "B3 Slot 103" "B3 Slot 103" "Mosh Mods - Bay 3" 10 0 1077936128 1077936128 0 1090519040 0 1 "" 0
+parameter 384 "B3 Slot 104" "B3 Slot 104" "Mosh Mods - Bay 3" 10 0 1086324736 1086324736 3254779904 1107296256 0 1 "" 0
+parameter 385 "B3 Bit Action" "B3 Bit Action" "Mosh Mods - Bay 3" 11 0 0 0 0 1065353216 0 2 "Remove" 0 "Keep" 1065353216
+parameter 386 "B3 Low Bit" "B3 Low Bit" "Mosh Mods - Bay 3" 10 0 0 0 0 1088421888 0 1 "" 0
+parameter 387 "B3 High Bit" "B3 High Bit" "Mosh Mods - Bay 3" 10 0 1073741824 1073741824 0 1088421888 0 1 "" 0
+parameter 388 "Bays Order" "Bays Order" "Mosh Mods - Signal Flow" 11 0 0 0 0 1084227584 1 6 "1>2>3" 0 "1>3>2" 1065353216 "2>1>3" 1073741824 "2>3>1" 1077936128 "3>1>2" 1082130432 "3>2>1" 1084227584
+parameter 389 "Bays Mix" "Bays Mix" "Mosh Mods - Signal Flow" 10 0 1120403456 1120403456 0 1120403456 1 1 "" 0
+parameter 390 "Signal Order" "Signal Order" "Mosh Mods - Signal Flow" 11 0 0 0 0 1084227584 1 6 "Drift>Mods>Looper" 0 "Drift>Looper>Mods" 1065353216 "Mods>Drift>Looper" 1073741824 "Mods>Looper>Drift" 1077936128 "Looper>Drift>Mods" 1082130432 "Looper>Mods>Drift" 1084227584
+parameter 391 "Capture Loop" "Capture Loop" "Mosh Looper" 1 0 0 0 0 1065353216 1 1 "" 0
+parameter 392 "Play Loop" "Play Loop" "Mosh Looper" 1 0 0 0 0 1065353216 1 1 "" 0
+parameter 393 "Capture + Play" "Capture + Play" "Mosh Looper" 1 0 0 0 0 1065353216 1 1 "" 0
+parameter 394 "Loop Length" "Loop Length" "Mosh Looper" 10 0 1106247680 1106247680 1065353216 1123024896 1 1 "" 0
+parameter 395 "Loop Speed" "Loop Speed" "Mosh Looper" 10 0 1065353216 1065353216 0 1082130432 1 1 "" 0
+parameter 396 "Loop Mix" "Loop Mix" "Mosh Looper" 10 0 1120403456 1120403456 0 1120403456 1 1 "" 0
+parameter 397 "Loop Direction" "Loop Direction" "Mosh Looper" 11 0 0 0 0 1065353216 1 3 "Forward" 0 "Reverse" 1065353216 "Ping-Pong" 1073741824
+parameter 398 "Engine Monitor" "Engine Monitor" "Quality" 11 0 0 0 0 1065353216 1 1 "Waiting for input" 0
+parameter 399 "Engine Status" "Engine Status" "Quality" 11 0 0 0 0 1065353216 1 1 "Waiting for input" 0
+parameter 400 "Engine Type" "Engine Type" "Quality" 11 0 1065353216 1065353216 0 1065353216 1 2 "GPU" 1065353216 "CPU" 0
+parameter 401 "Engine Rez" "Engine Rez" "Quality" 11 0 1065353216 1065353216 0 1065353216 1 10 "1/1" 0 "3/4" 1065353216 "2/3" 1073741824 "1/2" 1077936128 "1/3" 1082130432 "1/4" 1084227584 "1/6" 1086324736 "1/8" 1088421888 "1/12" 1090519040 "1/16" 1091567616
+parameter 402 "Engine FPS" "Engine FPS" "Quality" 11 0 0 0 0 1082130432 1 2 "Auto" 0 "Manual" 1082130432
+parameter 403 "Manual Max FPS" "Manual Max FPS" "Quality" 10 0 1106247680 1106247680 1065353216 1123024896 1 1 "" 0
+parameter 404 "Motion Quality" "Motion Quality" "Quality" 11 0 0 0 0 1065353216 1 3 "Full" 0 "Balanced" 1065353216 "Fast" 1073741824
+parameter 405 "Button Held" "Button Held" "Quality" 0 0 0 0 0 1065353216 0 1 "" 0
+parameter 406 "Channel" "Channel" "Quality" 10 0 1065353216 1065353216 1065353216 1098907648 0 1 "" 0
+parameter 407 "Codec Quality" "Codec Quality" "Quality" 11 0 0 0 0 1065353216 1 3 "Full" 0 "Medium" 1065353216 "Low" 1073741824
+parameter 408 "Core Motion" "Core Motion" "Quality" 0 0 1065353216 1065353216 0 1065353216 0 1 "" 0
+parameter 409 "Alpha Mode" "Alpha Mode" "Output" 11 0 0 0 0 1065353216 1 2 "Opaque" 0 "Input Alpha" 1065353216
+parameter 410 "Output Mode" "Output Mode" "Output" 11 0 0 0 0 1065353216 1 3 "Only Mosh" 0 "Mosh + Source (M+S)" 1065353216 "Source/Alpha + Mosh" 1073741824
+parameter 411 "M+S Blend" "M+S Blend" "Output" 11 0 1077936128 1077936128 0 1065353216 1 13 "Darken" 0 "Multiply" 1065353216 "Burn" 1073741824 "Lighten" 1077936128 "Screen" 1082130432 "Add" 1084227584 "Dodge" 1086324736 "Overlay" 1088421888 "Soft Light" 1090519040 "Hard Light" 1091567616 "Subtract" 1092616192 "Difference" 1093664768 "Exclusion" 1094713344
+parameter 412 "Motion Source" "Motion Source" "Output" 11 0 0 0 0 1065353216 0 2 "Live" 0 "Recorded Loop" 1065353216
+parameter 413 "Mix" "Mix" "Output" 10 0 1120403456 1120403456 0 1120403456 0 1 "" 0
+parameter 414 "Reserved 20" "Reserved 20" "Output" 10 0 0 0 0 0 0 1 "" 0
+parameter 415 "Seed" "Seed" "Output" 10 0 1065353216 1065353216 0 1199570688 0 1 "" 0
+parameter 416 "Mosh Mode" "Mosh Mode" "Output" 10 0 0 0 0 0 0 1 "" 0
+parameter 417 "Script Action" "Script Action" "Output" 1 0 0 0 0 1065353216 0 1 "" 0
+parameter 418 "Button Code" "Button Code" "Output" 10 0 1107296256 1107296256 0 1123942400 0 1 "" 0
+# selection bay script_id display [ | index label first_visit_bits element_count [label value]...]...
+selection 0 0 "Off"
+selection 0 179 "Acceleration Punch" | 115 "Decay" 1117126656 0 | 120 "Punch" 1073741824 0 | 128 "Sensitivity" 1065353216 0
+selection 0 132 "Adaptive Motion Tiles" | 82 "Max Tile" 1098907648 0 | 95 "Min Tile" 1073741824 0 | 137 "Variance Thresh" 1098907648 0
+selection 0 145 "Address Scramble" | 75 "Address Bits" 1082130432 0 | 117 "Scramble Amt" 1120403456 0 | 139 "Tile Limit" 1107296256 0
+selection 0 211 "Advected Motion Memory" | 83 "Transport" 1065353216 0 | 116 "Input Mix" 1101004800 0 | 117 "Decay" 1119748096 0
+selection 0 103 "Angle Fold" | 69 "Fold Angle" 1110704128 0 | 123 "Axis" 0 0
+selection 0 104 "Angle Multiply" | 70 "Angle Mult" 1073741824 0 | 123 "Offset" 0 0
+selection 0 1 "Average" | 56 "Amount" 1114636288 0
+selection 0 175 "Axis Cross Modulation" | 83 "X-to-Y" 1065353216 0 | 109 "Y-to-X" 1065353216 0 | 143 "Freq" 1048576000 0
+selection 0 190 "Axis Desync" | 81 "X Delay" 1082130432 0 | 88 "Y Delay" 1094713344 0
+selection 0 161 "Band Noise" | 82 "Band Width" 1090519040 0 | 121 "Evolution" 1112014848 0 | 122 "Axis" 0 2 "Horizontal" 0 "Vertical" 1065353216 | 151 "Amount" 1098907648 0 | 152 "Hold" 1092616192 0
+selection 0 172 "Bit Memory" | 108 "Bit Mask" 1097859072 0 | 115 "Memory" 1117126656 0 | 152 "Refresh" 1106247680 0
+selection 0 166 "Bit Permutation" | 91 "Bit Range" 1086324736 0 | 94 "Bit Order" 0 4 "Reverse" 0 "Rotate Left" 1065353216 "Rotate Right" 1073741824 "Adjacent Swap" 1077936128
+selection 0 168 "Carry Bleed" | 77 "Carry Thresh" 1090519040 0 | 83 "Axis Coupling" 1065353216 0
+selection 0 160 "Cell Boundary Flow" | 82 "Cell Scale" 1094713344 0 | 106 "Border Width" 1073741824 0 | 128 "Cell Drift" 1045220557 0 | 151 "Flow Speed" 1098907648 0
+selection 0 126 "Checker Counterflow" | 82 "Tile Size" 1090519040 0 | 94 "Counterflow" 0 4 "Invert" 0 "Flip X" 1065353216 "Flip Y" 1073741824 "Quarter Turn" 1077936128 | 136 "Offset" 0 0
+selection 0 154 "Coherent Motion" | 74 "Radius" 1077936128 0 | 121 "Cohe Thresh" 1112014848 0 | 122 "Invert" 0 2 "Off" 0 "On" 1065353216
+selection 0 158 "Coherent Noise" | 89 "Scale" 1098907648 0 | 128 "Evolution" 1036831949 0 | 140 "Octaves" 1077936128 0 | 151 "Strength" 1098907648 0
+selection 0 152 "Curl Boost" | 70 "Curl Amt" 1073741824 0 | 95 "Radius" 1073741824 0 | 130 "Thresh" 1056964608 0
+selection 0 159 "Curl Noise" | 89 "Scale" 1098907648 0 | 128 "Evolution" 1036831949 0 | 140 "Detail" 1077936128 0 | 151 "Strength" 1098907648 0
+selection 0 9 "Delay" | 55 "Length" 1106247680 0
+selection 0 171 "Differential Drift" | 78 "Predictor Gain" 1056964608 0 | 110 "Reset Spacing" 1098907648 0 | 129 "Scan Order" 0 3 "Rows" 0 "Columns" 1065353216 "Serpentine" 1073741824
+selection 0 121 "Dipole" | 123 "Angle" 0 0 | 126 "Pole Separation" 1112014848 0 | 151 "Strength" 1098907648 0 | 155 "Falloff" 1069547520 0
+selection 0 37 "Displace X" | 63 "Amount" 1120403456 0 | 127 "Direction" 1065353216 2 "Right" 0 "Left" 1065353216
+selection 0 44 "Displace X Progressive" | 65 "Amount" 1084227584 0
+selection 0 38 "Displace Y" | 63 "Amount" 1120403456 0 | 127 "Direction" 1065353216 2 "Up" 0 "Down" 1065353216
+selection 0 45 "Displace Y Progressive" | 65 "Amount" 1084227584 0
+selection 0 153 "Divergence Shape" | 70 "Compression" 1073741824 0 | 89 "Limit" 1107296256 0 | 95 "Radius" 1073741824 0 | 99 "Expansion" 1073741824 0
+selection 0 107 "Dominant Heading" | 71 "Heading Bins" 1098907648 0 | 100 "Min Speed" 1065353216 0 | 132 "Temporal Smooth" 1116471296 0
+selection 0 20 "Fall Down"
+selection 0 19 "Fall Up"
+selection 0 131 "Fault Lines" | 74 "Line Count" 1086324736 0 | 123 "Angle" 0 0 | 151 "Slip" 1098907648 0 | 156 "Seam Width" 1082130432 0
+selection 0 136 "Field Scroll" | 70 "Scroll X" 1048576000 0 | 99 "Scroll Y" 0 0 | 127 "Interp" 1065353216 2 "Nearest" 0 "Linear" 1065353216 | 129 "Address Mode" 0 3 "Wrap" 0 "Clamp" 1065353216 "Mirror" 1073741824
+selection 0 225 "Flow Decompose" | 61 "Rotation Gain" 1120403456 0 | 97 "Global Gain" 1120403456 0 | 98 "Expansion Gain" 0 0 | 129 "Solver Quality" 1065353216 3 "Low" 0 "Medium" 1065353216 "High" 1073741824
+selection 0 200 "Global Motion Reject" | 115 "Robustness" 1117126656 0 | 117 "Global Reject" 1120403456 0 | 128 "Local Gain" 1065353216 0
+selection 0 35 "Gravity"
+selection 0 40 "Gravity Invert"
+selection 0 173 "Gray-Code Motion" | 91 "Bit Width" 1086324736 0 | 122 "Code Mode" 0 2 "Encode" 0 "Decode" 1065353216 | 138 "Scale" 1065353216 0
+selection 0 198 "Heading Archive" | 81 "Mag Age" 0 0 | 88 "Dir Age" 1098907648 0
+selection 0 108 "Heading Gate" | 101 "Angular Width" 1119092736 0 | 123 "Heading" 0 0 | 133 "Strength" 1120403456 0
+selection 0 139 "Heading Transplant" | 84 "Heading Donor" 1103626240 0 | 119 "Speed Donor" 3251109888 0
+selection 0 41 "Invert"
+selection 0 180 "Jerk Bursts" | 87 "Burst Hold" 1082130432 0 | 118 "Thresh" 1086324736 0 | 120 "Strength" 1073741824 0
+selection 0 204 "Kinetic Motion Memory" | 96 "Persistence" 1119617024 0 | 120 "Gain" 1073741824 0 | 128 "Sensitivity" 1065353216 0
+selection 0 157 "Local Motion Contrast" | 74 "Radius" 1082130432 0 | 105 "Contrast" 1073741824 0 | 117 "Base Motion" 1120403456 0
+selection 0 17 "Mirror X"
+selection 0 18 "Mirror Y"
+selection 0 205 "Motion Centroid Pull" | 113 "Radius" 1116471296 0 | 116 "Follow" 1101004800 0 | 129 "Pull/Orbit" 0 3 "Pull" 0 "Orbit" 1065353216 "Push" 1073741824 | 158 "Strength" 1086324736 0
+selection 0 101 "Motion Compass" | 66 "Directions" 1090519040 0 | 123 "Angle Offset" 0 0
+selection 0 151 "Motion Contour" | 122 "Direction" 0 2 "Normal" 0 "Tangent" 1065353216 | 129 "Contour Source" 0 3 "Speed" 0 "Direction" 1065353216 "Vector Difference" 1073741824 | 141 "Width" 1065353216 0 | 151 "Strength" 1098907648 0
+selection 0 188 "Motion Echo Multi-Tap" | 87 "Tap Spacing" 1082130432 0 | 115 "Decay" 1116471296 0 | 141 "Tap Count" 1082130432 0
+selection 0 202 "Motion Entropy" | 95 "Neighborhood" 1082130432 0 | 116 "Diversity Thresh" 1108082688 0 | 149 "Strength" 1073741824 0
+selection 0 156 "Motion Erode" | 95 "Radius" 1073741824 0 | 118 "Thresh" 1082130432 0 | 130 "Softness" 1073741824 0
+selection 0 185 "Motion Hysteresis" | 100 "Off Thresh" 1077936128 0 | 118 "On Thresh" 1090519040 0 | 120 "Active Gain" 1073741824 0 | 129 "Inactive Mode" 0 3 "Pass Through" 0 "Stop" 1065353216 "Hold" 1073741824
+selection 0 206 "Motion Islands" | 80 "Similarity" 1082130432 0 | 94 "Region Trans" 0 4 "Rotate" 0 "Invert Alternate" 1065353216 "Pulse" 1073741824 "Mean Flow" 1077936128 | 114 "Min Region" 1082130432 0
+selection 0 144 "Motion Kaleidoscope" | 66 "Segments" 1090519040 0 | 84 "Center X" 0 0 | 119 "Center Y" 0 0 | 123 "Rotation" 0 0
+selection 0 143 "Motion Magnifier" | 84 "Center X" 0 0 | 119 "Center Y" 0 0 | 129 "Mag Mode" 0 3 "Preserve" 0 "Scale" 1065353216 "Inverse Scale" 1073741824 | 138 "Field Scale" 1073741824 0
+selection 0 181 "Motion Peak Memory" | 74 "Peak Window" 1098907648 0 | 117 "Decay" 1120010240 0 | 122 "Dir Mode" 0 2 "Peak Heading" 0 "Live Heading" 1065353216
+selection 0 203 "Motion Onset Burst" | 85 "Burst Len" 1086324736 0 | 120 "Onset Sens" 1073741824 0 | 150 "Cooldown" 1099956224 0 | 157 "Boost" 1077936128 0
+selection 0 208 "Motion Palette" | 72 "Palette Size" 1084227584 0 | 116 "Learn Speed" 1092616192 0 | 129 "Assign" 0 3 "Nearest Vector" 0 "Nearest Heading" 1065353216 "Nearest Speed" 1073741824
+selection 0 209 "Motion Ranked" | 116 "Fraction" 1103626240 0 | 120 "Gain" 1073741824 0 | 122 "Fast/Slow" 0 2 "Fast" 0 "Slow" 1065353216 | 147 "Turn" 1106247680 0
+selection 0 184 "Motion Ratchet" | 69 "Step Angle" 1106247680 0 | 116 "Release" 1084227584 0 | 122 "Turn Dir" 0 2 "Clockwise" 0 "Counterclockwise" 1065353216
+selection 0 140 "Motion Relay" | 82 "Cell Size" 1090519040 0 | 94 "Relay Dir" 0 4 "Right" 0 "Left" 1065353216 "Down" 1073741824 "Up" 1077936128 | 96 "Retention" 1118437376 0
+selection 0 187 "Motion Sequencer" | 85 "Step Len" 1082130432 0 | 94 "Pattern" 0 4 "Live Hold Invert Boost" 0 "Pulse" 1065353216 "Palindrome" 1073741824 "Stutter" 1077936128 | 125 "Phase" 0 0
+selection 0 141 "Motion Sort" | 74 "Region Size" 1090519040 0 | 94 "Sort Key" 0 4 "Speed" 0 "Heading" 1065353216 "X" 1073741824 "Y" 1077936128
+selection 0 155 "Motion Spread" | 95 "Radius" 1073741824 0 | 116 "Decay" 1092616192 0 | 117 "Spread Amt" 1120403456 0 | 141 "Iters" 1065353216 0
+selection 0 178 "Motion Spring" | 116 "Damping" 1101004800 0 | 121 "Stiffness" 1103626240 0
+selection 0 191 "Motion Tape Flutter" | 81 "Base Delay" 1092616192 0 | 112 "Flutter" 1077936128 0 | 146 "Flutter Rate" 1028443341 0
+selection 0 142 "Motion Weave" | 82 "Weave Size" 1090519040 0 | 84 "Donor Offset" 1103626240 0 | 129 "Pattern" 0 3 "Checker" 0 "Rows" 1065353216 "Columns" 1073741824
+selection 0 122 "Orbit Attractor" | 84 "Center X" 0 0 | 118 "Capture Str" 1098907648 0 | 119 "Center Y" 0 0 | 126 "Orbit Radius" 1106247680 0 | 154 "Orbit Speed" 1094713344 0
+selection 0 207 "Pan to Spin" | 102 "Output Force" 0 3 "Spin" 0 "Expand" 1065353216 "Contract" 1073741824 | 116 "Response" 1101004800 0 | 128 "Sens" 1065353216 0 | 129 "Input Axis" 0 3 "Horizontal" 0 "Vertical" 1065353216 "Magnitude" 1073741824
+selection 0 146 "Polar Field Remap" | 84 "Center X" 0 0 | 95 "Angular Repeats" 1073741824 0 | 119 "Center Y" 0 0 | 138 "Radial Scale" 1065353216 0
+selection 0 177 "Polar Misread" | 111 "Angle Scale" 1065353216 0 | 129 "Interpretation" 0 3 "XY as Polar" 0 "Polar as XY" 1065353216 "Swapped Polar" 1073741824 | 145 "Radius Scale" 1065353216 0
+selection 0 105 "Radial" | 84 "Center X" 0 0 | 119 "Center Y" 0 0 | 122 "Project Mode" 0 2 "Radial" 0 "Tangent" 1065353216
+selection 0 21 "Random" | 116 "Amount" 1101004800 0
+selection 0 14 "Random Fastest" | 96 "Amount" 1119092736 0
+selection 0 50 "Random X" | 62 "Amount" 1112014848 0
+selection 0 51 "Random Y" | 62 "Amount" 1112014848 0
+selection 0 148 "Recursive Motion Tiles" | 104 "Tile Scale" 1073741824 0 | 121 "Level Balance" 1112014848 0 | 140 "Depth" 1077936128 0
+selection 0 22 "Reverse"
+selection 0 23 "Ring Buffer" | 121 "Feedback" 1112014848 0 | 124 "Length" 1092616192 0
+selection 0 24 "Rotate 180"
+selection 0 25 "Rotate 180 Negative"
+selection 0 194 "Scan Delay" | 88 "Delay Span" 1103101952 0 | 116 "Scan Offset" 0 0 | 129 "Axis" 0 3 "Horizontal" 0 "Vertical" 1065353216 "Diagonal" 1073741824
+selection 0 3 "Shake 1" | 85 "Length" 1101004800 0
+selection 0 4 "Shake 2" | 85 "Length" 1101004800 0
+selection 0 5 "Shake 3"
+selection 0 33 "Shear" | 97 "Amount" 1112014848 0
+selection 0 170 "Sign Fault Map" | 82 "Patch Size" 1090519040 0 | 121 "Fault Density" 1112014848 0 | 152 "Renewal" 1106247680 0
+selection 0 56 "Slice Hori-Bottom" | 62 "Amount" 1112014848 0
+selection 0 55 "Slice Hori-Top" | 62 "Amount" 1112014848 0
+selection 0 57 "Slice Vert-Left" | 62 "Amount" 1112014848 0
+selection 0 58 "Slice Vert-Right" | 62 "Amount" 1112014848 0
+selection 0 149 "Spatial Smear" | 74 "Radius" 1082130432 0 | 121 "Anisotropy" 1112014848 0 | 123 "Direction" 0 0
+selection 0 71 "Speed Blur Fastest" | 90 "Length" 1101004800 0 | 115 "Percent" 1117126656 0
+selection 0 72 "Speed Blur Slowest" | 90 "Length" 1101004800 0 | 117 "Percent" 1120272384 0
+selection 0 112 "Speed Constant" | 73 "Target Speed" 1098907648 0 | 130 "Min Input" 1056964608 0
+selection 0 113 "Speed Fold" | 86 "Period" 1098907648 0 | 93 "Depth" 1107296256 0 | 116 "Phase" 0 0
+selection 0 111 "Speed Inversion" | 89 "Speed Ceiling" 1107296256 0 | 130 "Min Input" 1056964608 0 | 131 "Curve" 1065353216 0
+selection 0 11 "Speed Multiply" | 58 "Amount" 1073741824 0
+selection 0 73 "Speed Multiply Fastest" | 57 "Amount" 1092616192 0 | 115 "Percent" 1117126656 0
+selection 0 74 "Speed Multiply Slowest" | 57 "Amount" 1092616192 0 | 117 "Percent" 1120272384 0
+selection 0 109 "Speed Palette" | 72 "Levels" 1084227584 0 | 89 "Max Speed" 1107296256 0 | 129 "Distribution" 0 3 "Linear" 0 "Squared" 1065353216 "Square Root" 1073741824
+selection 0 116 "Speed Rank Remap" | 93 "Output Speed" 1107296256 0 | 131 "Rank Curve" 1065353216 0 | 134 "Histogram" 1116471296 0
+selection 0 106 "Speed Turn" | 68 "Turn Amt" 1127481344 0 | 86 "Speed Range" 1107296256 0 | 131 "Curve" 1065353216 0
+selection 0 115 "Speed Window" | 73 "Min Speed" 1082130432 0 | 93 "Max Speed" 1103101952 0 | 118 "Softness" 1082130432 0 | 153 "Gain" 1128792064 0
+selection 0 118 "Spiral Drain" | 84 "Center X" 0 0 | 119 "Center Y" 0 0 | 126 "Radius" 1114636288 0 | 151 "Pull" 1098907648 0 | 154 "Spin" 1094713344 0
+selection 0 27 "Split Phase" | 90 "Length" 1101004800 0
+selection 0 193 "Staggered Hold" | 74 "Cell Size" 1090519040 0 | 87 "Hold" 1090519040 0 | 117 "Phase Spread" 1120403456 0
+selection 0 59 "Stop"
+selection 0 60 "Stop X"
+selection 0 63 "Stop Y"
+selection 0 2 "Stretch Vert"
+selection 0 127 "Stripe Conveyor" | 82 "Band Width" 1090519040 0 | 117 "Alternation" 1120403456 0 | 123 "Angle" 0 0 | 151 "Speed" 1098907648 0
+selection 0 167 "Stuck Bit Patches" | 82 "Cell Size" 1090519040 0 | 92 "Fault Bit" 1082130432 0 | 116 "Fault Density" 1103626240 0
+selection 0 64 "Swap"
+selection 0 189 "Temporal Comb" | 81 "Delay" 1090519040 0 | 122 "Polarity" 0 2 "Add" 0 "Subtract" 1065353216
+selection 0 196 "Temporal Quilt" | 74 "Cell Size" 1090519040 0 | 88 "Age Spread" 1103101952 0 | 124 "Change Rate" 1094713344 0
+selection 0 130 "Tile Spin" | 82 "Tile Size" 1090519040 0 | 116 "Edge Fade" 1103626240 0 | 129 "Spin Pattern" 0 3 "Alternating" 0 "Clockwise" 1065353216 "Counterclockwise" 1073741824 | 151 "Spin" 1098907648 0
+selection 0 199 "Transforming Echo" | 87 "Delay" 1086324736 0 | 115 "Fdbk" 1115815936 0 | 147 "Echo Turn" 1101004800 0 | 148 "Echo Scale" 1065772646 0
+selection 0 162 "Traveling Ripple" | 89 "Wavelength" 1098907648 0 | 99 "Travel Speed" 1056964608 0 | 122 "Wave Mode" 0 2 "Planar" 0 "Radial" 1065353216 | 123 "Dir" 0 0 | 151 "Strength" 1098907648 0
+selection 0 124 "Tunnel Bands" | 84 "Center X" 0 0 | 119 "Center Y" 0 0 | 123 "Phase" 0 0 | 135 "Ring Spacing" 1101004800 0 | 151 "Strength" 1098907648 0
+selection 0 67 "Twitch" | 64 "Amount" 1073741824 0
+selection 0 174 "Vector Bit Planes" | 159 "Bit Action" 0 2 "Remove" 0 "Keep" 1065353216 | 160 "Low Bit" 0 0 | 161 "High Bit" 1073741824 0
+selection 0 176 "Vector Hash Remap" | 79 "Input Quant" 1082130432 0 | 93 "Output Range" 1107296256 0 | 144 "Variation" 1065353216 0
+selection 0 150 "Vector Median" | 76 "Radius" 1065353216 0 | 122 "Median Mode" 0 2 "Vector" 0 "Components" 1065353216
+selection 0 102 "Vector Rotate" | 67 "Angle" 1119092736 0
+selection 0 169 "Vector Wrap" | 89 "Wrap Width" 1098907648 0 | 129 "Axis Mode" 0 3 "Both" 0 "X" 1065353216 "Y" 1073741824 | 154 "Offset" 0 0
+selection 0 165 "Vector XOR" | 92 "Bit Pos" 1077936128 0 | 108 "Bit Mask" 1065353216 0
+selection 0 210 "Viscous Flow" | 115 "Viscosity" 1115815936 0 | 116 "Source Feed" 1103626240 0 | 121 "Damping" 1084227584 0 | 141 "Iters" 1077936128 0
+selection 0 117 "Vortex" | 84 "Center X" 0 0 | 119 "Center Y" 0 0 | 126 "Radius" 1106247680 0 | 131 "Falloff" 1069547520 0 | 151 "Spin" 1098907648 0
+selection 0 119 "Vortex Lattice" | 82 "Vortex Count" 1094713344 0 | 103 "Spacing" 1103626240 0 | 126 "Radius" 1103626240 0 | 129 "Spin Pattern" 0 3 "Alternating" 0 "Clockwise" 1065353216 "Counterclockwise" 1073741824
+selection 0 68 "Wave 1"
+selection 0 69 "Wave 2"
+selection 0 8 "Wave 3"
+selection 0 7 "Wave 4"
+selection 0 163 "Wave Interference" | 91 "Wave Count" 1077936128 0 | 107 "Angle Spread" 1119092736 0 | 142 "Freq Ratio" 1069547520 0 | 151 "Strength" 1098907648 0
+selection 0 15 "Zero Max" | 116 "Limit" 1101004800 0
+selection 0 16 "Zero Min" | 116 "Limit" 1101004800 0
+selection 0 30 "Zoom" | 60 "Amount" 1120403456 0
+selection 0 13 "Zoom Hori" | 59 "Amount" 3240099840 0
+selection 0 47 "Zoom Progressive"
+selection 0 31 "Zoom Slice Hori" | 60 "Amount" 1120403456 0
+selection 0 29 "Zoom Vert" | 59 "Amount" 3240099840 0
+selection 1 0 "Off"
+selection 1 179 "Acceleration Punch" | 228 "Decay" 1117126656 0 | 233 "Punch" 1073741824 0 | 241 "Sensitivity" 1065353216 0
+selection 1 132 "Adaptive Motion Tiles" | 195 "Max Tile" 1098907648 0 | 208 "Min Tile" 1073741824 0 | 250 "Variance Thresh" 1098907648 0
+selection 1 145 "Address Scramble" | 188 "Address Bits" 1082130432 0 | 230 "Scramble Amt" 1120403456 0 | 252 "Tile Limit" 1107296256 0
+selection 1 211 "Advected Motion Memory" | 196 "Transport" 1065353216 0 | 229 "Input Mix" 1101004800 0 | 230 "Decay" 1119748096 0
+selection 1 103 "Angle Fold" | 182 "Fold Angle" 1110704128 0 | 236 "Axis" 0 0
+selection 1 104 "Angle Multiply" | 183 "Angle Mult" 1073741824 0 | 236 "Offset" 0 0
+selection 1 1 "Average" | 169 "Amount" 1114636288 0
+selection 1 175 "Axis Cross Modulation" | 196 "X-to-Y" 1065353216 0 | 222 "Y-to-X" 1065353216 0 | 256 "Freq" 1048576000 0
+selection 1 190 "Axis Desync" | 194 "X Delay" 1082130432 0 | 201 "Y Delay" 1094713344 0
+selection 1 161 "Band Noise" | 195 "Band Width" 1090519040 0 | 234 "Evolution" 1112014848 0 | 235 "Axis" 0 2 "Horizontal" 0 "Vertical" 1065353216 | 264 "Amount" 1098907648 0 | 265 "Hold" 1092616192 0
+selection 1 172 "Bit Memory" | 221 "Bit Mask" 1097859072 0 | 228 "Memory" 1117126656 0 | 265 "Refresh" 1106247680 0
+selection 1 166 "Bit Permutation" | 204 "Bit Range" 1086324736 0 | 207 "Bit Order" 0 4 "Reverse" 0 "Rotate Left" 1065353216 "Rotate Right" 1073741824 "Adjacent Swap" 1077936128
+selection 1 168 "Carry Bleed" | 190 "Carry Thresh" 1090519040 0 | 196 "Axis Coupling" 1065353216 0
+selection 1 160 "Cell Boundary Flow" | 195 "Cell Scale" 1094713344 0 | 219 "Border Width" 1073741824 0 | 241 "Cell Drift" 1045220557 0 | 264 "Flow Speed" 1098907648 0
+selection 1 126 "Checker Counterflow" | 195 "Tile Size" 1090519040 0 | 207 "Counterflow" 0 4 "Invert" 0 "Flip X" 1065353216 "Flip Y" 1073741824 "Quarter Turn" 1077936128 | 249 "Offset" 0 0
+selection 1 154 "Coherent Motion" | 187 "Radius" 1077936128 0 | 234 "Cohe Thresh" 1112014848 0 | 235 "Invert" 0 2 "Off" 0 "On" 1065353216
+selection 1 158 "Coherent Noise" | 202 "Scale" 1098907648 0 | 241 "Evolution" 1036831949 0 | 253 "Octaves" 1077936128 0 | 264 "Strength" 1098907648 0
+selection 1 152 "Curl Boost" | 183 "Curl Amt" 1073741824 0 | 208 "Radius" 1073741824 0 | 243 "Thresh" 1056964608 0
+selection 1 159 "Curl Noise" | 202 "Scale" 1098907648 0 | 241 "Evolution" 1036831949 0 | 253 "Detail" 1077936128 0 | 264 "Strength" 1098907648 0
+selection 1 9 "Delay" | 168 "Length" 1106247680 0
+selection 1 171 "Differential Drift" | 191 "Predictor Gain" 1056964608 0 | 223 "Reset Spacing" 1098907648 0 | 242 "Scan Order" 0 3 "Rows" 0 "Columns" 1065353216 "Serpentine" 1073741824
+selection 1 121 "Dipole" | 236 "Angle" 0 0 | 239 "Pole Separation" 1112014848 0 | 264 "Strength" 1098907648 0 | 268 "Falloff" 1069547520 0
+selection 1 37 "Displace X" | 176 "Amount" 1120403456 0 | 240 "Direction" 1065353216 2 "Right" 0 "Left" 1065353216
+selection 1 44 "Displace X Progressive" | 178 "Amount" 1084227584 0
+selection 1 38 "Displace Y" | 176 "Amount" 1120403456 0 | 240 "Direction" 1065353216 2 "Up" 0 "Down" 1065353216
+selection 1 45 "Displace Y Progressive" | 178 "Amount" 1084227584 0
+selection 1 153 "Divergence Shape" | 183 "Compression" 1073741824 0 | 202 "Limit" 1107296256 0 | 208 "Radius" 1073741824 0 | 212 "Expansion" 1073741824 0
+selection 1 107 "Dominant Heading" | 184 "Heading Bins" 1098907648 0 | 213 "Min Speed" 1065353216 0 | 245 "Temporal Smooth" 1116471296 0
+selection 1 20 "Fall Down"
+selection 1 19 "Fall Up"
+selection 1 131 "Fault Lines" | 187 "Line Count" 1086324736 0 | 236 "Angle" 0 0 | 264 "Slip" 1098907648 0 | 269 "Seam Width" 1082130432 0
+selection 1 136 "Field Scroll" | 183 "Scroll X" 1048576000 0 | 212 "Scroll Y" 0 0 | 240 "Interp" 1065353216 2 "Nearest" 0 "Linear" 1065353216 | 242 "Address Mode" 0 3 "Wrap" 0 "Clamp" 1065353216 "Mirror" 1073741824
+selection 1 225 "Flow Decompose" | 174 "Rotation Gain" 1120403456 0 | 210 "Global Gain" 1120403456 0 | 211 "Expansion Gain" 0 0 | 242 "Solver Quality" 1065353216 3 "Low" 0 "Medium" 1065353216 "High" 1073741824
+selection 1 200 "Global Motion Reject" | 228 "Robustness" 1117126656 0 | 230 "Global Reject" 1120403456 0 | 241 "Local Gain" 1065353216 0
+selection 1 35 "Gravity"
+selection 1 40 "Gravity Invert"
+selection 1 173 "Gray-Code Motion" | 204 "Bit Width" 1086324736 0 | 235 "Code Mode" 0 2 "Encode" 0 "Decode" 1065353216 | 251 "Scale" 1065353216 0
+selection 1 198 "Heading Archive" | 194 "Mag Age" 0 0 | 201 "Dir Age" 1098907648 0
+selection 1 108 "Heading Gate" | 214 "Angular Width" 1119092736 0 | 236 "Heading" 0 0 | 246 "Strength" 1120403456 0
+selection 1 139 "Heading Transplant" | 197 "Heading Donor" 1103626240 0 | 232 "Speed Donor" 3251109888 0
+selection 1 41 "Invert"
+selection 1 180 "Jerk Bursts" | 200 "Burst Hold" 1082130432 0 | 231 "Thresh" 1086324736 0 | 233 "Strength" 1073741824 0
+selection 1 204 "Kinetic Motion Memory" | 209 "Persistence" 1119617024 0 | 233 "Gain" 1073741824 0 | 241 "Sensitivity" 1065353216 0
+selection 1 157 "Local Motion Contrast" | 187 "Radius" 1082130432 0 | 218 "Contrast" 1073741824 0 | 230 "Base Motion" 1120403456 0
+selection 1 17 "Mirror X"
+selection 1 18 "Mirror Y"
+selection 1 205 "Motion Centroid Pull" | 226 "Radius" 1116471296 0 | 229 "Follow" 1101004800 0 | 242 "Pull/Orbit" 0 3 "Pull" 0 "Orbit" 1065353216 "Push" 1073741824 | 271 "Strength" 1086324736 0
+selection 1 101 "Motion Compass" | 179 "Directions" 1090519040 0 | 236 "Angle Offset" 0 0
+selection 1 151 "Motion Contour" | 235 "Direction" 0 2 "Normal" 0 "Tangent" 1065353216 | 242 "Contour Source" 0 3 "Speed" 0 "Direction" 1065353216 "Vector Difference" 1073741824 | 254 "Width" 1065353216 0 | 264 "Strength" 1098907648 0
+selection 1 188 "Motion Echo Multi-Tap" | 200 "Tap Spacing" 1082130432 0 | 228 "Decay" 1116471296 0 | 254 "Tap Count" 1082130432 0
+selection 1 202 "Motion Entropy" | 208 "Neighborhood" 1082130432 0 | 229 "Diversity Thresh" 1108082688 0 | 262 "Strength" 1073741824 0
+selection 1 156 "Motion Erode" | 208 "Radius" 1073741824 0 | 231 "Thresh" 1082130432 0 | 243 "Softness" 1073741824 0
+selection 1 185 "Motion Hysteresis" | 213 "Off Thresh" 1077936128 0 | 231 "On Thresh" 1090519040 0 | 233 "Active Gain" 1073741824 0 | 242 "Inactive Mode" 0 3 "Pass Through" 0 "Stop" 1065353216 "Hold" 1073741824
+selection 1 206 "Motion Islands" | 193 "Similarity" 1082130432 0 | 207 "Region Trans" 0 4 "Rotate" 0 "Invert Alternate" 1065353216 "Pulse" 1073741824 "Mean Flow" 1077936128 | 227 "Min Region" 1082130432 0
+selection 1 144 "Motion Kaleidoscope" | 179 "Segments" 1090519040 0 | 197 "Center X" 0 0 | 232 "Center Y" 0 0 | 236 "Rotation" 0 0
+selection 1 143 "Motion Magnifier" | 197 "Center X" 0 0 | 232 "Center Y" 0 0 | 242 "Mag Mode" 0 3 "Preserve" 0 "Scale" 1065353216 "Inverse Scale" 1073741824 | 251 "Field Scale" 1073741824 0
+selection 1 181 "Motion Peak Memory" | 187 "Peak Window" 1098907648 0 | 230 "Decay" 1120010240 0 | 235 "Dir Mode" 0 2 "Peak Heading" 0 "Live Heading" 1065353216
+selection 1 203 "Motion Onset Burst" | 198 "Burst Len" 1086324736 0 | 233 "Onset Sens" 1073741824 0 | 263 "Cooldown" 1099956224 0 | 270 "Boost" 1077936128 0
+selection 1 208 "Motion Palette" | 185 "Palette Size" 1084227584 0 | 229 "Learn Speed" 1092616192 0 | 242 "Assign" 0 3 "Nearest Vector" 0 "Nearest Heading" 1065353216 "Nearest Speed" 1073741824
+selection 1 209 "Motion Ranked" | 229 "Fraction" 1103626240 0 | 233 "Gain" 1073741824 0 | 235 "Fast/Slow" 0 2 "Fast" 0 "Slow" 1065353216 | 260 "Turn" 1106247680 0
+selection 1 184 "Motion Ratchet" | 182 "Step Angle" 1106247680 0 | 229 "Release" 1084227584 0 | 235 "Turn Dir" 0 2 "Clockwise" 0 "Counterclockwise" 1065353216
+selection 1 140 "Motion Relay" | 195 "Cell Size" 1090519040 0 | 207 "Relay Dir" 0 4 "Right" 0 "Left" 1065353216 "Down" 1073741824 "Up" 1077936128 | 209 "Retention" 1118437376 0
+selection 1 187 "Motion Sequencer" | 198 "Step Len" 1082130432 0 | 207 "Pattern" 0 4 "Live Hold Invert Boost" 0 "Pulse" 1065353216 "Palindrome" 1073741824 "Stutter" 1077936128 | 238 "Phase" 0 0
+selection 1 141 "Motion Sort" | 187 "Region Size" 1090519040 0 | 207 "Sort Key" 0 4 "Speed" 0 "Heading" 1065353216 "X" 1073741824 "Y" 1077936128
+selection 1 155 "Motion Spread" | 208 "Radius" 1073741824 0 | 229 "Decay" 1092616192 0 | 230 "Spread Amt" 1120403456 0 | 254 "Iters" 1065353216 0
+selection 1 178 "Motion Spring" | 229 "Damping" 1101004800 0 | 234 "Stiffness" 1103626240 0
+selection 1 191 "Motion Tape Flutter" | 194 "Base Delay" 1092616192 0 | 225 "Flutter" 1077936128 0 | 259 "Flutter Rate" 1028443341 0
+selection 1 142 "Motion Weave" | 195 "Weave Size" 1090519040 0 | 197 "Donor Offset" 1103626240 0 | 242 "Pattern" 0 3 "Checker" 0 "Rows" 1065353216 "Columns" 1073741824
+selection 1 122 "Orbit Attractor" | 197 "Center X" 0 0 | 231 "Capture Str" 1098907648 0 | 232 "Center Y" 0 0 | 239 "Orbit Radius" 1106247680 0 | 267 "Orbit Speed" 1094713344 0
+selection 1 207 "Pan to Spin" | 215 "Output Force" 0 3 "Spin" 0 "Expand" 1065353216 "Contract" 1073741824 | 229 "Response" 1101004800 0 | 241 "Sens" 1065353216 0 | 242 "Input Axis" 0 3 "Horizontal" 0 "Vertical" 1065353216 "Magnitude" 1073741824
+selection 1 146 "Polar Field Remap" | 197 "Center X" 0 0 | 208 "Angular Repeats" 1073741824 0 | 232 "Center Y" 0 0 | 251 "Radial Scale" 1065353216 0
+selection 1 177 "Polar Misread" | 224 "Angle Scale" 1065353216 0 | 242 "Interpretation" 0 3 "XY as Polar" 0 "Polar as XY" 1065353216 "Swapped Polar" 1073741824 | 258 "Radius Scale" 1065353216 0
+selection 1 105 "Radial" | 197 "Center X" 0 0 | 232 "Center Y" 0 0 | 235 "Project Mode" 0 2 "Radial" 0 "Tangent" 1065353216
+selection 1 21 "Random" | 229 "Amount" 1101004800 0
+selection 1 14 "Random Fastest" | 209 "Amount" 1119092736 0
+selection 1 50 "Random X" | 175 "Amount" 1112014848 0
+selection 1 51 "Random Y" | 175 "Amount" 1112014848 0
+selection 1 148 "Recursive Motion Tiles" | 217 "Tile Scale" 1073741824 0 | 234 "Level Balance" 1112014848 0 | 253 "Depth" 1077936128 0
+selection 1 22 "Reverse"
+selection 1 23 "Ring Buffer" | 234 "Feedback" 1112014848 0 | 237 "Length" 1092616192 0
+selection 1 24 "Rotate 180"
+selection 1 25 "Rotate 180 Negative"
+selection 1 194 "Scan Delay" | 201 "Delay Span" 1103101952 0 | 229 "Scan Offset" 0 0 | 242 "Axis" 0 3 "Horizontal" 0 "Vertical" 1065353216 "Diagonal" 1073741824
+selection 1 3 "Shake 1" | 198 "Length" 1101004800 0
+selection 1 4 "Shake 2" | 198 "Length" 1101004800 0
+selection 1 5 "Shake 3"
+selection 1 33 "Shear" | 210 "Amount" 1112014848 0
+selection 1 170 "Sign Fault Map" | 195 "Patch Size" 1090519040 0 | 234 "Fault Density" 1112014848 0 | 265 "Renewal" 1106247680 0
+selection 1 56 "Slice Hori-Bottom" | 175 "Amount" 1112014848 0
+selection 1 55 "Slice Hori-Top" | 175 "Amount" 1112014848 0
+selection 1 57 "Slice Vert-Left" | 175 "Amount" 1112014848 0
+selection 1 58 "Slice Vert-Right" | 175 "Amount" 1112014848 0
+selection 1 149 "Spatial Smear" | 187 "Radius" 1082130432 0 | 234 "Anisotropy" 1112014848 0 | 236 "Direction" 0 0
+selection 1 71 "Speed Blur Fastest" | 203 "Length" 1101004800 0 | 228 "Percent" 1117126656 0
+selection 1 72 "Speed Blur Slowest" | 203 "Length" 1101004800 0 | 230 "Percent" 1120272384 0
+selection 1 112 "Speed Constant" | 186 "Target Speed" 1098907648 0 | 243 "Min Input" 1056964608 0
+selection 1 113 "Speed Fold" | 199 "Period" 1098907648 0 | 206 "Depth" 1107296256 0 | 229 "Phase" 0 0
+selection 1 111 "Speed Inversion" | 202 "Speed Ceiling" 1107296256 0 | 243 "Min Input" 1056964608 0 | 244 "Curve" 1065353216 0
+selection 1 11 "Speed Multiply" | 171 "Amount" 1073741824 0
+selection 1 73 "Speed Multiply Fastest" | 170 "Amount" 1092616192 0 | 228 "Percent" 1117126656 0
+selection 1 74 "Speed Multiply Slowest" | 170 "Amount" 1092616192 0 | 230 "Percent" 1120272384 0
+selection 1 109 "Speed Palette" | 185 "Levels" 1084227584 0 | 202 "Max Speed" 1107296256 0 | 242 "Distribution" 0 3 "Linear" 0 "Squared" 1065353216 "Square Root" 1073741824
+selection 1 116 "Speed Rank Remap" | 206 "Output Speed" 1107296256 0 | 244 "Rank Curve" 1065353216 0 | 247 "Histogram" 1116471296 0
+selection 1 106 "Speed Turn" | 181 "Turn Amt" 1127481344 0 | 199 "Speed Range" 1107296256 0 | 244 "Curve" 1065353216 0
+selection 1 115 "Speed Window" | 186 "Min Speed" 1082130432 0 | 206 "Max Speed" 1103101952 0 | 231 "Softness" 1082130432 0 | 266 "Gain" 1128792064 0
+selection 1 118 "Spiral Drain" | 197 "Center X" 0 0 | 232 "Center Y" 0 0 | 239 "Radius" 1114636288 0 | 264 "Pull" 1098907648 0 | 267 "Spin" 1094713344 0
+selection 1 27 "Split Phase" | 203 "Length" 1101004800 0
+selection 1 193 "Staggered Hold" | 187 "Cell Size" 1090519040 0 | 200 "Hold" 1090519040 0 | 230 "Phase Spread" 1120403456 0
+selection 1 59 "Stop"
+selection 1 60 "Stop X"
+selection 1 63 "Stop Y"
+selection 1 2 "Stretch Vert"
+selection 1 127 "Stripe Conveyor" | 195 "Band Width" 1090519040 0 | 230 "Alternation" 1120403456 0 | 236 "Angle" 0 0 | 264 "Speed" 1098907648 0
+selection 1 167 "Stuck Bit Patches" | 195 "Cell Size" 1090519040 0 | 205 "Fault Bit" 1082130432 0 | 229 "Fault Density" 1103626240 0
+selection 1 64 "Swap"
+selection 1 189 "Temporal Comb" | 194 "Delay" 1090519040 0 | 235 "Polarity" 0 2 "Add" 0 "Subtract" 1065353216
+selection 1 196 "Temporal Quilt" | 187 "Cell Size" 1090519040 0 | 201 "Age Spread" 1103101952 0 | 237 "Change Rate" 1094713344 0
+selection 1 130 "Tile Spin" | 195 "Tile Size" 1090519040 0 | 229 "Edge Fade" 1103626240 0 | 242 "Spin Pattern" 0 3 "Alternating" 0 "Clockwise" 1065353216 "Counterclockwise" 1073741824 | 264 "Spin" 1098907648 0
+selection 1 199 "Transforming Echo" | 200 "Delay" 1086324736 0 | 228 "Fdbk" 1115815936 0 | 260 "Echo Turn" 1101004800 0 | 261 "Echo Scale" 1065772646 0
+selection 1 162 "Traveling Ripple" | 202 "Wavelength" 1098907648 0 | 212 "Travel Speed" 1056964608 0 | 235 "Wave Mode" 0 2 "Planar" 0 "Radial" 1065353216 | 236 "Dir" 0 0 | 264 "Strength" 1098907648 0
+selection 1 124 "Tunnel Bands" | 197 "Center X" 0 0 | 232 "Center Y" 0 0 | 236 "Phase" 0 0 | 248 "Ring Spacing" 1101004800 0 | 264 "Strength" 1098907648 0
+selection 1 67 "Twitch" | 177 "Amount" 1073741824 0
+selection 1 174 "Vector Bit Planes" | 272 "Bit Action" 0 2 "Remove" 0 "Keep" 1065353216 | 273 "Low Bit" 0 0 | 274 "High Bit" 1073741824 0
+selection 1 176 "Vector Hash Remap" | 192 "Input Quant" 1082130432 0 | 206 "Output Range" 1107296256 0 | 257 "Variation" 1065353216 0
+selection 1 150 "Vector Median" | 189 "Radius" 1065353216 0 | 235 "Median Mode" 0 2 "Vector" 0 "Components" 1065353216
+selection 1 102 "Vector Rotate" | 180 "Angle" 1119092736 0
+selection 1 169 "Vector Wrap" | 202 "Wrap Width" 1098907648 0 | 242 "Axis Mode" 0 3 "Both" 0 "X" 1065353216 "Y" 1073741824 | 267 "Offset" 0 0
+selection 1 165 "Vector XOR" | 205 "Bit Pos" 1077936128 0 | 221 "Bit Mask" 1065353216 0
+selection 1 210 "Viscous Flow" | 228 "Viscosity" 1115815936 0 | 229 "Source Feed" 1103626240 0 | 234 "Damping" 1084227584 0 | 254 "Iters" 1077936128 0
+selection 1 117 "Vortex" | 197 "Center X" 0 0 | 232 "Center Y" 0 0 | 239 "Radius" 1106247680 0 | 244 "Falloff" 1069547520 0 | 264 "Spin" 1098907648 0
+selection 1 119 "Vortex Lattice" | 195 "Vortex Count" 1094713344 0 | 216 "Spacing" 1103626240 0 | 239 "Radius" 1103626240 0 | 242 "Spin Pattern" 0 3 "Alternating" 0 "Clockwise" 1065353216 "Counterclockwise" 1073741824
+selection 1 68 "Wave 1"
+selection 1 69 "Wave 2"
+selection 1 8 "Wave 3"
+selection 1 7 "Wave 4"
+selection 1 163 "Wave Interference" | 204 "Wave Count" 1077936128 0 | 220 "Angle Spread" 1119092736 0 | 255 "Freq Ratio" 1069547520 0 | 264 "Strength" 1098907648 0
+selection 1 15 "Zero Max" | 229 "Limit" 1101004800 0
+selection 1 16 "Zero Min" | 229 "Limit" 1101004800 0
+selection 1 30 "Zoom" | 173 "Amount" 1120403456 0
+selection 1 13 "Zoom Hori" | 172 "Amount" 3240099840 0
+selection 1 47 "Zoom Progressive"
+selection 1 31 "Zoom Slice Hori" | 173 "Amount" 1120403456 0
+selection 1 29 "Zoom Vert" | 172 "Amount" 3240099840 0
+selection 2 0 "Off"
+selection 2 179 "Acceleration Punch" | 341 "Decay" 1117126656 0 | 346 "Punch" 1073741824 0 | 354 "Sensitivity" 1065353216 0
+selection 2 132 "Adaptive Motion Tiles" | 308 "Max Tile" 1098907648 0 | 321 "Min Tile" 1073741824 0 | 363 "Variance Thresh" 1098907648 0
+selection 2 145 "Address Scramble" | 301 "Address Bits" 1082130432 0 | 343 "Scramble Amt" 1120403456 0 | 365 "Tile Limit" 1107296256 0
+selection 2 211 "Advected Motion Memory" | 309 "Transport" 1065353216 0 | 342 "Input Mix" 1101004800 0 | 343 "Decay" 1119748096 0
+selection 2 103 "Angle Fold" | 295 "Fold Angle" 1110704128 0 | 349 "Axis" 0 0
+selection 2 104 "Angle Multiply" | 296 "Angle Mult" 1073741824 0 | 349 "Offset" 0 0
+selection 2 1 "Average" | 282 "Amount" 1114636288 0
+selection 2 175 "Axis Cross Modulation" | 309 "X-to-Y" 1065353216 0 | 335 "Y-to-X" 1065353216 0 | 369 "Freq" 1048576000 0
+selection 2 190 "Axis Desync" | 307 "X Delay" 1082130432 0 | 314 "Y Delay" 1094713344 0
+selection 2 161 "Band Noise" | 308 "Band Width" 1090519040 0 | 347 "Evolution" 1112014848 0 | 348 "Axis" 0 2 "Horizontal" 0 "Vertical" 1065353216 | 377 "Amount" 1098907648 0 | 378 "Hold" 1092616192 0
+selection 2 172 "Bit Memory" | 334 "Bit Mask" 1097859072 0 | 341 "Memory" 1117126656 0 | 378 "Refresh" 1106247680 0
+selection 2 166 "Bit Permutation" | 317 "Bit Range" 1086324736 0 | 320 "Bit Order" 0 4 "Reverse" 0 "Rotate Left" 1065353216 "Rotate Right" 1073741824 "Adjacent Swap" 1077936128
+selection 2 168 "Carry Bleed" | 303 "Carry Thresh" 1090519040 0 | 309 "Axis Coupling" 1065353216 0
+selection 2 160 "Cell Boundary Flow" | 308 "Cell Scale" 1094713344 0 | 332 "Border Width" 1073741824 0 | 354 "Cell Drift" 1045220557 0 | 377 "Flow Speed" 1098907648 0
+selection 2 126 "Checker Counterflow" | 308 "Tile Size" 1090519040 0 | 320 "Counterflow" 0 4 "Invert" 0 "Flip X" 1065353216 "Flip Y" 1073741824 "Quarter Turn" 1077936128 | 362 "Offset" 0 0
+selection 2 154 "Coherent Motion" | 300 "Radius" 1077936128 0 | 347 "Cohe Thresh" 1112014848 0 | 348 "Invert" 0 2 "Off" 0 "On" 1065353216
+selection 2 158 "Coherent Noise" | 315 "Scale" 1098907648 0 | 354 "Evolution" 1036831949 0 | 366 "Octaves" 1077936128 0 | 377 "Strength" 1098907648 0
+selection 2 152 "Curl Boost" | 296 "Curl Amt" 1073741824 0 | 321 "Radius" 1073741824 0 | 356 "Thresh" 1056964608 0
+selection 2 159 "Curl Noise" | 315 "Scale" 1098907648 0 | 354 "Evolution" 1036831949 0 | 366 "Detail" 1077936128 0 | 377 "Strength" 1098907648 0
+selection 2 9 "Delay" | 281 "Length" 1106247680 0
+selection 2 171 "Differential Drift" | 304 "Predictor Gain" 1056964608 0 | 336 "Reset Spacing" 1098907648 0 | 355 "Scan Order" 0 3 "Rows" 0 "Columns" 1065353216 "Serpentine" 1073741824
+selection 2 121 "Dipole" | 349 "Angle" 0 0 | 352 "Pole Separation" 1112014848 0 | 377 "Strength" 1098907648 0 | 381 "Falloff" 1069547520 0
+selection 2 37 "Displace X" | 289 "Amount" 1120403456 0 | 353 "Direction" 1065353216 2 "Right" 0 "Left" 1065353216
+selection 2 44 "Displace X Progressive" | 291 "Amount" 1084227584 0
+selection 2 38 "Displace Y" | 289 "Amount" 1120403456 0 | 353 "Direction" 1065353216 2 "Up" 0 "Down" 1065353216
+selection 2 45 "Displace Y Progressive" | 291 "Amount" 1084227584 0
+selection 2 153 "Divergence Shape" | 296 "Compression" 1073741824 0 | 315 "Limit" 1107296256 0 | 321 "Radius" 1073741824 0 | 325 "Expansion" 1073741824 0
+selection 2 107 "Dominant Heading" | 297 "Heading Bins" 1098907648 0 | 326 "Min Speed" 1065353216 0 | 358 "Temporal Smooth" 1116471296 0
+selection 2 20 "Fall Down"
+selection 2 19 "Fall Up"
+selection 2 131 "Fault Lines" | 300 "Line Count" 1086324736 0 | 349 "Angle" 0 0 | 377 "Slip" 1098907648 0 | 382 "Seam Width" 1082130432 0
+selection 2 136 "Field Scroll" | 296 "Scroll X" 1048576000 0 | 325 "Scroll Y" 0 0 | 353 "Interp" 1065353216 2 "Nearest" 0 "Linear" 1065353216 | 355 "Address Mode" 0 3 "Wrap" 0 "Clamp" 1065353216 "Mirror" 1073741824
+selection 2 225 "Flow Decompose" | 287 "Rotation Gain" 1120403456 0 | 323 "Global Gain" 1120403456 0 | 324 "Expansion Gain" 0 0 | 355 "Solver Quality" 1065353216 3 "Low" 0 "Medium" 1065353216 "High" 1073741824
+selection 2 200 "Global Motion Reject" | 341 "Robustness" 1117126656 0 | 343 "Global Reject" 1120403456 0 | 354 "Local Gain" 1065353216 0
+selection 2 35 "Gravity"
+selection 2 40 "Gravity Invert"
+selection 2 173 "Gray-Code Motion" | 317 "Bit Width" 1086324736 0 | 348 "Code Mode" 0 2 "Encode" 0 "Decode" 1065353216 | 364 "Scale" 1065353216 0
+selection 2 198 "Heading Archive" | 307 "Mag Age" 0 0 | 314 "Dir Age" 1098907648 0
+selection 2 108 "Heading Gate" | 327 "Angular Width" 1119092736 0 | 349 "Heading" 0 0 | 359 "Strength" 1120403456 0
+selection 2 139 "Heading Transplant" | 310 "Heading Donor" 1103626240 0 | 345 "Speed Donor" 3251109888 0
+selection 2 41 "Invert"
+selection 2 180 "Jerk Bursts" | 313 "Burst Hold" 1082130432 0 | 344 "Thresh" 1086324736 0 | 346 "Strength" 1073741824 0
+selection 2 204 "Kinetic Motion Memory" | 322 "Persistence" 1119617024 0 | 346 "Gain" 1073741824 0 | 354 "Sensitivity" 1065353216 0
+selection 2 157 "Local Motion Contrast" | 300 "Radius" 1082130432 0 | 331 "Contrast" 1073741824 0 | 343 "Base Motion" 1120403456 0
+selection 2 17 "Mirror X"
+selection 2 18 "Mirror Y"
+selection 2 205 "Motion Centroid Pull" | 339 "Radius" 1116471296 0 | 342 "Follow" 1101004800 0 | 355 "Pull/Orbit" 0 3 "Pull" 0 "Orbit" 1065353216 "Push" 1073741824 | 384 "Strength" 1086324736 0
+selection 2 101 "Motion Compass" | 292 "Directions" 1090519040 0 | 349 "Angle Offset" 0 0
+selection 2 151 "Motion Contour" | 348 "Direction" 0 2 "Normal" 0 "Tangent" 1065353216 | 355 "Contour Source" 0 3 "Speed" 0 "Direction" 1065353216 "Vector Difference" 1073741824 | 367 "Width" 1065353216 0 | 377 "Strength" 1098907648 0
+selection 2 188 "Motion Echo Multi-Tap" | 313 "Tap Spacing" 1082130432 0 | 341 "Decay" 1116471296 0 | 367 "Tap Count" 1082130432 0
+selection 2 202 "Motion Entropy" | 321 "Neighborhood" 1082130432 0 | 342 "Diversity Thresh" 1108082688 0 | 375 "Strength" 1073741824 0
+selection 2 156 "Motion Erode" | 321 "Radius" 1073741824 0 | 344 "Thresh" 1082130432 0 | 356 "Softness" 1073741824 0
+selection 2 185 "Motion Hysteresis" | 326 "Off Thresh" 1077936128 0 | 344 "On Thresh" 1090519040 0 | 346 "Active Gain" 1073741824 0 | 355 "Inactive Mode" 0 3 "Pass Through" 0 "Stop" 1065353216 "Hold" 1073741824
+selection 2 206 "Motion Islands" | 306 "Similarity" 1082130432 0 | 320 "Region Trans" 0 4 "Rotate" 0 "Invert Alternate" 1065353216 "Pulse" 1073741824 "Mean Flow" 1077936128 | 340 "Min Region" 1082130432 0
+selection 2 144 "Motion Kaleidoscope" | 292 "Segments" 1090519040 0 | 310 "Center X" 0 0 | 345 "Center Y" 0 0 | 349 "Rotation" 0 0
+selection 2 143 "Motion Magnifier" | 310 "Center X" 0 0 | 345 "Center Y" 0 0 | 355 "Mag Mode" 0 3 "Preserve" 0 "Scale" 1065353216 "Inverse Scale" 1073741824 | 364 "Field Scale" 1073741824 0
+selection 2 181 "Motion Peak Memory" | 300 "Peak Window" 1098907648 0 | 343 "Decay" 1120010240 0 | 348 "Dir Mode" 0 2 "Peak Heading" 0 "Live Heading" 1065353216
+selection 2 203 "Motion Onset Burst" | 311 "Burst Len" 1086324736 0 | 346 "Onset Sens" 1073741824 0 | 376 "Cooldown" 1099956224 0 | 383 "Boost" 1077936128 0
+selection 2 208 "Motion Palette" | 298 "Palette Size" 1084227584 0 | 342 "Learn Speed" 1092616192 0 | 355 "Assign" 0 3 "Nearest Vector" 0 "Nearest Heading" 1065353216 "Nearest Speed" 1073741824
+selection 2 209 "Motion Ranked" | 342 "Fraction" 1103626240 0 | 346 "Gain" 1073741824 0 | 348 "Fast/Slow" 0 2 "Fast" 0 "Slow" 1065353216 | 373 "Turn" 1106247680 0
+selection 2 184 "Motion Ratchet" | 295 "Step Angle" 1106247680 0 | 342 "Release" 1084227584 0 | 348 "Turn Dir" 0 2 "Clockwise" 0 "Counterclockwise" 1065353216
+selection 2 140 "Motion Relay" | 308 "Cell Size" 1090519040 0 | 320 "Relay Dir" 0 4 "Right" 0 "Left" 1065353216 "Down" 1073741824 "Up" 1077936128 | 322 "Retention" 1118437376 0
+selection 2 187 "Motion Sequencer" | 311 "Step Len" 1082130432 0 | 320 "Pattern" 0 4 "Live Hold Invert Boost" 0 "Pulse" 1065353216 "Palindrome" 1073741824 "Stutter" 1077936128 | 351 "Phase" 0 0
+selection 2 141 "Motion Sort" | 300 "Region Size" 1090519040 0 | 320 "Sort Key" 0 4 "Speed" 0 "Heading" 1065353216 "X" 1073741824 "Y" 1077936128
+selection 2 155 "Motion Spread" | 321 "Radius" 1073741824 0 | 342 "Decay" 1092616192 0 | 343 "Spread Amt" 1120403456 0 | 367 "Iters" 1065353216 0
+selection 2 178 "Motion Spring" | 342 "Damping" 1101004800 0 | 347 "Stiffness" 1103626240 0
+selection 2 191 "Motion Tape Flutter" | 307 "Base Delay" 1092616192 0 | 338 "Flutter" 1077936128 0 | 372 "Flutter Rate" 1028443341 0
+selection 2 142 "Motion Weave" | 308 "Weave Size" 1090519040 0 | 310 "Donor Offset" 1103626240 0 | 355 "Pattern" 0 3 "Checker" 0 "Rows" 1065353216 "Columns" 1073741824
+selection 2 122 "Orbit Attractor" | 310 "Center X" 0 0 | 344 "Capture Str" 1098907648 0 | 345 "Center Y" 0 0 | 352 "Orbit Radius" 1106247680 0 | 380 "Orbit Speed" 1094713344 0
+selection 2 207 "Pan to Spin" | 328 "Output Force" 0 3 "Spin" 0 "Expand" 1065353216 "Contract" 1073741824 | 342 "Response" 1101004800 0 | 354 "Sens" 1065353216 0 | 355 "Input Axis" 0 3 "Horizontal" 0 "Vertical" 1065353216 "Magnitude" 1073741824
+selection 2 146 "Polar Field Remap" | 310 "Center X" 0 0 | 321 "Angular Repeats" 1073741824 0 | 345 "Center Y" 0 0 | 364 "Radial Scale" 1065353216 0
+selection 2 177 "Polar Misread" | 337 "Angle Scale" 1065353216 0 | 355 "Interpretation" 0 3 "XY as Polar" 0 "Polar as XY" 1065353216 "Swapped Polar" 1073741824 | 371 "Radius Scale" 1065353216 0
+selection 2 105 "Radial" | 310 "Center X" 0 0 | 345 "Center Y" 0 0 | 348 "Project Mode" 0 2 "Radial" 0 "Tangent" 1065353216
+selection 2 21 "Random" | 342 "Amount" 1101004800 0
+selection 2 14 "Random Fastest" | 322 "Amount" 1119092736 0
+selection 2 50 "Random X" | 288 "Amount" 1112014848 0
+selection 2 51 "Random Y" | 288 "Amount" 1112014848 0
+selection 2 148 "Recursive Motion Tiles" | 330 "Tile Scale" 1073741824 0 | 347 "Level Balance" 1112014848 0 | 366 "Depth" 1077936128 0
+selection 2 22 "Reverse"
+selection 2 23 "Ring Buffer" | 347 "Feedback" 1112014848 0 | 350 "Length" 1092616192 0
+selection 2 24 "Rotate 180"
+selection 2 25 "Rotate 180 Negative"
+selection 2 194 "Scan Delay" | 314 "Delay Span" 1103101952 0 | 342 "Scan Offset" 0 0 | 355 "Axis" 0 3 "Horizontal" 0 "Vertical" 1065353216 "Diagonal" 1073741824
+selection 2 3 "Shake 1" | 311 "Length" 1101004800 0
+selection 2 4 "Shake 2" | 311 "Length" 1101004800 0
+selection 2 5 "Shake 3"
+selection 2 33 "Shear" | 323 "Amount" 1112014848 0
+selection 2 170 "Sign Fault Map" | 308 "Patch Size" 1090519040 0 | 347 "Fault Density" 1112014848 0 | 378 "Renewal" 1106247680 0
+selection 2 56 "Slice Hori-Bottom" | 288 "Amount" 1112014848 0
+selection 2 55 "Slice Hori-Top" | 288 "Amount" 1112014848 0
+selection 2 57 "Slice Vert-Left" | 288 "Amount" 1112014848 0
+selection 2 58 "Slice Vert-Right" | 288 "Amount" 1112014848 0
+selection 2 149 "Spatial Smear" | 300 "Radius" 1082130432 0 | 347 "Anisotropy" 1112014848 0 | 349 "Direction" 0 0
+selection 2 71 "Speed Blur Fastest" | 316 "Length" 1101004800 0 | 341 "Percent" 1117126656 0
+selection 2 72 "Speed Blur Slowest" | 316 "Length" 1101004800 0 | 343 "Percent" 1120272384 0
+selection 2 112 "Speed Constant" | 299 "Target Speed" 1098907648 0 | 356 "Min Input" 1056964608 0
+selection 2 113 "Speed Fold" | 312 "Period" 1098907648 0 | 319 "Depth" 1107296256 0 | 342 "Phase" 0 0
+selection 2 111 "Speed Inversion" | 315 "Speed Ceiling" 1107296256 0 | 356 "Min Input" 1056964608 0 | 357 "Curve" 1065353216 0
+selection 2 11 "Speed Multiply" | 284 "Amount" 1073741824 0
+selection 2 73 "Speed Multiply Fastest" | 283 "Amount" 1092616192 0 | 341 "Percent" 1117126656 0
+selection 2 74 "Speed Multiply Slowest" | 283 "Amount" 1092616192 0 | 343 "Percent" 1120272384 0
+selection 2 109 "Speed Palette" | 298 "Levels" 1084227584 0 | 315 "Max Speed" 1107296256 0 | 355 "Distribution" 0 3 "Linear" 0 "Squared" 1065353216 "Square Root" 1073741824
+selection 2 116 "Speed Rank Remap" | 319 "Output Speed" 1107296256 0 | 357 "Rank Curve" 1065353216 0 | 360 "Histogram" 1116471296 0
+selection 2 106 "Speed Turn" | 294 "Turn Amt" 1127481344 0 | 312 "Speed Range" 1107296256 0 | 357 "Curve" 1065353216 0
+selection 2 115 "Speed Window" | 299 "Min Speed" 1082130432 0 | 319 "Max Speed" 1103101952 0 | 344 "Softness" 1082130432 0 | 379 "Gain" 1128792064 0
+selection 2 118 "Spiral Drain" | 310 "Center X" 0 0 | 345 "Center Y" 0 0 | 352 "Radius" 1114636288 0 | 377 "Pull" 1098907648 0 | 380 "Spin" 1094713344 0
+selection 2 27 "Split Phase" | 316 "Length" 1101004800 0
+selection 2 193 "Staggered Hold" | 300 "Cell Size" 1090519040 0 | 313 "Hold" 1090519040 0 | 343 "Phase Spread" 1120403456 0
+selection 2 59 "Stop"
+selection 2 60 "Stop X"
+selection 2 63 "Stop Y"
+selection 2 2 "Stretch Vert"
+selection 2 127 "Stripe Conveyor" | 308 "Band Width" 1090519040 0 | 343 "Alternation" 1120403456 0 | 349 "Angle" 0 0 | 377 "Speed" 1098907648 0
+selection 2 167 "Stuck Bit Patches" | 308 "Cell Size" 1090519040 0 | 318 "Fault Bit" 1082130432 0 | 342 "Fault Density" 1103626240 0
+selection 2 64 "Swap"
+selection 2 189 "Temporal Comb" | 307 "Delay" 1090519040 0 | 348 "Polarity" 0 2 "Add" 0 "Subtract" 1065353216
+selection 2 196 "Temporal Quilt" | 300 "Cell Size" 1090519040 0 | 314 "Age Spread" 1103101952 0 | 350 "Change Rate" 1094713344 0
+selection 2 130 "Tile Spin" | 308 "Tile Size" 1090519040 0 | 342 "Edge Fade" 1103626240 0 | 355 "Spin Pattern" 0 3 "Alternating" 0 "Clockwise" 1065353216 "Counterclockwise" 1073741824 | 377 "Spin" 1098907648 0
+selection 2 199 "Transforming Echo" | 313 "Delay" 1086324736 0 | 341 "Fdbk" 1115815936 0 | 373 "Echo Turn" 1101004800 0 | 374 "Echo Scale" 1065772646 0
+selection 2 162 "Traveling Ripple" | 315 "Wavelength" 1098907648 0 | 325 "Travel Speed" 1056964608 0 | 348 "Wave Mode" 0 2 "Planar" 0 "Radial" 1065353216 | 349 "Dir" 0 0 | 377 "Strength" 1098907648 0
+selection 2 124 "Tunnel Bands" | 310 "Center X" 0 0 | 345 "Center Y" 0 0 | 349 "Phase" 0 0 | 361 "Ring Spacing" 1101004800 0 | 377 "Strength" 1098907648 0
+selection 2 67 "Twitch" | 290 "Amount" 1073741824 0
+selection 2 174 "Vector Bit Planes" | 385 "Bit Action" 0 2 "Remove" 0 "Keep" 1065353216 | 386 "Low Bit" 0 0 | 387 "High Bit" 1073741824 0
+selection 2 176 "Vector Hash Remap" | 305 "Input Quant" 1082130432 0 | 319 "Output Range" 1107296256 0 | 370 "Variation" 1065353216 0
+selection 2 150 "Vector Median" | 302 "Radius" 1065353216 0 | 348 "Median Mode" 0 2 "Vector" 0 "Components" 1065353216
+selection 2 102 "Vector Rotate" | 293 "Angle" 1119092736 0
+selection 2 169 "Vector Wrap" | 315 "Wrap Width" 1098907648 0 | 355 "Axis Mode" 0 3 "Both" 0 "X" 1065353216 "Y" 1073741824 | 380 "Offset" 0 0
+selection 2 165 "Vector XOR" | 318 "Bit Pos" 1077936128 0 | 334 "Bit Mask" 1065353216 0
+selection 2 210 "Viscous Flow" | 341 "Viscosity" 1115815936 0 | 342 "Source Feed" 1103626240 0 | 347 "Damping" 1084227584 0 | 367 "Iters" 1077936128 0
+selection 2 117 "Vortex" | 310 "Center X" 0 0 | 345 "Center Y" 0 0 | 352 "Radius" 1106247680 0 | 357 "Falloff" 1069547520 0 | 377 "Spin" 1098907648 0
+selection 2 119 "Vortex Lattice" | 308 "Vortex Count" 1094713344 0 | 329 "Spacing" 1103626240 0 | 352 "Radius" 1103626240 0 | 355 "Spin Pattern" 0 3 "Alternating" 0 "Clockwise" 1065353216 "Counterclockwise" 1073741824
+selection 2 68 "Wave 1"
+selection 2 69 "Wave 2"
+selection 2 8 "Wave 3"
+selection 2 7 "Wave 4"
+selection 2 163 "Wave Interference" | 317 "Wave Count" 1077936128 0 | 333 "Angle Spread" 1119092736 0 | 368 "Freq Ratio" 1069547520 0 | 377 "Strength" 1098907648 0
+selection 2 15 "Zero Max" | 342 "Limit" 1101004800 0
+selection 2 16 "Zero Min" | 342 "Limit" 1101004800 0
+selection 2 30 "Zoom" | 286 "Amount" 1120403456 0
+selection 2 13 "Zoom Hori" | 285 "Amount" 3240099840 0
+selection 2 47 "Zoom Progressive"
+selection 2 31 "Zoom Slice Hori" | 286 "Amount" 1120403456 0
+selection 2 29 "Zoom Vert" | 285 "Amount" 3240099840 0

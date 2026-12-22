@@ -1,0 +1,32 @@
+#version 430 core
+layout(local_size_x=64) in;
+layout(std430,binding=0) buffer Field { ivec4 field[]; };
+layout(std430,binding=1) readonly buffer LooperState {
+    ivec4 storage;ivec4 playback;dvec2 clock;
+    uvec4 seenCapturePlayback;uvec4 seenBackgroundBlockedCapture;uvec4 blockedPlaybackReserved;
+    ivec4 command;ivec4 draw;
+};
+layout(std430,binding=2) readonly buffer Captured { uint captured[]; };
+layout(std430,binding=3) readonly buffer Pinned { uint pinned[]; };
+uniform int macroblocks,field_present;
+uniform double donor_mix;
+int blend(int original,int donor){
+    precise double delta=double(donor)-double(original);
+    precise double scaled=delta*donor_mix;
+    precise double value=double(original)+scaled;
+    return int(roundEven(value));
+}
+void main(){
+    uint index=(gl_WorkGroupID.x+gl_WorkGroupID.y*gl_NumWorkGroups.x)*64u+gl_LocalInvocationID.x;
+    if(draw.x==0||field_present==0||index>=uint(macroblocks)*4u)return;
+    // Preserve a synthesized missing vector verbatim, including its y value.
+    // The source-layout flag can remain set after a Mod writes MV_NULL to x.
+    ivec4 value=field[index];if(value.z==0||value.x==int(0x80000000u))return;
+    uint mb=index/4u,part=index%4u;
+    uint address=uint(command.w)*uint(macroblocks)*4u+part*uint(macroblocks)+mb;
+    uint pair_bits=playback.y!=0?pinned[address]:captured[address];
+    int x=bitfieldExtract(int(pair_bits),0,16),y=bitfieldExtract(int(pair_bits),16,16);
+    if(x!=-32768)value.xy=ivec2(blend(value.x,x),blend(value.y,y));
+    if(draw.y!=0)value.xy=clamp(value.xy,ivec2(-4095),ivec2(4095));
+    field[index]=value;
+}

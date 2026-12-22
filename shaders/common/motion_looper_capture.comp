@@ -1,0 +1,33 @@
+#version 430 core
+layout(local_size_x=64) in;
+layout(std430,binding=0) readonly buffer Field { ivec4 field[]; };
+layout(std430,binding=1) buffer LooperState {
+    ivec4 storage;ivec4 playback;dvec2 clock;
+    uvec4 seenCapturePlayback;uvec4 seenBackgroundBlockedCapture;uvec4 blockedPlaybackReserved;
+    ivec4 command;ivec4 draw;
+};
+layout(std430,binding=2) buffer Captured { uint captured[]; };
+layout(std430,binding=3) writeonly buffer Pinned { uint pinned[]; };
+uniform int mode,macroblocks,field_present;
+void main(){
+    uint index=(gl_WorkGroupID.x+gl_WorkGroupID.y*gl_NumWorkGroups.x)*64u+gl_LocalInvocationID.x;
+    uint words=uint(macroblocks)*4u;
+    if(mode==0){
+        if(command.y<0||index>=uint(command.y)*words)return;
+        pinned[index]=captured[index];return;
+    }
+    if(command.x<0||index>=words)return;
+    uint mb=index%uint(macroblocks),part=index/uint(macroblocks);
+    uint value=0x80008000u;
+    if(field_present!=0){
+        ivec4 v=field[mb*4u+part];
+        // A preceding Mod may synthesize MV_NULL while the original layout
+        // remains valid. Native present() tests x only; an extreme y is data.
+        if(v.z!=0&&v.x!=int(0x80000000u)){
+            ivec2 xy=clamp(v.xy,ivec2(-32767),ivec2(32767));
+            value=(uint(xy.x)&65535u)|((uint(xy.y)&65535u)<<16);
+            atomicOr(command.z,1);
+        }
+    }
+    captured[uint(command.x)*words+index]=value;
+}

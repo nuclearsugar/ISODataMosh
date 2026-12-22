@@ -1,0 +1,65 @@
+{
+  "inputs": {
+    "search": "7852c2fc386641d394f9643a044e27b7f594198258b202f9969c3f1d9bd59922",
+    "generator": "a840c2d26775a025a16953711a81ab09874da1b7bf3b41b862f70b3cc57c6628",
+    "translator": "c2485ba9c55aeb68486d376807460e8a244687f3cb652df93bd5aba77d2ce203",
+    "lowering": {
+      "lower_legacy_numeric.py": "bf4d6fa3d7a655b929808a3af23236f7adbeeb582aae6e11eb7e77e1375027e2",
+      "lower_angle_decisions.py": "2a471a8ff9e7a5367a548ebf4e64b488e89243201e46bb57d75c6a44fbe232bb",
+      "lower_mod_quantization.py": "47743c233d2cfaf7ff59ae874d622f0180113b6d4c1aed166d6c8b5e6f7ab6dd"
+    },
+    "reference": "b34ed87e9466f828429e2cd6d940e325136515ba29650d5020b9e47eef8e68b6"
+  },
+  "variants": [
+    {
+      "key": "live_epzs_shared",
+      "reference": "mpeg4/live_epzs.comp",
+      "sourceSha256": "09311efa3eb9256cc67fe88a0de56d413c62b5294a86e5282d3e377c6d66d6fa",
+      "mslSha256": "d6f3f52af72258b68a984d9d794203439d3dd26db0676c05fa9cd841b267280a",
+      "lanes": 64,
+      "simd": false
+    },
+    {
+      "key": "live_epzs_lean_shared",
+      "reference": "mpeg4/live_epzs_lean.comp",
+      "sourceSha256": "4da9b4cf80d9d5c85616d00ce6ae415c8357ae605755a9938f0c26d594f9a559",
+      "mslSha256": "c3569b2cf13b92922e7ec02fe6d67aef247dc4763f84e9924a72fdf89de060bd",
+      "lanes": 64,
+      "simd": false
+    },
+    {
+      "key": "live_epzs_32_shared",
+      "reference": "mpeg4/live_epzs_32.comp",
+      "sourceSha256": "0847aeb69c38a48f4c5714e1428a578de22db920d69e716eaf53554c8a83f9f9",
+      "mslSha256": "034d6f096e3e2f9b6c86ec231f2885068ed34a96e56ca2f28b2ae5ffa5022998",
+      "lanes": 32,
+      "simd": false
+    },
+    {
+      "key": "live_epzs_32_simd",
+      "reference": "mpeg4/live_epzs_32.comp",
+      "sourceSha256": "33576dc9aa37592a889ca961284ca8f5527b40ae05ef87a669dd27380cb99821",
+      "mslSha256": "848a7d2704e4abb375483225da4af6b2c752b6ab03e29c8287531f8c418a6028",
+      "lanes": 32,
+      "simd": true
+    },
+    {
+      "key": "live_epzs_lean_32_shared",
+      "reference": "mpeg4/live_epzs_lean_32.comp",
+      "sourceSha256": "20c25d33d6de5511687ecd5cecbe8c8993c50597cf3eba452b60bba8612a914d",
+      "mslSha256": "96c92d04f6e1d31766bd9ed04e547dc7069835670540166414143606dc83c5bd",
+      "lanes": 32,
+      "simd": false
+    },
+    {
+      "key": "live_epzs_lean_32_simd",
+      "reference": "mpeg4/live_epzs_lean_32.comp",
+      "sourceSha256": "f9f6dae32741a98d41cf2f4016146b2217849ed4756ec542e4f4a43a030f113a",
+      "mslSha256": "4403a5edf07879587fc7a9b2942fb8885ceff8a7acbaae6abe2ce99696c4ea8d",
+      "lanes": 32,
+      "simd": true
+    }
+  ],
+  "windowsSha256": "c34e173c5d4b1e3520f6034bf60bea437cfdfa5214adbaf641ec0e509c018eb0",
+  "headerSha256": "27d7068ee6a31ff7477d39e06b5929037172112d1b8a8a112c6b2fb6b0886607"
+}

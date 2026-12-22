@@ -1,0 +1,303 @@
+--- a/libavcodec/avcodec.h
++++ b/libavcodec/avcodec.h
+@@ -2105,6 +2105,16 @@
+     int (*ffedit_mb_type_callback)(void *opaque, int mb_x, int mb_y,
+                                   int mb_width, int mb_height);
+     void *ffedit_mb_type_opaque;
++
++    /* ISO DataMosh private performance hooks. No upstream ABI guarantee.
++     * The optional arena callback transfers an empty context to the frame. */
++    int iso_reuse_transplicate;
++    uint64_t iso_xp_grows;
++    size_t iso_xp_capacity;
++    int iso_track_intra_blocks;
++    uint64_t iso_intra_blocks;
++    void *(*iso_acquire_json)(void *opaque, int large);
++    void *iso_json_opaque;
+ } AVCodecContext;
+ 
+ /**
+--- a/libavcodec/ffedit_xp_bits.h
++++ b/libavcodec/ffedit_xp_bits.h
+@@ -32,6 +32,8 @@
+     PutBitContext *pb;
+ 
+     PutBitContext saved; /* saved */
++    size_t capacity;
++    int reusable_ready;
+ } FFEditTransplicateBitsContext;
+ 
+ int ffe_transplicate_bits_init(
+--- a/libavcodec/ffedit_xp_bits.c
++++ b/libavcodec/ffedit_xp_bits.c
+@@ -21,6 +21,7 @@
+ #include "ffedit.h"
+ #include "ffedit_xp_bits.h"
+ #include "internal.h"
++#include <limits.h>
+ 
+ /*-------------------------------------------------------------------*/
+ static const AVClass ffe_transplicate_bits_class = {
+@@ -35,28 +36,46 @@
+         FFEditTransplicateBitsContext *xp,
+         size_t pkt_size)
+ {
+-    if ( xp->pb != NULL )
++    if ( xp->pb != NULL && !xp->reusable_ready )
+         return 0;
++
++    if ( xp->reusable_ready && !avctx->iso_reuse_transplicate )
++        ffe_transplicate_bits_free(xp);
+ 
+     xp->av_class = &ffe_transplicate_bits_class;
+ 
+     // allocate buffer at least 50% bigger than original packet size
+     // and at least 3 MB.
+     pkt_size = FFMAX(pkt_size, 0x200000);
++    if (pkt_size > (size_t)INT_MAX * 2 / 3)
++        return AVERROR(EINVAL);
+     pkt_size += pkt_size >> 1;
+ 
+-    xp->data = av_malloc(pkt_size);
+-    if ( xp->data == NULL )
+-        return AVERROR(ENOMEM);
++    if ( xp->capacity < pkt_size )
++    {
++        /* Completed packet bytes live in separate owned output storage. A
++         * larger writer starts empty, so preserve FFmpeg's allocation alignment
++         * without copying any dead scratch bytes through av_realloc. */
++        uint8_t *storage = av_malloc(pkt_size);
++        if ( storage == NULL )
++            return AVERROR(ENOMEM);
++        av_free(xp->data);
++        xp->data = storage;
++        xp->capacity = pkt_size;
++        avctx->iso_xp_grows++;
++    }
++    avctx->iso_xp_capacity = xp->capacity;
+ 
+-    xp->pb = av_malloc(sizeof(PutBitContext));
++    if ( xp->pb == NULL ) xp->pb = av_malloc(sizeof(PutBitContext));
+     if ( xp->pb == NULL )
+     {
+         av_freep(&xp->data);
++        xp->capacity = 0;
+         return AVERROR(ENOMEM);
+     }
+ 
+-    init_put_bits(xp->pb, xp->data, pkt_size);
++    init_put_bits(xp->pb, xp->data, xp->capacity);
++    xp->reusable_ready = 0;
+ 
+     return 0;
+ }
+@@ -74,10 +93,10 @@
+ /*-------------------------------------------------------------------*/
+ void ffe_transplicate_bits_free(FFEditTransplicateBitsContext *xp)
+ {
+-    if ( xp->pb == NULL )
+-        return;
+     av_freep(&xp->pb);
+     av_freep(&xp->data);
++    xp->capacity = 0;
++    xp->reusable_ready = 0;
+ }
+ 
+ /*-------------------------------------------------------------------*/
+@@ -101,9 +120,14 @@
+     nb_ffe_xp_packets = avctx->nb_ffe_xp_packets;
+     idx = nb_ffe_xp_packets++;
+ 
+-    ret = av_reallocp_array(&avctx->ffe_xp_packets, nb_ffe_xp_packets, sizeof(FFEditTransplicatePacket));
+-    if ( ret < 0 )
+-        return;
++    /* The plugin releases payloads between frames but retains one descriptor.
++     * Other FFglitch clients can still accumulate multiple emitted packets. */
++    if ( !avctx->iso_reuse_transplicate || idx != 0 || avctx->ffe_xp_packets == NULL )
++    {
++        ret = av_reallocp_array(&avctx->ffe_xp_packets, nb_ffe_xp_packets, sizeof(FFEditTransplicatePacket));
++        if ( ret < 0 )
++            return;
++    }
+ 
+     avctx->nb_ffe_xp_packets = nb_ffe_xp_packets;
+ 
+@@ -111,16 +135,27 @@
+     packet->i_pos = pkt->pos;
+     packet->i_size = pkt->size;
+     packet->o_size = (bitcount + 7) >> 3;
+-    packet->data = av_malloc(packet->o_size);
+-    memcpy(packet->data, xp->data, packet->o_size);
++    packet->data = av_malloc(packet->o_size + AV_INPUT_BUFFER_PADDING_SIZE);
++    if ( packet->data != NULL )
++    {
++        memcpy(packet->data, xp->data, packet->o_size);
++        memset(packet->data + packet->o_size, 0, AV_INPUT_BUFFER_PADDING_SIZE);
++    }
+ 
+-    ffe_transplicate_bits_free(xp);
++    /* Retained scratch never backs the published packet or Freeze All refs. */
++    if ( avctx->iso_reuse_transplicate && xp->capacity <= 64u*1024u*1024u )
++        xp->reusable_ready = 1;
++    else
++    {
++        ffe_transplicate_bits_free(xp);
++        avctx->iso_xp_capacity = 0;
++    }
+ }
+ 
+ /*-------------------------------------------------------------------*/
+ PutBitContext *ffe_transplicate_bits_pb(FFEditTransplicateBitsContext *xp)
+ {
+-    return xp->pb;
++    return xp->reusable_ready ? NULL : xp->pb;
+ }
+ 
+ /*-------------------------------------------------------------------*/
+--- a/libavcodec/h263dec.c
++++ b/libavcodec/h263dec.c
+@@ -442,6 +442,8 @@
+     PutBitContext *transplicate_pb;
+     PutBitContext retry_pb;
+ 
++    avctx->iso_intra_blocks = 0;
++
+     ffe_h263_prepare_frame(avctx, s, avpkt);
+ 
+     /* no supplementary picture */
+--- a/libavcodec/ffedit_mpeg4.c
++++ b/libavcodec/ffedit_mpeg4.c
+@@ -12,6 +12,9 @@
+ static void
+ ffe_mpeg4_export_info(MpegEncContext *s, int ffe_mb_type, int ffe_mb_cbp)
+ {
++    if (s->avctx->iso_track_intra_blocks && ffe_mb_type != -1 &&
++        (ffe_mb_type & FFE_MB_TYPE_INTRA))
++        ++s->avctx->iso_intra_blocks;
+     if ( (s->avctx->ffedit_export & (1 << FFEDIT_FEAT_INFO)) != 0 )
+     {
+         AVFrame *f = s->current_picture_ptr->f;
+--- a/libavcodec/ffedit_mpegvideo.c
++++ b/libavcodec/ffedit_mpegvideo.c
+@@ -13,7 +13,9 @@
+     {
+         /* create one jctx for each exported frame */
+         AVFrame *f = s->current_picture_ptr->f;
+-        f->jctx = json_ctx_new(1);
++        f->jctx = s->avctx->iso_acquire_json
++            ? s->avctx->iso_acquire_json(s->avctx->iso_json_opaque, 1)
++            : json_ctx_new(1);
+         s->jctx = f->jctx;
+     }
+     if ( s->jctx != NULL )
+--- a/libavutil/json.h
++++ b/libavutil/json.h
+@@ -101,9 +101,11 @@
+ 
+ typedef struct {
+     void **chunks;
++    size_t *chunk_sizes;
+     uint8_t *ptr;
+     size_t len;
+     size_t bytes_left;
++    size_t cursor;
+ } json_allocator_t;
+ 
+ typedef struct json_ctx_t json_ctx_t;
+@@ -132,6 +134,11 @@
+     return json_allocator_strndup(jctx, src, strlen(src)+1);
+ }
+ void json_ctx_free(json_ctx_t *jctx);
++/* ISO: rewind an exclusively owned, single-thread feature arena. Contexts
++ * with child arenas are deliberately ineligible because children live inside
++ * parent storage. Returns 1 on success, 0 when normal destruction is required. */
++int json_ctx_rewind(json_ctx_t *jctx);
++size_t json_ctx_allocated_bytes(const json_ctx_t *jctx);
+ json_t *alloc_json_t(json_ctx_t *jctx);
+ 
+ typedef struct json_error_ctx_t json_error_ctx_t;
+--- a/libavutil/json.c
++++ b/libavutil/json.c
+@@ -28,14 +28,18 @@
+ void json_ctx_start(json_ctx_t *jctx, int large)
+ {
+     jctx->data.chunks = NULL;
++    jctx->data.chunk_sizes = NULL;
+     jctx->data.ptr = NULL;
+     jctx->data.len = 0;
+     jctx->data.bytes_left = 0;
++    jctx->data.cursor = 0;
+ 
+     jctx->str.chunks = NULL;
++    jctx->str.chunk_sizes = NULL;
+     jctx->str.ptr = NULL;
+     jctx->str.len = 0;
+     jctx->str.bytes_left = 0;
++    jctx->str.cursor = 0;
+ 
+     jctx->next = NULL;
+ 
+@@ -75,13 +79,33 @@
+     void *ptr;
+     if ( jal->bytes_left < len )
+     {
+-        size_t cur_i = jal->len++;
+-        jal->chunks = realloc(jal->chunks, jal->len * sizeof(char *));
++        size_t cur_i = jal->cursor;
+         if ( chunk_size < len )
+             chunk_size = len;
+-        jal->chunks[cur_i] = malloc(chunk_size);
++        if ( cur_i == jal->len )
++        {
++            void **chunks = realloc(jal->chunks, (jal->len + 1) * sizeof(void *));
++            size_t *sizes;
++            if (!chunks) return NULL;
++            jal->chunks = chunks;
++            sizes = realloc(jal->chunk_sizes, (jal->len + 1) * sizeof(size_t));
++            if (!sizes) return NULL;
++            jal->chunk_sizes = sizes;
++            jal->chunks[cur_i] = malloc(chunk_size);
++            if (!jal->chunks[cur_i]) return NULL;
++            jal->chunk_sizes[cur_i] = chunk_size;
++            ++jal->len;
++        }
++        else if ( jal->chunk_sizes[cur_i] < chunk_size )
++        {
++            void *storage = realloc(jal->chunks[cur_i], chunk_size);
++            if (!storage) return NULL;
++            jal->chunks[cur_i] = storage;
++            jal->chunk_sizes[cur_i] = chunk_size;
++        }
+         jal->ptr = jal->chunks[cur_i];
+-        jal->bytes_left = chunk_size;
++        jal->bytes_left = jal->chunk_sizes[cur_i];
++        ++jal->cursor;
+     }
+     ptr = jal->ptr;
+     jal->bytes_left -= len;
+@@ -131,6 +155,25 @@
+     for ( size_t i = 0; i < len; i++ )
+         free(chunks[i]);
+     free(chunks);
++    free(jal->chunk_sizes);
++}
++
++int json_ctx_rewind(json_ctx_t *jctx)
++{
++    if (!jctx || jctx->next) return 0;
++    jctx->data.ptr = jctx->str.ptr = NULL;
++    jctx->data.bytes_left = jctx->str.bytes_left = 0;
++    jctx->data.cursor = jctx->str.cursor = 0;
++    return 1;
++}
++
++size_t json_ctx_allocated_bytes(const json_ctx_t *jctx)
++{
++    size_t bytes = 0;
++    if (!jctx) return 0;
++    for (size_t i=0; i<jctx->data.len; ++i) bytes += jctx->data.chunk_sizes[i];
++    for (size_t i=0; i<jctx->str.len; ++i) bytes += jctx->str.chunk_sizes[i];
++    return bytes;
+ }
+ 
+ void json_ctx_free(json_ctx_t *jctx)

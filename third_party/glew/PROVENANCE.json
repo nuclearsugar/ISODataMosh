@@ -1,0 +1,16 @@
+{
+  "library": "GLEW",
+  "version": "2.2.0",
+  "source": "GLEW 2.2.0 headers and loader from the original ISO DataMosh source distribution",
+  "upstream": "https://github.com/nigels-com/glew",
+  "upstream_archive_comparison": "Not performed; no byte-identical upstream claim",
+  "license_file": "LICENSE.txt",
+  "sha256": {
+    "LICENSE.txt": "8991cd11befec7c6a63662700f03c0cc42e864b6e77c7e70b80297c951a7f0ff",
+    "include/GL/eglew.h": "ee79be7fd5a4e0cacdf084c0e8b8a91f6d5b584bebea5eb029a6c818bb52e134",
+    "include/GL/glew.h": "d3a05edf0b6c45bdbdb5704cacfa68a4666ae682e09b7970bb7310d38cfc3d0e",
+    "include/GL/glxew.h": "3636de3f32d25e85d45a7d4e54d82a805a4552f89f58255624efe7357352ec52",
+    "include/GL/wglew.h": "f9cca214f4d1937068d42de9be921b37a6d86e90c090b8a1b9649231be053c8d",
+    "src/glew.c": "1854f4a3607cc6fa8efdd915a8077c24073d2dd837fccc488af64ac2aafe2ac0"
+  }
+}

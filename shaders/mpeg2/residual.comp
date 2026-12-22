@@ -1,0 +1,45 @@
+#version 430 core
+/* SPDX-License-Identifier: LGPL-2.1-or-later
+ * Prediction arithmetic follows FFglitch 0.10.2 mpegvideo_motion.c/hpeldsp.c.
+ * Copyright (c) 2000, 2001 Fabrice Bellard
+ * Copyright (c) 2002-2004 Michael Niedermayer <michaelni@gmx.at>
+ */
+layout(local_size_x=64) in;
+layout(std430,binding=0) readonly buffer Current { int current[]; };
+layout(std430,binding=1) readonly buffer Reference { int reference[]; };
+layout(std430,binding=2) readonly buffer Vectors { ivec4 vectors[]; };
+layout(std430,binding=3) readonly buffer Macroblocks { ivec4 mb_meta[]; };
+layout(std430,binding=4) writeonly buffer Residual { int residual[]; };
+uniform ivec2 coded_shape;
+int predict(int offset,int stride,int x,int y,ivec2 mv) {
+    int p=offset+(y+(mv.y>>1))*stride+x+(mv.x>>1);
+    int a=reference[p],hx=mv.x&1,hy=mv.y&1;
+    if(hx==0&&hy==0)return a;
+    if(hx!=0&&hy==0)return (a+reference[p+1]+1)>>1;
+    if(hx==0&&hy!=0)return (a+reference[p+stride]+1)>>1;
+    return (a+reference[p+1]+reference[p+stride]+reference[p+stride+1]+2)>>2;
+}
+void main() {
+    uint group=gl_WorkGroupID.y*gl_NumWorkGroups.x+gl_WorkGroupID.x;
+    int index=int(group*gl_WorkGroupSize.x+gl_LocalInvocationID.x);
+    int count=coded_shape.x*coded_shape.y*3/2;
+    if(index>=count)return;
+    int block_index=index/64;
+    int mb=block_index/6,block=block_index%6;
+    int plane=block<4?0:block-3;
+    int size=coded_shape.x*coded_shape.y;
+    int offset=plane==0?0:(plane==1?size:size+size/4);
+    int stride=plane==0?coded_shape.x:coded_shape.x/2;
+    int scale=plane==0?16:8;
+    int mb_width=coded_shape.x/16;
+    int x=(mb%mb_width)*scale+(index%8);
+    int y=(mb/mb_width)*scale+(index%64)/8;
+    if(plane==0){x+=(block%2)*8;y+=(block/2)*8;}
+    int value=current[offset+y*stride+x];
+    if(mb_meta[mb].x==0) {
+        ivec2 mv=vectors[mb].xy;
+        if(plane!=0)mv/=2; // C integer division toward zero precedes halfpel floor.
+        value-=predict(offset,stride,x,y,mv);
+    }
+    residual[index]=value;
+}

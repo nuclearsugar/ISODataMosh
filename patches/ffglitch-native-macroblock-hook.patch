@@ -1,0 +1,36 @@
+--- a/libavcodec/avcodec.h
++++ b/libavcodec/avcodec.h
+@@ -2095,6 +2095,16 @@
+     uint64_t ffedit_apply;
+ #define FFEDIT_FLAGS_PARSE_ONLY     1
+     int ffedit_flags;
++
++    /* ISO Datamosh native alternative to ffgac's mb_type_script hook.
++     * MPEG video encoding only. Called during P-frame motion estimation.
++     * Return 0 for the normal decision, 1 for intra, or 2 for inter.
++     * The callback must be thread-safe when encoder slice threading is used.
++     * This is a local extension, not part of upstream FFmpeg's stable API.
++     */
++    int (*ffedit_mb_type_callback)(void *opaque, int mb_x, int mb_y,
++                                  int mb_width, int mb_height);
++    void *ffedit_mb_type_opaque;
+ } AVCodecContext;
+ 
+ /**
+--- a/libavcodec/motion_est.c
++++ b/libavcodec/motion_est.c
+@@ -971,9 +971,12 @@
+     c->mc_mb_var_sum_temp += (vard+128)>>8;
+ 
+     /* ffgac extra */
+-    if ( s->mb_type_func != NULL )
++    if ( s->mb_type_func != NULL || s->avctx->ffedit_mb_type_callback != NULL )
+     {
+-        int candidate_mb_type = s->mb_type[mb_y*s->mb_stride + mb_x];
++        int candidate_mb_type = s->avctx->ffedit_mb_type_callback
++            ? s->avctx->ffedit_mb_type_callback(s->avctx->ffedit_mb_type_opaque,
++                                              mb_x, mb_y, s->mb_width, s->mb_height)
++            : s->mb_type[mb_y*s->mb_stride + mb_x];
+         int candidate_inter   = !!(candidate_mb_type & CANDIDATE_MB_TYPE_INTER);
+         int candidate_mv4     = !!(candidate_mb_type & CANDIDATE_MB_TYPE_INTER4V);
+         int candidate_inter_i = !!(candidate_mb_type & CANDIDATE_MB_TYPE_INTER_I);

@@ -1,0 +1,94 @@
+#pragma once
+#include <KHR/khrplatform.h>
+#include <GL/glcorearb.h>
+// These functions implement only ISO DataMosh's private compute scheduler
+// contract. They never intercept the host's OpenGL API or advertise GL 4.3.
+namespace iso::metal::api {
+const GLubyte* GetString(GLenum name);
+const GLubyte* GetStringi(GLenum name, GLuint index);
+void GetIntegerv(GLenum pname, GLint* data);
+void GetIntegeri_v(GLenum pname, GLuint index, GLint* data);
+void GetInteger64v(GLenum pname, GLint64* data);
+void GetInteger64i_v(GLenum pname, GLuint index, GLint64* data);
+void GetFloati_v(GLenum pname, GLuint index, GLfloat* data);
+void GetBooleani_v(GLenum pname, GLuint index, GLboolean* data);
+GLboolean IsEnabled(GLenum cap);
+GLboolean IsEnabledi(GLenum cap, GLuint index);
+void Enable(GLenum cap);
+void Disable(GLenum cap);
+void Enablei(GLenum cap, GLuint index);
+void Disablei(GLenum cap, GLuint index);
+GLenum GetError();
+void ActiveTexture(GLenum texture);
+void BindTexture(GLenum target, GLuint texture);
+void GenTextures(GLsizei n, GLuint* textures);
+void DeleteTextures(GLsizei n, const GLuint* textures);
+GLboolean IsTexture(GLuint texture);
+void TexStorage2D(GLenum target, GLsizei levels, GLenum format, GLsizei width, GLsizei height);
+void TexImage2D(GLenum target, GLint level, GLint format, GLsizei width, GLsizei height, GLint border, GLenum externalFormat, GLenum type, const void* data);
+void GetTexLevelParameteriv(GLenum target, GLint level, GLenum pname, GLint* params);
+void GetTexParameteriv(GLenum target, GLenum pname, GLint* params);
+void TexParameteri(GLenum target, GLenum pname, GLint param);
+void GenSamplers(GLsizei n, GLuint* samplers);
+void DeleteSamplers(GLsizei n, const GLuint* samplers);
+void BindSampler(GLuint unit, GLuint sampler);
+void SamplerParameteri(GLuint sampler, GLenum pname, GLint param);
+void BindBuffer(GLenum target, GLuint buffer);
+void GenBuffers(GLsizei n, GLuint* buffers);
+void DeleteBuffers(GLsizei n, const GLuint* buffers);
+GLboolean IsBuffer(GLuint buffer);
+void BufferData(GLenum target, GLsizeiptr size, const void* data, GLenum usage);
+void BufferSubData(GLenum target, GLintptr offset, GLsizeiptr size, const void* data);
+void GetBufferSubData(GLenum target, GLintptr offset, GLsizeiptr size, void* data);
+void GetBufferParameteri64v(GLenum target, GLenum pname, GLint64* params);
+void ClearBufferData(GLenum target, GLenum internalformat, GLenum format, GLenum type, const void* data);
+void CopyBufferSubData(GLenum readTarget, GLenum writeTarget, GLintptr readOffset, GLintptr writeOffset, GLsizeiptr size);
+void BindBufferBase(GLenum target, GLuint index, GLuint buffer);
+void BindBufferRange(GLenum target, GLuint index, GLuint buffer, GLintptr offset, GLsizeiptr size);
+void BindImageTexture(GLuint unit, GLuint texture, GLint level, GLboolean layered, GLint layer, GLenum access, GLenum format);
+GLuint CreateShader(GLenum type);
+void ShaderSource(GLuint shader, GLsizei count, const GLchar* const* strings, const GLint* lengths);
+void CompileShader(GLuint shader);
+void GetShaderiv(GLuint shader, GLenum pname, GLint* params);
+void GetShaderInfoLog(GLuint shader, GLsizei size, GLsizei* length, GLchar* log);
+void DeleteShader(GLuint shader);
+GLuint CreateProgram();
+void AttachShader(GLuint program, GLuint shader);
+void LinkProgram(GLuint program);
+void GetProgramiv(GLuint program, GLenum pname, GLint* params);
+void GetProgramInfoLog(GLuint program, GLsizei size, GLsizei* length, GLchar* log);
+void DeleteProgram(GLuint program);
+void UseProgram(GLuint program);
+// Query the actual adopted pipeline, including a driver fallback.
+bool UsesTiledFlow(GLuint program);
+GLint GetUniformLocation(GLuint program, const GLchar* name);
+void Uniform1i(GLint location, GLint x);
+void Uniform2i(GLint location, GLint x, GLint y);
+void Uniform4i(GLint location, GLint x, GLint y, GLint z, GLint w);
+void Uniform4iv(GLint location, GLsizei count, const GLint* values);
+void Uniform1ui(GLint location, GLuint x);
+void Uniform2ui(GLint location, GLuint x, GLuint y);
+void Uniform1f(GLint location, GLfloat x);
+void Uniform2f(GLint location, GLfloat x, GLfloat y);
+void Uniform2fv(GLint location, GLsizei count, const GLfloat* values);
+void Uniform1d(GLint location, GLdouble x);
+void Uniform2d(GLint location, GLdouble x, GLdouble y);
+void Uniform4d(GLint location, GLdouble x, GLdouble y, GLdouble z, GLdouble w);
+void Uniform1dv(GLint location, GLsizei count, const GLdouble* values);
+void Uniform4dv(GLint location, GLsizei count, const GLdouble* values);
+void DispatchCompute(GLuint x, GLuint y, GLuint z);
+void MemoryBarrier(GLbitfield barriers);
+void GenVertexArrays(GLsizei n, GLuint* arrays);
+void DeleteVertexArrays(GLsizei n, const GLuint* arrays);
+void BindVertexArray(GLuint array);
+void BindFramebuffer(GLenum target, GLuint framebuffer);
+GLboolean IsFramebuffer(GLuint framebuffer);
+GLenum CheckFramebufferStatus(GLenum target);
+void GetFramebufferAttachmentParameteriv(GLenum target, GLenum attachment, GLenum pname, GLint* params);
+void ViewportIndexedf(GLuint index, GLfloat x, GLfloat y, GLfloat w, GLfloat h);
+void ColorMaski(GLuint index, GLboolean r, GLboolean g, GLboolean b, GLboolean a);
+void PolygonMode(GLenum face, GLenum mode);
+void DrawArrays(GLenum mode, GLint first, GLsizei count);
+void PauseTransformFeedback();
+void ResumeTransformFeedback();
+} // namespace iso::metal::api

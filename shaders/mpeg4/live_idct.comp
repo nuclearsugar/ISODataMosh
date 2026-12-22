@@ -1,0 +1,93 @@
+#version 430
+/* MPEG-4 Part 2 simple_idct_8 port, derived from FFmpeg/FFglitch 0.10.2
+ * libavcodec/simple_idct_template.c (Michael Niedermayer, LGPL-2.1-or-later).
+ * Integer arithmetic and the intermediate int16 wrap are intentional.
+ */
+layout(local_size_x=8, local_size_y=8) in;
+layout(std430,binding=0) readonly buffer Records { int rec[]; };
+layout(std430,binding=1) writeonly buffer Residuals { int resid[]; };
+layout(std430,binding=6) readonly buffer IsoSourceControl {
+    ivec4 source_flags; dvec4 source_numbers; int refresh_selection[];
+};
+// Modifiers run at the plugin callback boundary: after dequant, before IDCT.
+// Intra ignores residual gain. AC gain still applies to intra AC coefficients.
+uniform int apply_mods;
+// The source native x86 IDCT uses PACKSSDW in both passes and wrapping PADDW
+// for the column bias. Zero preserves the original laboratory scalar profile.
+uniform int native_idct;
+uniform float ac_gain,residual_luma,residual_chroma;
+uniform int iso_refresh;
+uniform float iso_residual_total,iso_luma_gain,iso_color_gain;
+int modify_coefficient(int c,bool dc,bool intra,int block) {
+    if(apply_mods==0 || c==0)return c;
+    precise float original=float(c);
+    precise float value=original;
+    if(!dc)value*=ac_gain;
+    precise float residual=intra?1.0:(block<4?residual_luma:residual_chroma);
+    if(!intra && iso_refresh!=0) {
+        precise float total=iso_residual_total*float(source_numbers.w);
+        residual=total*(block<4?iso_luma_gain:iso_color_gain);
+    }
+    value*=residual;
+    precise float delta=value-original;
+    precise float mixed=original+delta;
+    // FFglitch/ISO preserves unchanged int16 coefficients before clamping.
+    if(mixed==original)return c;
+    mixed=clamp(mixed,-2048.0,2047.0);
+    int integral=int(mixed);
+    precise float fraction=mixed-float(integral);
+    // C++ lround: exact halfway cases are rounded away from zero.
+    if(fraction>=0.5)integral++;
+    else if(fraction<=-0.5)integral--;
+    return integral;
+}
+shared int v[64];
+const int W1=22725,W2=21407,W3=19266,W4=16383,W5=12873,W6=8867,W7=4520;
+int s16(int x) { return bitfieldExtract(x,0,16); }
+uint mul(int a, int b) { return uint(a)*uint(b); }
+void transform(in int r[8], out int o[8], bool row) {
+    if (row && ((r[1]|r[2]|r[3]|r[4]|r[5]|r[6]|r[7])==0)) {
+        int d=s16(r[0]*8); for(int j=0;j<8;j++)o[j]=d; return;
+    }
+    int column_dc=native_idct!=0?s16(r[0]+32):r[0]+32;
+    uint a0 = row ? mul(W4,r[0])+1024u : mul(W4,column_dc);
+    uint a1=a0,a2=a0,a3=a0;
+    a0+=mul(W2,r[2]); a1+=mul(W6,r[2]); a2-=mul(W6,r[2]); a3-=mul(W2,r[2]);
+    uint b0=mul(W1,r[1])+mul(W3,r[3])+mul(W5,r[5])+mul(W7,r[7]);
+    uint b1=mul(W3,r[1])-mul(W7,r[3])-mul(W1,r[5])-mul(W5,r[7]);
+    uint b2=mul(W5,r[1])-mul(W1,r[3])+mul(W7,r[5])+mul(W3,r[7]);
+    uint b3=mul(W7,r[1])-mul(W5,r[3])+mul(W3,r[5])-mul(W1,r[7]);
+    a0+=mul(W4,r[4])+mul(W6,r[6]);
+    a1-=mul(W4,r[4])+mul(W2,r[6]);
+    a2+=mul(-W4,r[4])+mul(W2,r[6]);
+    a3+=mul(W4,r[4])-mul(W6,r[6]);
+    int shift=row?11:20;
+    o[0]=int(a0+b0)>>shift; o[7]=int(a0-b0)>>shift;
+    o[1]=int(a1+b1)>>shift; o[6]=int(a1-b1)>>shift;
+    o[2]=int(a2+b2)>>shift; o[5]=int(a2-b2)>>shift;
+    o[3]=int(a3+b3)>>shift; o[4]=int(a3-b3)>>shift;
+    if(native_idct!=0)for(int j=0;j<8;j++)o[j]=clamp(o[j],-32768,32767);
+    else if(row)for(int j=0;j<8;j++)o[j]=s16(o[j]);
+}
+void main() {
+    int block=int(gl_WorkGroupID.x+gl_WorkGroupID.y*gl_NumWorkGroups.x);
+    if(block >= (rec.length()/416)*6)return;
+    int mb=block/6, b=block%6, base=mb*416;
+    int x=int(gl_LocalInvocationID.x),y=int(gl_LocalInvocationID.y), i=y*8+x;
+    int c=rec[base+32+b*64+i];
+    if(rec[base+18+b]<0)c=0;
+    // In FFglitch's parser, inter H.263 dequantization precedes this boundary.
+    // Intra still needs DC scaling and signed AC dequantization here.
+    if(rec[base+15]==0) {
+        int q=rec[base+(b<4?10:11)], dc=rec[base+(b<4?12:13)];
+        if(i==0)c=s16(c*dc);
+        else if(c!=0)c=s16(c*(q*2)+(c<0?-1:1)*((q-1)|1));
+    }
+    c=modify_coefficient(c,i==0,rec[base+6]!=0,b);
+    v[i]=c; barrier();
+    if(x==0) { int r[8],o[8]; for(int j=0;j<8;j++)r[j]=v[y*8+j]; transform(r,o,true); for(int j=0;j<8;j++)v[y*8+j]=o[j]; }
+    barrier();
+    if(y==0) { int r[8],o[8]; for(int j=0;j<8;j++)r[j]=v[j*8+x]; transform(r,o,false); for(int j=0;j<8;j++)v[j*8+x]=o[j]; }
+    barrier();
+    resid[block*64+i]=v[i];
+}

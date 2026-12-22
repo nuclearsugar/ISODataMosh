@@ -1,0 +1,872 @@
+{
+  "upstream_commit": "3ae36ef943a7fdaedd130cd884b13ae59af1dde4",
+  "effects": [
+    {
+      "id": 1,
+      "path": "free-for-all/dd-glitch-assist-scriptsv10/instant_damage/RP_average.js",
+      "kind": "MOTION",
+      "group": "DD Instant",
+      "name": "average",
+      "feature": "mv",
+      "pixel_format": "",
+      "controls": [
+        "LENGTH"
+      ],
+      "adapter_changes": [
+        "Collect clean history on bypass without applying motion edits",
+        "Automatic triggering uses the shared Latch Random and Latch Burst"
+      ],
+      "original_sha256": "d77772208bd24aed640d3dabad7f7286bed7aab98d9c0d5d57f3753770b7cb10"
+    },
+    {
+      "id": 2,
+      "path": "free-for-all/dd-glitch-assist-scriptsv10/instant_damage/RP_mv_sink_and_rise.js",
+      "kind": "MOTION",
+      "group": "DD Instant",
+      "name": "mv sink and rise",
+      "feature": "mv",
+      "pixel_format": "",
+      "controls": [],
+      "adapter_changes": [
+        "Automatic triggering uses the shared Latch Random and Latch Burst"
+      ],
+      "original_sha256": "7979c93c57c5a9fb0c35a2a899833be8a5f74accce97fa8ef652d950214d3519"
+    },
+    {
+      "id": 3,
+      "path": "free-for-all/dd-glitch-assist-scriptsv10/instant_damage/dd_AverageBastard.js",
+      "kind": "MOTION",
+      "group": "DD Instant",
+      "name": "AverageBastard",
+      "feature": "mv",
+      "pixel_format": "",
+      "controls": [
+        "LENGTH"
+      ],
+      "adapter_changes": [
+        "Collect clean history on bypass without applying motion edits",
+        "Automatic triggering uses the shared Latch Random and Latch Burst"
+      ],
+      "original_sha256": "285826a55152c10fe0ee650efdc590226d5dd9ef6bf2b32cad334f66e7b8ff79"
+    },
+    {
+      "id": 4,
+      "path": "free-for-all/dd-glitch-assist-scriptsv10/instant_damage/dd_AverageBastard2.js",
+      "kind": "MOTION",
+      "group": "DD Instant",
+      "name": "AverageBastard2",
+      "feature": "mv",
+      "pixel_format": "",
+      "controls": [
+        "LENGTH"
+      ],
+      "adapter_changes": [
+        "Collect clean history on bypass without applying motion edits",
+        "Automatic triggering uses the shared Latch Random and Latch Burst"
+      ],
+      "original_sha256": "e46c954a8788c2773836bed2fe2b17aed66a5b9f80a4ac56de3a6504b10d1ee9"
+    },
+    {
+      "id": 5,
+      "path": "free-for-all/dd-glitch-assist-scriptsv10/instant_damage/dd_AverageBastard3.js",
+      "kind": "MOTION",
+      "group": "DD Instant",
+      "name": "AverageBastard3",
+      "feature": "mv",
+      "pixel_format": "",
+      "controls": [],
+      "adapter_changes": [
+        "Automatic triggering uses the shared Latch Random and Latch Burst"
+      ],
+      "original_sha256": "878c9d1848795ac176c263fba0d5f05b3fbcd2a76d69912b2799c3f036154336"
+    },
+    {
+      "id": 7,
+      "path": "free-for-all/dd-glitch-assist-scriptsv10/instant_damage/dd_circle.js",
+      "kind": "MOTION",
+      "group": "DD Instant",
+      "name": "circle",
+      "feature": "mv",
+      "pixel_format": "",
+      "controls": [],
+      "adapter_changes": [
+        "Automatic triggering uses the shared Latch Random and Latch Burst"
+      ],
+      "original_sha256": "22b967d5a268760b69f6c04924aa01e67c9a477c11557b3674e7648dc5367cb1"
+    },
+    {
+      "id": 8,
+      "path": "free-for-all/dd-glitch-assist-scriptsv10/instant_damage/dd_circular.js",
+      "kind": "MOTION",
+      "group": "DD Instant",
+      "name": "circular",
+      "feature": "mv",
+      "pixel_format": "",
+      "controls": [],
+      "adapter_changes": [
+        "Automatic triggering uses the shared Latch Random and Latch Burst"
+      ],
+      "original_sha256": "76d1823da9356ecc94274f26be813c4340e24880f10640724fc1bc21c0998aea"
+    },
+    {
+      "id": 9,
+      "path": "free-for-all/dd-glitch-assist-scriptsv10/instant_damage/dd_delay.js",
+      "kind": "MOTION",
+      "group": "DD Instant",
+      "name": "delay",
+      "feature": "mv",
+      "pixel_format": "",
+      "controls": [
+        "LENGTH"
+      ],
+      "adapter_changes": [
+        "Collect clean history on bypass without applying motion edits",
+        "Automatic triggering uses the shared Latch Random and Latch Burst"
+      ],
+      "original_sha256": "88992ba2090add5c0f3b6658b28669479ceca60ce494e9b27631ef07e3ea146f"
+    },
+    {
+      "id": 11,
+      "path": "free-for-all/dd-glitch-assist-scriptsv10/instant_damage/dd_doubleSpeed.js",
+      "kind": "MOTION",
+      "group": "DD Instant",
+      "name": "doubleSpeed",
+      "feature": "mv",
+      "pixel_format": "",
+      "controls": [
+        "AMOUNT"
+      ],
+      "adapter_changes": [
+        "Apply Speed Amt to every forward motion vector; default multiplier is 2",
+        "Automatic triggering uses the shared Latch Random and Latch Burst"
+      ],
+      "original_sha256": "0900f12bf9184aadde21a9bdc030027022dbf98161f790fdcfa3ff90fa76303f"
+    },
+    {
+      "id": 13,
+      "path": "free-for-all/dd-glitch-assist-scriptsv10/instant_damage/dd_horizontalZoom.js",
+      "kind": "MOTION",
+      "group": "DD Instant",
+      "name": "horizontalZoom",
+      "feature": "mv",
+      "pixel_format": "",
+      "controls": [
+        "AMOUNT"
+      ],
+      "adapter_changes": [
+        "Automatic triggering uses the shared Latch Random and Latch Burst"
+      ],
+      "original_sha256": "ac71ea6cc2d3dfb3a2441cb16d0b08e3c39ca37dbcec8e872877dd5b5c829220"
+    },
+    {
+      "id": 14,
+      "path": "free-for-all/dd-glitch-assist-scriptsv10/instant_damage/dd_largestRandom.js",
+      "kind": "MOTION",
+      "group": "DD Instant",
+      "name": "largestRandom",
+      "feature": "mv",
+      "pixel_format": "",
+      "controls": [
+        "PERCENT",
+        "RANDOM"
+      ],
+      "adapter_changes": [
+        "Automatic triggering uses the shared Latch Random and Latch Burst"
+      ],
+      "original_sha256": "522565507baab7ac682965aebb3df104fe898f9e36ffe7d268b806ac36fe9adf"
+    },
+    {
+      "id": 15,
+      "path": "free-for-all/dd-glitch-assist-scriptsv10/instant_damage/dd_maxZero.js",
+      "kind": "MOTION",
+      "group": "DD Instant",
+      "name": "maxZero",
+      "feature": "mv",
+      "pixel_format": "",
+      "controls": [
+        "THRESHOLD"
+      ],
+      "adapter_changes": [
+        "Automatic triggering uses the shared Latch Random and Latch Burst"
+      ],
+      "original_sha256": "ef607e68c8c0abef3240845e5b663f5a9edc17d749382d391f98e937fb257093"
+    },
+    {
+      "id": 16,
+      "path": "free-for-all/dd-glitch-assist-scriptsv10/instant_damage/dd_minZero.js",
+      "kind": "MOTION",
+      "group": "DD Instant",
+      "name": "minZero",
+      "feature": "mv",
+      "pixel_format": "",
+      "controls": [
+        "THRESHOLD"
+      ],
+      "adapter_changes": [
+        "Automatic triggering uses the shared Latch Random and Latch Burst"
+      ],
+      "original_sha256": "10517530e3bf37d2db64a21b6ebedfef3f83c57c3a1a1e94d40d4c9f97db3d96"
+    },
+    {
+      "id": 17,
+      "path": "free-for-all/dd-glitch-assist-scriptsv10/instant_damage/dd_mirrorX.js",
+      "kind": "MOTION",
+      "group": "DD Instant",
+      "name": "mirrorX",
+      "feature": "mv",
+      "pixel_format": "",
+      "controls": [],
+      "adapter_changes": [
+        "Automatic triggering uses the shared Latch Random and Latch Burst"
+      ],
+      "original_sha256": "af5e4c1ccc611b8061baef3d499ec3027d45685c43332782f9790d74c19aa70d"
+    },
+    {
+      "id": 18,
+      "path": "free-for-all/dd-glitch-assist-scriptsv10/instant_damage/dd_mirrorY.js",
+      "kind": "MOTION",
+      "group": "DD Instant",
+      "name": "mirrorY",
+      "feature": "mv",
+      "pixel_format": "",
+      "controls": [],
+      "adapter_changes": [
+        "Automatic triggering uses the shared Latch Random and Latch Burst"
+      ],
+      "original_sha256": "1101480ec336bcdf83a4e4617b61c87312731fb2d759b96ed97b5cdad0542e9e"
+    },
+    {
+      "id": 19,
+      "path": "free-for-all/dd-glitch-assist-scriptsv10/instant_damage/dd_onlyFall.js",
+      "kind": "MOTION",
+      "group": "DD Instant",
+      "name": "onlyFall",
+      "feature": "mv",
+      "pixel_format": "",
+      "controls": [],
+      "adapter_changes": [
+        "Automatic triggering uses the shared Latch Random and Latch Burst"
+      ],
+      "original_sha256": "2125f0b8304850223fb1f2233f3686364efb53034ebf9451fdcc007c5ef01621"
+    },
+    {
+      "id": 20,
+      "path": "free-for-all/dd-glitch-assist-scriptsv10/instant_damage/dd_onlyRise.js",
+      "kind": "MOTION",
+      "group": "DD Instant",
+      "name": "onlyRise",
+      "feature": "mv",
+      "pixel_format": "",
+      "controls": [],
+      "adapter_changes": [
+        "Automatic triggering uses the shared Latch Random and Latch Burst"
+      ],
+      "original_sha256": "1692e8ec89d5f1a819dc1b5e361059773ae33c04af9b5f1c4f42487f6678ae8a"
+    },
+    {
+      "id": 21,
+      "path": "free-for-all/dd-glitch-assist-scriptsv10/instant_damage/dd_randomiser.js",
+      "kind": "MOTION",
+      "group": "DD Instant",
+      "name": "randomiser",
+      "feature": "mv",
+      "pixel_format": "",
+      "controls": [
+        "AMOUNT",
+        "RANDOM"
+      ],
+      "adapter_changes": [
+        "Automatic triggering uses the shared Latch Random and Latch Burst"
+      ],
+      "original_sha256": "6dae09215a80db491367017b681b1a157abfad796cd4ff62c10eb89a1f06e9ae"
+    },
+    {
+      "id": 22,
+      "path": "free-for-all/dd-glitch-assist-scriptsv10/instant_damage/dd_reverse.js",
+      "kind": "MOTION",
+      "group": "DD Instant",
+      "name": "reverse",
+      "feature": "mv",
+      "pixel_format": "",
+      "controls": [],
+      "adapter_changes": [
+        "Automatic triggering uses the shared Latch Random and Latch Burst"
+      ],
+      "original_sha256": "379dad4e378ee625bc36ce132446b6a9fe306bcf2ef112a313d8f0457677dcb3"
+    },
+    {
+      "id": 23,
+      "path": "free-for-all/dd-glitch-assist-scriptsv10/instant_damage/dd_ringBuffer.js",
+      "kind": "MOTION",
+      "group": "DD Instant",
+      "name": "ringBuffer",
+      "feature": "mv",
+      "pixel_format": "",
+      "controls": [
+        "FEEDBACK",
+        "LENGTH"
+      ],
+      "adapter_changes": [
+        "Collect clean history on bypass without applying motion edits",
+        "Automatic triggering uses the shared Latch Random and Latch Burst"
+      ],
+      "original_sha256": "b48fb7b3e19397c0c298b30a1360b81d52992d253391ac594030f1471170ac14"
+    },
+    {
+      "id": 24,
+      "path": "free-for-all/dd-glitch-assist-scriptsv10/instant_damage/dd_rotate180.js",
+      "kind": "MOTION",
+      "group": "DD Instant",
+      "name": "rotate180",
+      "feature": "mv",
+      "pixel_format": "",
+      "controls": [],
+      "adapter_changes": [
+        "Automatic triggering uses the shared Latch Random and Latch Burst"
+      ],
+      "original_sha256": "9ccb0fe0a8b98982f88d779b80e19e372d5cc6e40a81e0bcb678b4388ea41fa9"
+    },
+    {
+      "id": 25,
+      "path": "free-for-all/dd-glitch-assist-scriptsv10/instant_damage/dd_rotate180Negative.js",
+      "kind": "MOTION",
+      "group": "DD Instant",
+      "name": "rotate180Negative",
+      "feature": "mv",
+      "pixel_format": "",
+      "controls": [],
+      "adapter_changes": [
+        "Automatic triggering uses the shared Latch Random and Latch Burst"
+      ],
+      "original_sha256": "85ed78d3b9e9b3d1c8946fa9dc19176f7cb2554e2090a9535205650f116849b6"
+    },
+    {
+      "id": 27,
+      "path": "free-for-all/dd-glitch-assist-scriptsv10/instant_damage/dd_splitPhase.js",
+      "kind": "MOTION",
+      "group": "DD Instant",
+      "name": "splitPhase",
+      "feature": "mv",
+      "pixel_format": "",
+      "controls": [
+        "LENGTH"
+      ],
+      "adapter_changes": [
+        "Automatic triggering uses the shared Latch Random and Latch Burst"
+      ],
+      "original_sha256": "b10e06697254611a8335db0be2647413a9f999a212fb3b747ec7915aeebed656"
+    },
+    {
+      "id": 29,
+      "path": "free-for-all/dd-glitch-assist-scriptsv10/instant_damage/dd_verticalZoom.js",
+      "kind": "MOTION",
+      "group": "DD Instant",
+      "name": "verticalZoom",
+      "feature": "mv",
+      "pixel_format": "",
+      "controls": [
+        "AMOUNT"
+      ],
+      "adapter_changes": [
+        "Automatic triggering uses the shared Latch Random and Latch Burst"
+      ],
+      "original_sha256": "ca58cd99679854ce907aaf72d288a8708598360748744cce1adb2ef9013b7154"
+    },
+    {
+      "id": 30,
+      "path": "free-for-all/dd-glitch-assist-scriptsv10/instant_damage/dd_zoomIn.js",
+      "kind": "MOTION",
+      "group": "DD Instant",
+      "name": "zoomIn",
+      "feature": "mv",
+      "pixel_format": "",
+      "controls": [
+        "AMOUNT"
+      ],
+      "adapter_changes": [
+        "Automatic triggering uses the shared Latch Random and Latch Burst"
+      ],
+      "original_sha256": "33f23a23a7b654424f2662a6823590d3f679ae15b49104a529a55b575ef0c8da"
+    },
+    {
+      "id": 31,
+      "path": "free-for-all/dd-glitch-assist-scriptsv10/instant_damage/dd_zoomInOut.js",
+      "kind": "MOTION",
+      "group": "DD Instant",
+      "name": "zoomInOut",
+      "feature": "mv",
+      "pixel_format": "",
+      "controls": [
+        "AMOUNT"
+      ],
+      "adapter_changes": [
+        "Automatic triggering uses the shared Latch Random and Latch Burst"
+      ],
+      "original_sha256": "30ce46d2012006d75cb05cfa9649ca118197c84a9067f11956b18d4e8cd8424c"
+    },
+    {
+      "id": 33,
+      "path": "free-for-all/dd-glitch-assist-scriptsv10/instant_damage/dd_zoomWhoops.js",
+      "kind": "MOTION",
+      "group": "DD Instant",
+      "name": "zoomWhoops",
+      "feature": "mv",
+      "pixel_format": "",
+      "controls": [
+        "AMOUNT"
+      ],
+      "adapter_changes": [
+        "Automatic triggering uses the shared Latch Random and Latch Burst"
+      ],
+      "original_sha256": "06bf0d2d727dc0cb84e89339c1b5bb019addd004c0fff39de195505ad2ffd832"
+    },
+    {
+      "id": 35,
+      "path": "free-for-all/dd-glitch-assist-scriptsv10/random_damage/dd_RandomDamage(antiGrav).js",
+      "kind": "MOTION",
+      "group": "DD Random",
+      "name": "antiGrav",
+      "feature": "mv",
+      "pixel_format": "",
+      "controls": [
+        "RANDOM"
+      ],
+      "adapter_changes": [
+        "Random gravity uses its original fixed force (+/-5)",
+        "Keep fractional vertical history until integer motion-vector output",
+        "Keep manual and automatic gravity histories independent",
+        "Preserve upstream masks, frame cadence and random draws; uncustomized path retains original algorithm",
+        "Automatic triggering uses the shared Latch Random and Latch Burst"
+      ],
+      "original_sha256": "4cec162d1d2546a55ad6eb87cd942e981ad30328245ed328fae1e94f4de5f413"
+    },
+    {
+      "id": 37,
+      "path": "free-for-all/dd-glitch-assist-scriptsv10/random_damage/dd_RandomDamage(displaceX).js",
+      "kind": "MOTION",
+      "group": "DD Random",
+      "name": "displaceX",
+      "feature": "mv",
+      "pixel_format": "",
+      "controls": [
+        "AMOUNT",
+        "RANDOM"
+      ],
+      "adapter_changes": [
+        "Select the sign of the existing random displacement sample",
+        "Manual hold overrides the random gate and duration; automatic timing continues",
+        "Automatic triggering uses the shared Latch Random and Latch Burst"
+      ],
+      "original_sha256": "202546893fb5c99f85ca940134fe97a444c4af9a8a677b15d6ba5b2846c4f53b"
+    },
+    {
+      "id": 38,
+      "path": "free-for-all/dd-glitch-assist-scriptsv10/random_damage/dd_RandomDamage(displaceY).js",
+      "kind": "MOTION",
+      "group": "DD Random",
+      "name": "displaceY",
+      "feature": "mv",
+      "pixel_format": "",
+      "controls": [
+        "AMOUNT",
+        "RANDOM"
+      ],
+      "adapter_changes": [
+        "Select the sign of the existing random displacement sample",
+        "Manual hold overrides the random gate and duration; automatic timing continues",
+        "Automatic triggering uses the shared Latch Random and Latch Burst"
+      ],
+      "original_sha256": "dda1dff3316c4b327221960a455bc205a76f7b4c2ae86917f32808a2f43b0cd3"
+    },
+    {
+      "id": 40,
+      "path": "free-for-all/dd-glitch-assist-scriptsv10/random_damage/dd_RandomDamage(grav).js",
+      "kind": "MOTION",
+      "group": "DD Random",
+      "name": "grav",
+      "feature": "mv",
+      "pixel_format": "",
+      "controls": [
+        "RANDOM"
+      ],
+      "adapter_changes": [
+        "Random gravity uses its original fixed force (+/-5)",
+        "Keep fractional vertical history until integer motion-vector output",
+        "Keep manual and automatic gravity histories independent",
+        "Preserve upstream masks, frame cadence and random draws; uncustomized path retains original algorithm",
+        "Automatic triggering uses the shared Latch Random and Latch Burst"
+      ],
+      "original_sha256": "b02451c7d8a98b2e605a260dc0b1fc708d6048d08a38fa39913116d7603f60b5"
+    },
+    {
+      "id": 41,
+      "path": "free-for-all/dd-glitch-assist-scriptsv10/random_damage/dd_RandomDamage(invert).js",
+      "kind": "MOTION",
+      "group": "DD Random",
+      "name": "invert",
+      "feature": "mv",
+      "pixel_format": "",
+      "controls": [
+        "RANDOM"
+      ],
+      "adapter_changes": [
+        "Manual hold overrides the random gate and duration; automatic timing continues",
+        "Automatic triggering uses the shared Latch Random and Latch Burst"
+      ],
+      "original_sha256": "3f12a1964bd0af06f5db3c631c5d6be3cf83072162a675b22a3f119f9dbdba8c"
+    },
+    {
+      "id": 44,
+      "path": "free-for-all/dd-glitch-assist-scriptsv10/random_damage/dd_RandomDamage(progDisplaceX).js",
+      "kind": "MOTION",
+      "group": "DD Random",
+      "name": "progDisplaceX",
+      "feature": "mv",
+      "pixel_format": "",
+      "controls": [
+        "AMOUNT",
+        "RANDOM"
+      ],
+      "adapter_changes": [
+        "Manual hold overrides the random gate and duration; automatic timing continues",
+        "Automatic triggering uses the shared Latch Random and Latch Burst"
+      ],
+      "original_sha256": "ab27f1434cb3e1562fb47d8eda7f9fdca6c17c112ae611399027be76f8688753"
+    },
+    {
+      "id": 45,
+      "path": "free-for-all/dd-glitch-assist-scriptsv10/random_damage/dd_RandomDamage(progDisplaceY).js",
+      "kind": "MOTION",
+      "group": "DD Random",
+      "name": "progDisplaceY",
+      "feature": "mv",
+      "pixel_format": "",
+      "controls": [
+        "AMOUNT",
+        "RANDOM"
+      ],
+      "adapter_changes": [
+        "Manual hold overrides the random gate and duration; automatic timing continues",
+        "Automatic triggering uses the shared Latch Random and Latch Burst"
+      ],
+      "original_sha256": "32cfd6be49e87accbab2ace2031c8d5195016d2d5f8128c5e05b560f80be3a57"
+    },
+    {
+      "id": 47,
+      "path": "free-for-all/dd-glitch-assist-scriptsv10/random_damage/dd_RandomDamage(progZoom).js",
+      "kind": "MOTION",
+      "group": "DD Random",
+      "name": "progZoom",
+      "feature": "mv",
+      "pixel_format": "",
+      "controls": [
+        "RANDOM"
+      ],
+      "adapter_changes": [
+        "Manual hold overrides the random gate and duration; automatic timing continues",
+        "Automatic triggering uses the shared Latch Random and Latch Burst"
+      ],
+      "original_sha256": "bf5742904572679bd79729f915385b7bbac0ee7a24a32b271ae76d77ea9c8288"
+    },
+    {
+      "id": 50,
+      "path": "free-for-all/dd-glitch-assist-scriptsv10/random_damage/dd_RandomDamage(randomX).js",
+      "kind": "MOTION",
+      "group": "DD Random",
+      "name": "randomX",
+      "feature": "mv",
+      "pixel_format": "",
+      "controls": [
+        "AMOUNT",
+        "RANDOM"
+      ],
+      "adapter_changes": [
+        "Manual hold overrides the random gate and duration; automatic timing continues",
+        "Automatic triggering uses the shared Latch Random and Latch Burst"
+      ],
+      "original_sha256": "a632294bf056202d602b2e5959e394a7d55ada9e90c70b0bc4ccad4dc2283dea"
+    },
+    {
+      "id": 51,
+      "path": "free-for-all/dd-glitch-assist-scriptsv10/random_damage/dd_RandomDamage(randomY).js",
+      "kind": "MOTION",
+      "group": "DD Random",
+      "name": "randomY",
+      "feature": "mv",
+      "pixel_format": "",
+      "controls": [
+        "AMOUNT",
+        "RANDOM"
+      ],
+      "adapter_changes": [
+        "Manual hold overrides the random gate and duration; automatic timing continues",
+        "Automatic triggering uses the shared Latch Random and Latch Burst"
+      ],
+      "original_sha256": "8408719bc9c017bf6f676ebbeb10e8114ebd28c6b4d5f40d727fbb5d80e975c2"
+    },
+    {
+      "id": 55,
+      "path": "free-for-all/dd-glitch-assist-scriptsv10/random_damage/dd_RandomDamage(sliceHB).js",
+      "kind": "MOTION",
+      "group": "DD Random",
+      "name": "sliceHB",
+      "feature": "mv",
+      "pixel_format": "",
+      "controls": [
+        "AMOUNT",
+        "RANDOM"
+      ],
+      "adapter_changes": [
+        "Manual hold overrides the random gate and duration; automatic timing continues",
+        "Automatic triggering uses the shared Latch Random and Latch Burst"
+      ],
+      "original_sha256": "1775f414c8d216182f1c366e285294a9aaec11270caf529657a6be2e179ef9f7"
+    },
+    {
+      "id": 56,
+      "path": "free-for-all/dd-glitch-assist-scriptsv10/random_damage/dd_RandomDamage(sliceHT).js",
+      "kind": "MOTION",
+      "group": "DD Random",
+      "name": "sliceHT",
+      "feature": "mv",
+      "pixel_format": "",
+      "controls": [
+        "AMOUNT",
+        "RANDOM"
+      ],
+      "adapter_changes": [
+        "Manual hold overrides the random gate and duration; automatic timing continues",
+        "Automatic triggering uses the shared Latch Random and Latch Burst"
+      ],
+      "original_sha256": "27d4378bf4540e5918f9acbd11ce5ed5786de18dd5c3e6286f8e8859bc832203"
+    },
+    {
+      "id": 57,
+      "path": "free-for-all/dd-glitch-assist-scriptsv10/random_damage/dd_RandomDamage(sliceVL).js",
+      "kind": "MOTION",
+      "group": "DD Random",
+      "name": "sliceVL",
+      "feature": "mv",
+      "pixel_format": "",
+      "controls": [
+        "AMOUNT",
+        "RANDOM"
+      ],
+      "adapter_changes": [
+        "Manual hold overrides the random gate and duration; automatic timing continues",
+        "Automatic triggering uses the shared Latch Random and Latch Burst"
+      ],
+      "original_sha256": "beedf985520cb34089b1ae6ec41574ac4a73964072cb4a4601427a0a5ad66957"
+    },
+    {
+      "id": 58,
+      "path": "free-for-all/dd-glitch-assist-scriptsv10/random_damage/dd_RandomDamage(sliceVR).js",
+      "kind": "MOTION",
+      "group": "DD Random",
+      "name": "sliceVR",
+      "feature": "mv",
+      "pixel_format": "",
+      "controls": [
+        "AMOUNT",
+        "RANDOM"
+      ],
+      "adapter_changes": [
+        "Manual hold overrides the random gate and duration; automatic timing continues",
+        "Automatic triggering uses the shared Latch Random and Latch Burst"
+      ],
+      "original_sha256": "64a9e9623c9cfe240273040e54e36d2c7db42d73d1da67186d6773e31a35ab1c"
+    },
+    {
+      "id": 59,
+      "path": "free-for-all/dd-glitch-assist-scriptsv10/random_damage/dd_RandomDamage(stop).js",
+      "kind": "MOTION",
+      "group": "DD Random",
+      "name": "stop",
+      "feature": "mv",
+      "pixel_format": "",
+      "controls": [
+        "RANDOM"
+      ],
+      "adapter_changes": [
+        "Manual hold overrides the random gate and duration; automatic timing continues",
+        "Automatic triggering uses the shared Latch Random and Latch Burst"
+      ],
+      "original_sha256": "083b99e7b32e19d721cf5486644f8d5e6c8c44ade73ed5c8c5a768d851d8ef9b"
+    },
+    {
+      "id": 60,
+      "path": "free-for-all/dd-glitch-assist-scriptsv10/random_damage/dd_RandomDamage(stopX).js",
+      "kind": "MOTION",
+      "group": "DD Random",
+      "name": "stopX",
+      "feature": "mv",
+      "pixel_format": "",
+      "controls": [
+        "RANDOM"
+      ],
+      "adapter_changes": [
+        "Manual hold overrides the random gate and duration; automatic timing continues",
+        "Automatic triggering uses the shared Latch Random and Latch Burst"
+      ],
+      "original_sha256": "a8f04ed853b5dd87f0d82261d2e990de6e461e563954ce8fc02eccdbf0872b14"
+    },
+    {
+      "id": 63,
+      "path": "free-for-all/dd-glitch-assist-scriptsv10/random_damage/dd_RandomDamage(stopY).js",
+      "kind": "MOTION",
+      "group": "DD Random",
+      "name": "stopY",
+      "feature": "mv",
+      "pixel_format": "",
+      "controls": [
+        "RANDOM"
+      ],
+      "adapter_changes": [
+        "Manual hold overrides the random gate and duration; automatic timing continues",
+        "Automatic triggering uses the shared Latch Random and Latch Burst"
+      ],
+      "original_sha256": "069ef6f755ef58c8ce8ed1d9da52c88750ff33e04c9be9781a37ff526b9ff09c"
+    },
+    {
+      "id": 64,
+      "path": "free-for-all/dd-glitch-assist-scriptsv10/random_damage/dd_RandomDamage(swap).js",
+      "kind": "MOTION",
+      "group": "DD Random",
+      "name": "swap",
+      "feature": "mv",
+      "pixel_format": "",
+      "controls": [
+        "RANDOM"
+      ],
+      "adapter_changes": [
+        "Manual hold overrides the random gate and duration; automatic timing continues",
+        "Automatic triggering uses the shared Latch Random and Latch Burst"
+      ],
+      "original_sha256": "cc7f28d2583392bfae597f7fee80bc8acf33a65e8bf70ae3881b6e61261728c1"
+    },
+    {
+      "id": 67,
+      "path": "free-for-all/dd-glitch-assist-scriptsv10/random_damage/dd_RandomDamage(twitch).js",
+      "kind": "MOTION",
+      "group": "DD Random",
+      "name": "twitch",
+      "feature": "mv",
+      "pixel_format": "",
+      "controls": [
+        "AMOUNT",
+        "RANDOM"
+      ],
+      "adapter_changes": [
+        "Manual hold overrides the random gate and duration; automatic timing continues",
+        "Automatic triggering uses the shared Latch Random and Latch Burst"
+      ],
+      "original_sha256": "6a2561071e4bab71f56607a3ebcffd387f6437787c5cba2f35ea93a44466c76b"
+    },
+    {
+      "id": 68,
+      "path": "free-for-all/dd-glitch-assist-scriptsv10/random_damage/dd_RandomDamage(wave).js",
+      "kind": "MOTION",
+      "group": "DD Random",
+      "name": "wave",
+      "feature": "mv",
+      "pixel_format": "",
+      "controls": [
+        "RANDOM"
+      ],
+      "adapter_changes": [
+        "Manual hold overrides the random gate and duration; automatic timing continues",
+        "Automatic triggering uses the shared Latch Random and Latch Burst"
+      ],
+      "original_sha256": "802cb627bf5f3d827dae7eb3b647c1d7bc401740df000512020c5ad349a423e8"
+    },
+    {
+      "id": 69,
+      "path": "free-for-all/dd-glitch-assist-scriptsv10/random_damage/dd_RandomDamage(wave2).js",
+      "kind": "MOTION",
+      "group": "DD Random",
+      "name": "wave2",
+      "feature": "mv",
+      "pixel_format": "",
+      "controls": [
+        "RANDOM"
+      ],
+      "adapter_changes": [
+        "Manual hold overrides the random gate and duration; automatic timing continues",
+        "Automatic triggering uses the shared Latch Random and Latch Burst"
+      ],
+      "original_sha256": "b67f62428dc522462925948efe3dfd362dbf70db4f4ede6655a9969e838ae5e8"
+    },
+    {
+      "id": 71,
+      "path": "free-for-all/dd-glitch-assist-scriptsv10/selective_damage/dd_BlurFastest.js",
+      "kind": "MOTION",
+      "group": "DD Selective",
+      "name": "BlurFastest",
+      "feature": "mv",
+      "pixel_format": "",
+      "controls": [
+        "LENGTH",
+        "PERCENT"
+      ],
+      "adapter_changes": [
+        "Collect clean history on bypass without applying motion edits",
+        "Automatic triggering uses the shared Latch Random and Latch Burst"
+      ],
+      "original_sha256": "d6f48335fa36ca6163fcf57ddbf069be8e6151a4d9388574ae56039cdac7f8c0"
+    },
+    {
+      "id": 72,
+      "path": "free-for-all/dd-glitch-assist-scriptsv10/selective_damage/dd_BlurSlowest.js",
+      "kind": "MOTION",
+      "group": "DD Selective",
+      "name": "BlurSlowest",
+      "feature": "mv",
+      "pixel_format": "",
+      "controls": [
+        "LENGTH",
+        "PERCENT"
+      ],
+      "adapter_changes": [
+        "Collect clean history on bypass without applying motion edits",
+        "Automatic triggering uses the shared Latch Random and Latch Burst"
+      ],
+      "original_sha256": "482df408e9a5db9b7f5e4e394b0dbd5c25d422b46e6f2f7cd453a7cd4479bbe3"
+    },
+    {
+      "id": 73,
+      "path": "free-for-all/dd-glitch-assist-scriptsv10/selective_damage/dd_MultiplyFastest.js",
+      "kind": "MOTION",
+      "group": "DD Selective",
+      "name": "MultiplyFastest",
+      "feature": "mv",
+      "pixel_format": "",
+      "controls": [
+        "AMOUNT",
+        "PERCENT"
+      ],
+      "adapter_changes": [
+        "Apply Amount to the vectors selected by Percent, including fractional multipliers",
+        "Automatic triggering uses the shared Latch Random and Latch Burst"
+      ],
+      "original_sha256": "0d1758b46647d52fd69f7eb01347c4b878c25802a8003c927579b3d6e9646d91"
+    },
+    {
+      "id": 74,
+      "path": "free-for-all/dd-glitch-assist-scriptsv10/selective_damage/dd_MultiplySlowest.js",
+      "kind": "MOTION",
+      "group": "DD Selective",
+      "name": "MultiplySlowest",
+      "feature": "mv",
+      "pixel_format": "",
+      "controls": [
+        "AMOUNT",
+        "PERCENT"
+      ],
+      "adapter_changes": [
+        "Apply Amount to the vectors selected by Percent, including fractional multipliers",
+        "Automatic triggering uses the shared Latch Random and Latch Burst"
+      ],
+      "original_sha256": "2474c4bb3d3fccbac0a0d5a6e3e37dceb877dd948e755025cb656b46f37f55a5"
+    }
+  ]
+}

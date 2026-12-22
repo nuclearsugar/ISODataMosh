@@ -1,0 +1,4 @@
+_plugMain
+_SetLogCallback
+_ISODataMoshGetGpuSchedulerInfo
+_ISODataMoshGetGpuModInfo

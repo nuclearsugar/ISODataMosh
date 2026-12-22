@@ -1,0 +1,77 @@
+#version 430 core
+/*
+ * SPDX-License-Identifier: LGPL-2.1-or-later
+ * MPEG-2 native FDCT and quantization. FFglitch/FFmpeg libavcodec/x86/fdct.c
+ * and libavcodec/mpegvideo_enc.c. Copyright (c) 2000-2001 Fabrice Bellard,
+ * 2002-2013 Michael Niedermayer and 2004 Denes Balatoni.
+ * Redistributable under LGPL v2.1 or later, without warranty.
+ *
+ * Native live profile only: native SSE2 transform, linear qscale 1..31,
+ * uniform inter matrix, intra_dc_precision=0. One lane per column, then
+ * one per row. Four independent 8x8 blocks share a 32-lane workgroup.
+ */
+layout(local_size_x=32) in;
+layout(std430,binding=0) readonly buffer SpatialBlocks { int spatial[]; };
+layout(std430,binding=1) buffer BlockMetadata { ivec4 block_meta[]; };
+layout(std430,binding=2) readonly buffer NativeQuantizerTable { ivec2 native_table[]; };
+layout(std430,binding=3) writeonly buffer Quantized { ivec4 qcoeff[]; };
+uniform int block_count;
+shared int tile[256];
+shared int row_bits[32];
+
+// ISO_INSERT_NATIVE_FDCT_HELPERS
+
+int nativeLevel(int value, int reciprocal, int bias) {
+    // PADDUSW -> PMULHW -> restore sign, including wrapped -32768.
+    int v=s16(min(abs(value)+bias,65535));
+    int level=mulhi16(v,reciprocal);
+    return value<0 ? s16(-level) : level;
+}
+
+void main() {
+    int group=int(gl_WorkGroupID.y*gl_NumWorkGroups.x+gl_WorkGroupID.x);
+    int lane=int(gl_LocalInvocationIndex), i=lane&7, base=lane&24;
+    int block=group*4+lane/8;
+    bool valid=block<block_count;
+    // All lanes reach both barriers even on partial groups and padded grid rows.
+    int a[8], values[8];
+    for(int j=0;j<8;++j)a[j]=valid ? s16(spatial[block*64+j*8+i]) : 0;
+    columns(a,values);
+    // Rotate the eight column addresses per row so both accesses use
+    // different shared-memory banks within a 32-lane group.
+    for(int j=0;j<8;++j)tile[j*32+base+(i^j)]=values[j];
+    barrier();
+    for(int j=0;j<8;++j)a[j]=tile[i*32+base+(i^j)];
+    rows(a,values,i);
+    int bits=0;
+    if(valid) {
+        bool intra=block_meta[block].x!=0;
+        int start=(block_meta[block].z-1)*128;
+        if(intra) {
+            int dc=(values[0]+32)/64;
+            for(int j=0;j<8;++j) {
+                ivec2 rb=native_table[start+64+i*8+j];
+                values[j]=nativeLevel(values[j],rb.x,rb.y);
+            }
+            if(i==0)values[0]=dc;
+            bits=1;
+        } else {
+            // One repeated matrix entry, zero input bias on every inter AC/DC.
+            int r=native_table[start].x;
+            for(int j=0;j<8;++j) {
+                values[j]=nativeLevel(values[j],r,0);
+                bits|=values[j];
+            }
+        }
+        int outIndex=block*16+i*2;
+        qcoeff[outIndex]=ivec4(values[0],values[1],values[2],values[3]);
+        qcoeff[outIndex+1]=ivec4(values[4],values[5],values[6],values[7]);
+    }
+    row_bits[lane]=bits;
+    barrier();
+    if(valid && i==0) {
+        int coded=0;
+        for(int j=0;j<8;++j)coded|=row_bits[base+j];
+        block_meta[block].y=coded!=0 ? 1 : 0;
+    }
+}

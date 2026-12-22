@@ -1,0 +1,508 @@
+#version 430 core
+/* SPDX-License-Identifier: LGPL-2.1-or-later
+ * MPEG-4 Part 2 EPZS, derived from FFglitch 0.10.2 / FFmpeg
+ * libavcodec/motion_est.c and motion_est_template.c.
+ * Copyright (c) 2002-2004 Michael Niedermayer; shader port 2026.
+ *
+ * Profile: progressive P16x16, SAD/SAD/SAD, dia_size 0/1, me_pre=0,
+ * last_predictor_count=0, mv0_threshold=256, +nopimb+forcemv, one slice.
+ * Candidate order, direct-mapped SAD cache, strict ties, median penalty,
+ * integer-winner SSE, and the specialized four-candidate hpel search are
+ * preserved. All selected lanes cooperate on each SAD/SSE. ISO callback
+ * searches run independently against immutable f-1 temporal and f-3 spatial
+ * history. GPU cache guards retain exact raster behavior for alias hazards;
+ * stock spatial predictors keep the proven bounded wavefront/raster routes.
+ */
+#ifndef ISO_EPZS_LANES
+#define ISO_EPZS_LANES 64
+#endif
+#if ISO_EPZS_LANES != 32 && ISO_EPZS_LANES != 64
+#error ISO_EPZS_LANES must be 32 or 64
+#endif
+layout(local_size_x=ISO_EPZS_LANES) in;
+layout(std430,binding=0) coherent buffer Records { int rec[]; };
+layout(std430,binding=1) coherent buffer EPZSState { int state[]; };
+layout(std430,binding=2) readonly buffer IsoSourceControl {
+    ivec4 source_flags; dvec4 source_numbers; int refresh_selection[];
+};
+layout(std430,binding=3) readonly buffer CleanReference { int reference_pixels[]; };
+layout(std430,binding=5) readonly buffer Current { int current_pixels[]; };
+layout(std430,binding=7) writeonly buffer TransformScratch { int transform_scratch[]; };
+
+uniform int width, height, coded_width, coded_height, mb_width;
+uniform int half_pixel, me_range, predictor_mode, history_slot;
+// Match ff_me_cmp_init's non-bitexact x86 diagonal SAD only when requested.
+// Decoder/encoder reconstruction continues to use its own exact interpolator.
+uniform int native_sad;
+uniform int iso_refresh;
+// -1: native raster; -2: independent ISO callback MBs; >=0: wavefront rank.
+uniform int wavefront_rank;
+// 0: legacy raster/wavefront; 1: setup; 2: guarded independent searches;
+// 3: exact cache reconstruction or GPU raster repair. State phase1 finalizes.
+uniform int schedule_phase;
+
+const int HISTORY_BASE=130;
+const uint GENERATION_STEP=1u<<22;
+shared uint keys[64];
+shared int raw_scores[64];
+shared int reduction[ISO_EPZS_LANES];
+shared int written[64];
+shared int unsafe_keys[64];
+uint generation;
+ivec2 origin, lower, upper, predictor;
+int penalty_factor, search_fcode, mb_height, mb_count;
+uint lane;
+bool unsafe_search;
+
+// Original state prefix remains byte-identical: header/cache, f-1 vectors,
+// per-MB trace, then three f-3 encoded spatial maps (130+24*MB words).
+// Appended: 16 diagnostic words, 64 persistent unsafe-key flags, 64 last
+// raster writers, then 128 per-MB key/raw-score words. Only explicit diagnostic
+// callers may read the first flag word; production processing stays on GPU.
+int parallel_base() {return HISTORY_BASE+24*mb_count;}
+int unsafe_base() {return parallel_base()+16;}
+int writers_base() {return parallel_base()+80;}
+int scratch_base() {return parallel_base()+144;}
+
+bool unsafe_coordinate(ivec2 mv) {
+    int number=mv.y*2048+mv.x;
+    return number<=-2097152 || number>=2097152;
+}
+
+void observe_coordinate(ivec2 mv) {
+    // Observe even a candidate whose key matches zero or an existing entry.
+    // The speculative result is discarded if any candidate leaves the proof
+    // envelope. Its original range and candidate order are not restricted.
+    unsafe_search=unsafe_search || unsafe_coordinate(mv);
+}
+
+void write_cache(int index,uint key,int raw,ivec2 mv) {
+    keys[index]=key;raw_scores[index]=raw;
+    written[index]=1;unsafe_keys[index]=unsafe_coordinate(mv)?1:0;
+}
+
+void load_cache() {
+    generation=uint(state[0]);
+    for(int i=int(lane);i<64;i+=ISO_EPZS_LANES) {
+        keys[i]=uint(state[2+i]);raw_scores[i]=state[66+i];
+        written[i]=0;unsafe_keys[i]=state[unsafe_base()+i];
+    }
+    barrier();
+}
+
+void store_cache() {
+    for(int i=int(lane);i<64;i+=ISO_EPZS_LANES) {
+        state[2+i]=int(keys[i]);state[66+i]=raw_scores[i];
+        state[unsafe_base()+i]=unsafe_keys[i];
+    }
+    if(lane==0u)state[0]=int(generation);
+}
+
+int mv_penalty(int value) {
+    if(value==0)return 1;
+    int residual_bits=search_fcode-1;
+    int code=((abs(value)-1)>>residual_bits)+1;
+    const int bits[33]=int[33](1,2,3,4,6,7,7,7,9,9,9,10,10,10,10,10,
+        10,10,10,10,10,10,10,10,10,11,11,11,11,11,11,12,12);
+    if(code<33)return bits[code]+1+residual_bits;
+    return 12+findMSB(code>>5)+2+residual_bits;
+}
+
+int pixel(ivec2 p) {
+    p=clamp(p,ivec2(0),ivec2(coded_width-1,coded_height-1));
+    return reference_pixels[p.y*coded_width+p.x];
+}
+
+int predict(ivec2 p,ivec2 mv) {
+    int relative_row=p.y-origin.y;
+    p+=mv>>1;
+    int a=pixel(p);
+    ivec2 fraction=mv&1;
+    if(all(equal(fraction,ivec2(0))))return a;
+    // sad_hpel_motion_search uses pix_abs, whose interpolation is rounded
+    // even when reconstruction uses MPEG-4 no_rounding=1. Do not share the
+    // reconstruction interpolator here.
+    if(fraction.y==0)return (a+pixel(p+ivec2(1,0))+1)>>1;
+    if(fraction.x==0)return (a+pixel(p+ivec2(0,1))+1)>>1;
+    if(native_sad!=0) {
+        // ff_sad16_approx_xy2_sse2: PAVGB horizontally, PSUBUSB(1) on
+        // every odd row relative to this candidate, then vertical PAVGB.
+        // Alternation is relative to the current 16x16 block, not the
+        // reference coordinate after adding a possibly negative motion.
+        int top=(a+pixel(p+ivec2(1,0))+1)>>1;
+        int bottom=(pixel(p+ivec2(0,1))+pixel(p+ivec2(1,1))+1)>>1;
+        if((relative_row&1)==0)bottom=max(bottom-1,0);
+        else top=max(top-1,0);
+        return (top+bottom+1)>>1;
+    }
+    return (a+pixel(p+ivec2(1,0))+pixel(p+ivec2(0,1))+pixel(p+ivec2(1,1))+2)>>2;
+}
+
+int sum_lanes(int value) {
+    reduction[lane]=value;
+    barrier();
+    for(uint step=ISO_EPZS_LANES/2u;step>0u;step>>=1u) {
+        if(lane<step)reduction[lane]+=reduction[lane+step];
+        barrier();
+    }
+    int result=reduction[0];
+    // No lane may overwrite the shared reduction before all have read it.
+    barrier();
+    return result;
+}
+
+int sad(ivec2 mv) {
+    int result=0;
+    // The uniform-dependent bound prevents eager expansion of all 256 pixels
+    // at every search callsite. Valid coded dimensions are at least 16x16.
+    int pixel_count=min(256,coded_width*coded_height);
+    for(int i=int(lane);i<pixel_count;i+=ISO_EPZS_LANES) {
+        ivec2 p=origin+ivec2(i&15,i>>4);
+        result+=abs(current_pixels[p.y*coded_width+p.x]-predict(p,mv));
+    }
+    return sum_lanes(result);
+}
+
+int cache_index(ivec2 mv) {
+    return int(((uint(mv.y)<<3)+uint(mv.x))&63u);
+}
+
+uint cache_key(ivec2 mv) {
+    return (uint(mv.y)<<11)+uint(mv.x)+generation;
+}
+
+bool check_candidate(ivec2 candidate,inout ivec2 best,inout int best_score) {
+    observe_coordinate(candidate);
+    int index=cache_index(candidate);
+    uint key=cache_key(candidate);
+    if(keys[index]==key)return false;
+    int raw=sad(candidate*2);
+    if(lane==0u)write_cache(index,key,raw,candidate);
+    barrier();
+    ivec2 delta=candidate*2-predictor;
+    int score=raw+(mv_penalty(delta.x)+mv_penalty(delta.y))*penalty_factor;
+    if(score<best_score) {best=candidate;best_score=score;return true;}
+    return false;
+}
+
+void check_clipped(ivec2 candidate,inout ivec2 best,inout int score) {
+    check_candidate(clamp(candidate,lower,upper),best,score);
+}
+
+ivec2 spatial(int x,int y) {
+    if(x<0 || x>=mb_width || y<0 || y>=mb_height)return ivec2(0);
+    // ISO's all-inter callback does not update motion_val during ME. The
+    // encoder later writes it during MB encoding; three rotating picture
+    // buffers expose the encoded spatial map from frame f-3. This differs
+    // from both current-frame stock predictors and f-1 temporal predictors.
+    if(predictor_mode!=0) {
+        int at=HISTORY_BASE+18*mb_count+2*(history_slot*mb_count+y*mb_width+x);
+        return ivec2(state[at],state[at+1]);
+    }
+    int base=416*(y*mb_width+x)+24;
+    return ivec2(rec[base],rec[base+1]);
+}
+
+ivec2 temporal(int x,int y) {
+    if(x<0 || x>=mb_width || y<0 || y>=mb_height)return ivec2(0);
+    int base=HISTORY_BASE+2*(y*mb_width+x);
+    // Temporal scale is (mv*32768+32768)>>16; spatial uses mv>>1.
+    return (ivec2(state[base],state[base+1])+1)>>1;
+}
+
+ivec2 median3(ivec2 a,ivec2 b,ivec2 c) {
+    return max(min(a,b),min(max(a,b),c));
+}
+
+void small_diamond(inout ivec2 best,inout int score) {
+    observe_coordinate(best);
+    int index=cache_index(best);
+    uint key=cache_key(best);
+    if(keys[index]!=key) {
+        int raw=sad(best*2);
+        if(lane==0u)write_cache(index,key,raw,best);
+        barrier();
+    }
+    int next_dir=-1;
+    for(;;) {
+        int dir=next_dir;
+        ivec2 center=best;
+        next_dir=-1;
+        if(dir!=2 && center.x>lower.x)
+            if(check_candidate(center+ivec2(-1,0),best,score))next_dir=0;
+        if(dir!=3 && center.y>lower.y)
+            if(check_candidate(center+ivec2(0,-1),best,score))next_dir=1;
+        if(dir!=0 && center.x<upper.x)
+            if(check_candidate(center+ivec2(1,0),best,score))next_dir=2;
+        if(dir!=1 && center.y<upper.y)
+            if(check_candidate(center+ivec2(0,1),best,score))next_dir=3;
+        if(next_dir==-1)return;
+    }
+}
+
+void epzs(int mb_x,int mb_y,out ivec2 best,out int score,out int skipped) {
+    ivec2 left=spatial(mb_x-1,mb_y),top=ivec2(0),right=ivec2(0);
+    left.x=min(left.x,upper.x*2);
+    predictor=left;
+    if(mb_y!=0) {
+        top=spatial(mb_x,mb_y-1);
+        right=spatial(mb_x+1,mb_y-1);
+        top.y=min(top.y,upper.y*2);
+        right.x=max(right.x,lower.x*2);
+        right.y=min(right.y,upper.y*2);
+        predictor=median3(left,top,right); // MPEG-4 is FMT_H263.
+    }
+    generation+=GENERATION_STEP;
+    if(generation==0u) {
+        generation=GENERATION_STEP;
+        for(int i=int(lane);i<64;i+=ISO_EPZS_LANES) {
+            keys[i]=0u;unsafe_keys[i]=0;
+        }
+        barrier();
+    }
+    best=ivec2(0);
+    score=sad(ivec2(0)); // Initial zero carries no MV penalty (+mv0 is off).
+    if(lane==0u)write_cache(0,generation,score,ivec2(0));
+    barrier();
+    skipped=0;
+    if(mb_y==0) {
+        check_candidate(left>>1,best,score);
+        check_clipped(temporal(mb_x,mb_y),best,score);
+    } else {
+        if(score<256 && all(equal(left|top|right,ivec2(0)))) {
+            skipped=1;return;
+        }
+        ivec2 middle=median3(left,top,right)>>1;
+        check_candidate(middle,best,score);
+        check_clipped(middle+ivec2(0,-1),best,score);
+        check_clipped(middle+ivec2(0,1),best,score);
+        check_clipped(middle+ivec2(-1,0),best,score);
+        check_clipped(middle+ivec2(1,0),best,score);
+        check_clipped(temporal(mb_x,mb_y),best,score);
+        check_candidate(left>>1,best,score);
+        check_candidate(top>>1,best,score);
+        check_candidate(right>>1,best,score);
+    }
+    if(score>1024) {
+        check_clipped(temporal(mb_x+1,mb_y),best,score);
+        if(mb_y+1<mb_height)check_clipped(temporal(mb_x,mb_y+1),best,score);
+    }
+    small_diamond(best,score);
+}
+
+void check_half(ivec2 center,ivec2 offset,inout ivec2 best,inout int score) {
+    ivec2 candidate=center+offset;
+    // Intentional upstream PLUS. Full-pixel scoring subtracts the predictor.
+    ivec2 delta=predictor+candidate;
+    int value=sad(candidate)+(mv_penalty(delta.x)+mv_penalty(delta.y))*penalty_factor;
+    if(value<score){best=candidate;score=value;}
+}
+
+ivec2 refine_half(ivec2 full,int skipped,inout int score) {
+    ivec2 center=full*2,best=center;
+    if(skipped!=0)return ivec2(0);
+    if(half_pixel==0)return center; // ISO's exact integer-motion Fast patch.
+    if(any(lessThanEqual(full,lower)) || any(greaterThanEqual(full,upper)))return center;
+    int index=cache_index(full);
+    int t=raw_scores[(index-8)&63],l=raw_scores[(index-1)&63];
+    int r=raw_scores[(index+1)&63],b=raw_scores[(index+8)&63];
+    if(t<=b) {
+        check_half(center,ivec2(0,-1),best,score);
+        if(l<=r) {
+            check_half(center,ivec2(-1,-1),best,score);
+            if(t+r<=b+l)check_half(center,ivec2(1,-1),best,score);
+            else check_half(center,ivec2(-1,1),best,score);
+            check_half(center,ivec2(-1,0),best,score);
+        } else {
+            check_half(center,ivec2(1,-1),best,score);
+            if(t+l<=b+r)check_half(center,ivec2(-1,-1),best,score);
+            else check_half(center,ivec2(1,1),best,score);
+            check_half(center,ivec2(1,0),best,score);
+        }
+    } else {
+        if(l<=r) {
+            if(t+l<=b+r)check_half(center,ivec2(-1,-1),best,score);
+            else check_half(center,ivec2(1,1),best,score);
+            check_half(center,ivec2(-1,0),best,score);
+            check_half(center,ivec2(-1,1),best,score);
+        } else {
+            if(t+r<=b+l)check_half(center,ivec2(1,-1),best,score);
+            else check_half(center,ivec2(-1,1),best,score);
+            check_half(center,ivec2(1,0),best,score);
+            check_half(center,ivec2(1,1),best,score);
+        }
+        check_half(center,ivec2(0,1),best,score);
+    }
+    return best;
+}
+
+void process_mb(int mb) {
+    int x=mb%mb_width,y=mb/mb_width;
+    unsafe_search=false;
+    origin=ivec2(x,y)*16;
+    int range=me_range>>1;
+    if(range==0 || range>2048)range=2048;
+    lower=max(-origin-16,ivec2(-range));
+    upper=min(ivec2(width,height)-origin,ivec2(range));
+    ivec2 full;
+    int full_score,skipped;
+    epzs(x,y,full,full_score,skipped);
+    int sse=0,sum=0,norm=0;
+    int pixel_count=min(256,coded_width*coded_height);
+    for(int i=int(lane);i<pixel_count;i+=ISO_EPZS_LANES) {
+        ivec2 p=origin+ivec2(i&15,i>>4);
+        int v=current_pixels[p.y*coded_width+p.x];
+        int diff=v-predict(p,full*2);
+        sse+=diff*diff;
+#ifndef ISO_LEAN_PRODUCTION
+        sum+=v;norm+=v*v;
+#endif
+    }
+    // Full-pixel SSE feeds skip-DCT. Trace-only sum/norm are independent.
+    sse=sum_lanes(sse);
+#ifndef ISO_LEAN_PRODUCTION
+    sum=sum_lanes(sum);norm=sum_lanes(norm);
+#endif
+    int half_score=full_score;
+    bool selected_intra=false;
+    if(iso_refresh!=0) {
+        int selection=refresh_selection[mb];
+        double magnitude=double(full.x)*double(full.x)+double(full.y)*double(full.y);
+        selected_intra=(selection&1)!=0 || ((selection&2)!=0 && source_flags.y==0 &&
+            source_numbers.z>=0.0 && magnitude>=source_numbers.z);
+    }
+    // The native callback runs before subpel. For an intra choice it leaves
+    // the full-pixel candidate in p_mv_table until encoding clears that entry.
+    ivec2 half_mv=selected_intra?full:refine_half(full,skipped,half_score);
+    if(lane==0u) {
+        if(selected_intra){rec[mb*416+6]=1;rec[mb*416+15]=0;}
+        rec[mb*416+24]=half_mv.x;rec[mb*416+25]=half_mv.y;
+        transform_scratch[mb*384]=sse;
+#ifndef ISO_LEAN_PRODUCTION
+        int t=HISTORY_BASE+2*mb_count+16*mb;
+        state[t+0]=full.x;state[t+1]=full.y;
+        state[t+2]=full_score;state[t+3]=skipped;
+        state[t+4]=half_mv.x;state[t+5]=half_mv.y;
+        state[t+6]=half_score;state[t+7]=penalty_factor;
+        state[t+8]=predictor.x;state[t+9]=predictor.y;
+        state[t+10]=lower.x;state[t+11]=upper.x;
+        state[t+12]=lower.y;state[t+13]=upper.y;
+        state[t+14]=(norm-int((uint(sum)*uint(sum))>>8)+628)>>8;
+        state[t+15]=(sum+128)>>8;
+#endif
+    }
+    memoryBarrierBuffer();barrier();
+}
+
+void initialize_parallel() {
+    // This is a single workgroup. Clear the header before any lane records
+    // unsafe persistent provenance; a group barrier orders those operations.
+    for(int i=int(lane);i<16;i+=ISO_EPZS_LANES)state[parallel_base()+i]=0;
+    for(int i=int(lane);i<64;i+=ISO_EPZS_LANES)state[writers_base()+i]=-1;
+    memoryBarrierBuffer();barrier();
+    for(int i=int(lane);i<64;i+=ISO_EPZS_LANES)
+        if(state[unsafe_base()+i]!=0)atomicOr(state[parallel_base()],1);
+}
+
+void initialize_local_cache(int mb) {
+    generation=(((uint(state[0])>>22)+uint(mb))%1023u)<<22;
+    for(int i=int(lane);i<64;i+=ISO_EPZS_LANES) {
+        keys[i]=0u;raw_scores[i]=0;written[i]=0;unsafe_keys[i]=0;
+    }
+    barrier();
+}
+
+void store_independent_cache(int mb) {
+    if(lane==0u && unsafe_search)atomicOr(state[parallel_base()],2);
+    int at=scratch_base()+128*mb;
+    for(int i=int(lane);i<64;i+=ISO_EPZS_LANES) {
+        // Resolve reads only the highest recorded raster writer. Untouched
+        // slots have no writer and their private scratch is never consumed.
+        if(written[i]!=0) {
+            state[at+i]=int(keys[i]);state[at+64+i]=raw_scores[i];
+            atomicMax(state[writers_base()+i],mb);
+        }
+    }
+}
+
+void resolve_parallel_cache() {
+    uint start=uint(state[0])>>22;
+    uint total=start+uint(mb_count)-1u;
+    int last_wrap=total>=1023u?int((total/1023u)*1023u)-int(start):-1;
+    // Every lane must capture the old generation before lane0 publishes the
+    // next one. This is a device-memory and execution boundary, not just a
+    // workgroup-shared-memory barrier.
+    memoryBarrierBuffer();barrier();
+    for(int i=int(lane);i<64;i+=ISO_EPZS_LANES) {
+        int writer=state[writers_base()+i];
+        uint key=uint(state[2+i]);int score=state[66+i];
+        if(writer>=0) {
+            int at=scratch_base()+128*writer;
+            key=uint(state[at+i]);score=state[at+64+i];
+        }
+        if(last_wrap>=0 && writer<last_wrap)key=0u;
+        state[2+i]=int(key);state[66+i]=score;
+        state[unsafe_base()+i]=0;
+    }
+    if(lane==0u) {
+        state[0]=int(((total%1023u)+1u)<<22);
+        state[parallel_base()+1]=4; // Actual accepted independent search.
+    }
+}
+
+void main() {
+    lane=gl_LocalInvocationID.x;
+    mb_height=coded_height/16;mb_count=mb_width*mb_height;
+    int group=int(gl_WorkGroupID.x+gl_WorkGroupID.y*gl_NumWorkGroups.x);
+    search_fcode=state[1]==0?1:state[1];
+    penalty_factor=(rec[10]*118)>>7;
+    if(schedule_phase==1) {
+        if(group==0)initialize_parallel();
+        return;
+    }
+    if(schedule_phase==3) {
+        if(group!=0)return;
+        if(state[parallel_base()]==0) {
+            resolve_parallel_cache();
+            return;
+        }
+    }
+    bool independent=schedule_phase==2;
+    bool repair=schedule_phase==3;
+    bool raster=repair || (!independent && wavefront_rank==-1);
+    int first=0,last=mb_count;
+    if(raster) {
+        if(group!=0)return;
+        load_cache();
+    } else {
+        int y=(independent || wavefront_rank==-2)?group/mb_width:group;
+        int x=(independent || wavefront_rank==-2)?group%mb_width:wavefront_rank-2*y;
+        if(x<0 || x>=mb_width || y>=mb_height)return;
+        first=y*mb_width+x;last=first+1;
+        initialize_local_cache(first);
+    }
+    // All routes share this one search callsite. Avoiding multiple inlined
+    // copies bounds driver JIT memory without changing candidate arithmetic,
+    // reduction participation, cache accesses or per-MB candidate order.
+    for(int mb=first;mb<last;mb++) {
+        if(repair) {
+            // Speculation does not touch original cache/history, but it can
+            // select intra. Restore both P-picture flags before exact replay.
+            if(lane==0u){rec[mb*416+6]=0;rec[mb*416+15]=1;}
+            memoryBarrierBuffer();barrier();
+        }
+        process_mb(mb);
+    }
+    if(independent) {
+        store_independent_cache(first);
+    } else if(raster) {
+        store_cache();
+        if(repair && lane==0u)state[parallel_base()+1]=2;
+    } else if(first==mb_count-1) {
+        // Legacy stock wavefront retains its bounded, last-block-cache route.
+        for(int i=int(lane);i<64;i+=ISO_EPZS_LANES) {
+            state[2+i]=int(keys[i]);state[66+i]=raw_scores[i];
+            state[unsafe_base()+i]=unsafe_keys[i];
+        }
+    }
+}

@@ -1,0 +1,13 @@
+{
+  "name": "zlib",
+  "version": "1.4",
+  "release_date": "2026-11-04",
+  "source_url": "https://zlib.net/zlib-1.4.tar.xz",
+  "source_sha256": "4f11c512053d7bab8d9e9b89bde3575add3e4c50a383b42ef6cb837035fc5a7c",
+  "hash_reference_url": "https://zlib.net/",
+  "hash_verified": true,
+  "signature_verified": false,
+  "retrieved_utc": "2026-11-12T16:04:01.587593+00:00",
+  "source_modifications": [],
+  "license_file": "LICENSE"
+}

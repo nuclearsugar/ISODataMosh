@@ -1,0 +1,38 @@
+#version 430 core
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// Exact integer BT.709 limited-range equations from ISO DataMosh 1.52.31
+// src/codec/ColorConversion.cpp. The source texture uses GL_RGBA8 storage
+// (no automatic sRGB texture decode). RGB bytes retain ISO's R'G'B' meaning.
+layout(local_size_x=8,local_size_y=8) in;
+layout(binding=0) uniform sampler2D source_rgba;
+layout(std430,binding=0) writeonly buffer YUV { int yuv[]; };
+layout(std430,binding=1) writeonly buffer Alpha { int alpha[]; };
+uniform ivec2 visible_shape;
+uniform ivec2 coded_shape;
+uniform int flip_y;
+ivec4 source_pixel(ivec2 p) {
+    p=clamp(p,ivec2(0),visible_shape-1);
+    if(flip_y!=0)p.y=visible_shape.y-1-p.y;
+    return ivec4(floor(texelFetch(source_rgba,p,0)*255.0+0.5));
+}
+void main() {
+    ivec2 p=ivec2(gl_GlobalInvocationID.xy);
+    if(any(greaterThanEqual(p,coded_shape)))return;
+    ivec4 rgba=source_pixel(p);
+    int i=p.y*coded_shape.x+p.x;
+    yuv[i]=clamp(16+((11966*rgba.r+40254*rgba.g+4064*rgba.b+32768)>>16),0,255);
+#ifndef ISO_OPAQUE_PRODUCTION
+    alpha[i]=rgba.a;
+#endif
+    if((p.x&1)!=0||(p.y&1)!=0)return;
+    // FFglitch pads YUV after visible RGB-to-420 conversion. Replicate the
+    // last complete 2x2 chroma sample; averaging repeated last-edge RGB pixels
+    // would produce different U/V outside a non-macroblock-aligned image.
+    ivec2 cp=min(p,visible_shape-ivec2(2));
+    ivec3 sum=source_pixel(cp).rgb+source_pixel(cp+ivec2(1,0)).rgb+
+                         source_pixel(cp+ivec2(0,1)).rgb+source_pixel(cp+ivec2(1,1)).rgb;
+    int size=coded_shape.x*coded_shape.y;
+    int c=(p.y/2)*(coded_shape.x/2)+p.x/2;
+    yuv[size+c]=clamp(128+((-6596*sum.r-22189*sum.g+28784*sum.b+131072)>>18),0,255);
+    yuv[size+size/4+c]=clamp(128+((28784*sum.r-26145*sum.g-2639*sum.b+131072)>>18),0,255);
+}

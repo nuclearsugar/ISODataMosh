@@ -1,0 +1,19 @@
+{
+  "description": "Khronos headers from the original build toolchain.",
+  "files": [
+    {
+      "path": "GL/glcorearb.h",
+      "upstream": "https://github.com/KhronosGroup/OpenGL-Registry/blob/main/api/GL/glcorearb.h",
+      "sha256": "20d5168d6ab35fc3bc43c42d1b104702d1f4b117392abdd6bb8f5767083cfdd2",
+      "license": "MIT",
+      "copyright": "2013-2020 The Khronos Group Inc."
+    },
+    {
+      "path": "KHR/khrplatform.h",
+      "upstream": "https://github.com/KhronosGroup/EGL-Registry/blob/main/api/KHR/khrplatform.h",
+      "sha256": "7b1e01aaa7ad8f6fc34b5c7bdf79ebf5189bb09e2c4d2e79fc5d350623d11e83",
+      "license": "MIT",
+      "copyright": "2008-2018 The Khronos Group Inc."
+    }
+  ]
+}

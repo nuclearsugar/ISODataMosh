@@ -1,0 +1,75 @@
+#version 430 core
+/*
+ * SPDX-License-Identifier: LGPL-2.1-or-later
+ * Copyright (c) 2001 Michael Niedermayer <michaelni@gmx.at>
+ * Copyright (c) 2011 Ronald S. Bultje <rsbultje@gmail.com>
+ * Copyright (c) 2015 Christophe Gisquet
+ *
+ * Integer port of the pinned FFglitch/FFmpeg x86-64 8-bit IDCT, from
+ * libavcodec/x86/simple_idct10.asm and simple_idct10_template.asm.
+ * The SSE2 and AVX routines instantiate the same arithmetic. Unlike the
+ * scalar simple IDCT, both passes use signed saturated packing; the column
+ * bias is a WRAPPING 16-bit add. The DC-only row shortcut also wraps 16 bits.
+ * Unsigned products/sums reproduce PMADDWD/PADDD/PSUBD modulo 2^32 exactly.
+ *
+ * Input: natural-order, already dequantized int16 coefficients stored as int.
+ * Output: natural-order signed int16 residual samples stored as int.
+ * Native CPU input is transposed by its IDCT permutation; the GPU input is
+ * intentionally natural order, so no CPU permutation is applied here.
+ * One 8x8 workgroup per block, with a flattened two-dimensional group grid.
+ * Redistribution/modification: LGPL version 2.1 or (at your option) later.
+ * Provided without warranty; see the project's license files.
+ */
+layout(local_size_x=8, local_size_y=8) in;
+layout(std430,binding=0) readonly buffer Coefficients { int coefficients[]; };
+layout(std430,binding=1) writeonly buffer Residuals { int residuals[]; };
+uniform int block_count;
+shared int values[64];
+const int W1=22725,W2=21407,W3=19266,W4=16383,W5=12873,W6=8867,W7=4520;
+int narrow16(int a) { return bitfieldExtract(a,0,16); }
+uint product32(int a,int b) { return uint(a)*uint(b); }
+void idct1d(in int r[8],out int o[8],bool row) {
+    if(row && ((r[1]|r[2]|r[3]|r[4]|r[5]|r[6]|r[7])==0)) {
+        int dc=narrow16(r[0]*8);
+        for(int j=0;j<8;++j)o[j]=dc;
+        return;
+    }
+    // The assembly's PADDW happens BEFORE the column PMADDWD.
+    uint a0=row ? product32(W4,r[0])+1024u : product32(W4,narrow16(r[0]+32));
+    uint a1=a0,a2=a0,a3=a0;
+    a0+=product32(W2,r[2]);a1+=product32(W6,r[2]);
+    a2-=product32(W6,r[2]);a3-=product32(W2,r[2]);
+    a0+=product32(W4,r[4])+product32(W6,r[6]);
+    a1-=product32(W4,r[4])+product32(W2,r[6]);
+    a2-=product32(W4,r[4])-product32(W2,r[6]);
+    a3+=product32(W4,r[4])-product32(W6,r[6]);
+    uint b0=product32(W1,r[1])+product32(W3,r[3])+product32(W5,r[5])+product32(W7,r[7]);
+    uint b1=product32(W3,r[1])-product32(W7,r[3])-product32(W1,r[5])-product32(W5,r[7]);
+    uint b2=product32(W5,r[1])-product32(W1,r[3])+product32(W7,r[5])+product32(W3,r[7]);
+    uint b3=product32(W7,r[1])-product32(W5,r[3])+product32(W3,r[5])-product32(W1,r[7]);
+    int shift=row?11:20;
+    o[0]=int(a0+b0)>>shift;o[7]=int(a0-b0)>>shift;
+    o[1]=int(a1+b1)>>shift;o[6]=int(a1-b1)>>shift;
+    o[2]=int(a2+b2)>>shift;o[5]=int(a2-b2)>>shift;
+    o[3]=int(a3+b3)>>shift;o[4]=int(a3-b3)>>shift;
+    // PACKSSDW is saturation, not an int16 narrowing conversion.
+    for(int j=0;j<8;++j)o[j]=clamp(o[j],-32768,32767);
+}
+void main() {
+    int block=int(gl_WorkGroupID.x+gl_WorkGroupID.y*gl_NumWorkGroups.x);
+    if(block>=block_count)return;
+    int x=int(gl_LocalInvocationID.x),y=int(gl_LocalInvocationID.y),i=y*8+x;
+    values[i]=narrow16(coefficients[block*64+i]);
+    barrier();
+    if(x==0) {
+        int r[8],o[8];for(int j=0;j<8;++j)r[j]=values[y*8+j];
+        idct1d(r,o,true);for(int j=0;j<8;++j)values[y*8+j]=o[j];
+    }
+    barrier();
+    if(y==0) {
+        int r[8],o[8];for(int j=0;j<8;++j)r[j]=values[j*8+x];
+        idct1d(r,o,false);for(int j=0;j<8;++j)values[j*8+x]=o[j];
+    }
+    barrier();
+    residuals[block*64+i]=values[i];
+}

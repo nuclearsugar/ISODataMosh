@@ -1,0 +1,42 @@
+#version 430 core
+/*
+SPDX-License-Identifier: LGPL-2.1-or-later
+Copyright (c) 2000, 2001 Fabrice Bellard
+Copyright (c) 2002-2013 Michael Niedermayer <michaelni@gmx.at>
+Port of FFglitch 0.10.2 libavcodec/mpegvideo.c encoder reconstruction.
+The default encoder omits intra mismatch control (AV_CODEC_FLAG_BITEXACT off).
+Decoder reconstruction deliberately uses the separate edit_dequant.comp pass.
+*/
+layout(local_size_x=64) in;
+layout(std430,binding=0) readonly buffer Quantized { int qcoeff[]; };
+layout(std430,binding=1) readonly buffer BlockMetadata { ivec4 block_meta[]; };
+layout(std430,binding=2) readonly buffer Matrices { int matrix[]; };
+layout(std430,binding=3) writeonly buffer Dequantized { int dequant[]; };
+uniform int block_count;
+int int16(int value) { return int(uint(value)<<16)>>16; }
+void main() {
+    int block=int(gl_GlobalInvocationID.x);
+    if(block>=block_count)return;
+    ivec4 meta=block_meta[block];
+    int base=block*64;
+    if(meta.y==0){for(int k=0;k<64;k++)dequant[base+k]=0;return;}
+    int scale=meta.z*2;
+    // Native MPEG-2 encoding aliases chroma tables to luma tables.
+    int mbase=meta.x!=0?0:64;
+    int parity=1;
+    int values[64];
+    for(int k=0;k<64;k++) {
+        int q=qcoeff[base+k];
+        int v=0;
+        if(meta.x!=0&&k==0)v=q*8;
+        else if(q!=0){
+            int mag=meta.x!=0?(abs(q)*scale*matrix[mbase+k])>>4:
+                                ((2*abs(q)+1)*scale*matrix[mbase+k])>>5;
+            v=q<0?-mag:mag;
+        }
+        v=int16(v);
+        values[k]=v;parity^=v;
+    }
+    if(meta.x==0)values[63]^=parity&1;
+    for(int k=0;k<64;k++)dequant[base+k]=values[k];
+}

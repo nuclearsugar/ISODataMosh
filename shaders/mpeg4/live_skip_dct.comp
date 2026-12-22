@@ -1,0 +1,27 @@
+#version 430
+/* SPDX-License-Identifier: LGPL-2.1-or-later
+ * Original FFglitch MPEG encoder's pre-quantization skip-DCT decision.
+ * Integer-motion luma SSE is measured before half-pixel refinement. Only
+ * low-variance MBs can suppress a block, based on its actual residual SAD.
+ * Binding7 temporarily carries SSE at mb*384, before FDCT overwrites it.
+ * Source: libavcodec/motion_est.c and mpegvideo_enc.c, FFglitch 0.10.2.
+ */
+layout(local_size_x=64) in;
+layout(std430,binding=0) readonly buffer Records { int rec[]; };
+layout(std430,binding=6) buffer Spatial { int spatial[]; };
+layout(std430,binding=7) readonly buffer IntegerMotionSSE { int integer_sse[]; };
+shared int sad[64];
+void main() {
+    int block=int(gl_WorkGroupID.x+gl_WorkGroupID.y*gl_NumWorkGroups.x);
+    if(block>=(rec.length()/416)*6)return;
+    int mb=block/6,base=mb*416,q=rec[base+10];
+    if(rec[base+6]!=0 || ((integer_sse[mb*384]+128)>>8)>=2*q*q)return;
+    int lane=int(gl_LocalInvocationID.x),index=block*64+lane;
+    sad[lane]=abs(spatial[index]);
+    barrier();
+    for(int span=32;span>0;span>>=1) {
+        if(lane<span)sad[lane]+=sad[lane+span];
+        barrier();
+    }
+    if(sad[0]<20*q)spatial[index]=0;
+}

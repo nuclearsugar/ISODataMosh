@@ -1,0 +1,588 @@
+#version 430 core
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// Cooperative FFglitch 0.10.2 / FFmpeg MPEG-2 EPZS port. Derived from
+// libavcodec/motion_est.c and motion_est_template.c (Michael Niedermayer).
+// Profile: progressive 4:2:0, P16x16, SAD/SAD/SAD, dia_size=0, me_pre=0,
+// last_pred=0, mv0_threshold=256, one motion-estimation thread, +nopimb.
+//
+// Stock spatial predictors retain the original raster schedule. ISO callback
+// predictors are zero, allowing independent macroblock searches against the
+// untouched previous temporal table. A GPU-only guard rejects coordinate/cache
+// hazards and reruns the exact raster search before publishing its results.
+// Within each macroblock lanes preserve candidate order and exact reductions.
+#ifndef EPZS_WORKGROUP_SIZE
+#define EPZS_WORKGROUP_SIZE 32
+#endif
+#if EPZS_WORKGROUP_SIZE < 1 || EPZS_WORKGROUP_SIZE > 256 || (EPZS_WORKGROUP_SIZE & (EPZS_WORKGROUP_SIZE - 1)) != 0
+#error EPZS_WORKGROUP_SIZE must be a power of two between 1 and 256
+#endif
+layout(local_size_x=EPZS_WORKGROUP_SIZE,local_size_y=1,local_size_z=1) in;
+layout(std430,binding=0) readonly buffer Current { int current[]; };
+layout(std430,binding=1) readonly buffer Reference { int reference[]; };
+layout(std430,binding=2) coherent buffer Vectors { ivec4 vectors[]; };
+layout(std430,binding=3) writeonly buffer MotionStatistics { int fullpel_variance[]; };
+layout(std430,binding=4) coherent buffer EPZSState { int state[]; };
+layout(std430,binding=5) readonly buffer Refresh { int refresh_mask[]; };
+layout(std430,binding=6) writeonly buffer EPZSTrace { int trace[]; };
+layout(std430,binding=7) buffer IsoSourceControl {
+    ivec4 source_flags; dvec4 source_numbers; int refresh_selection[];
+};
+
+uniform ivec2 coded_shape;
+uniform int qscale_code;
+uniform int force_intra;
+uniform int halfpel;
+uniform int native_sad;
+// Native AVCodecContext.me_range, in half-luma-pixel units; zero => 4096.
+uniform int me_range;
+// Requested FFglitch -fcode expression value. MPEG-2 clips this to [1,5]
+// AFTER estimating the frame. The first P frame therefore searches at 1.
+uniform int f_code;
+uniform int trace_enabled;
+// One after construction, explicit reset, resize, or motion-mode change.
+// A normal I picture does not reset native cache generation or f_code.
+uniform int reset_history;
+// ISO's all-inter callback calls set_p_mv_tables(..., candidate_mv4=0).
+// MPEG-2 does not execute the later FMT_H263 motion_val update, so its
+// spatial predictor table stays zero throughout this codec lifecycle.
+// Stock FFglitch behavior remains available with zero (the lab default).
+uniform int iso_callback_predictors;
+uniform int iso_refresh;
+// 0: reference raster / parallel I initialization, 1: initialize speculation,
+// 2: one independent ISO callback macroblock per group, 3: resolve cache or
+// rerun exact raster after a hazard, 4: parallel clipping/history publication.
+uniform int schedule_phase;
+
+// State words: generation; previous coding f_code (0 means initial 1);
+// 64 cache keys; 64 raw SAD cache values; 2 words of temporal MV per MB.
+// The original prefix is unchanged. Appended scratch: 64 unsafe-key flags,
+// one frame guard, 64 last-raster-writer indices, then 128 cache words per MB.
+const int HISTORY_BASE=130;
+const uint GENERATION_STEP=1u<<22;
+const int MV_BITS=11;
+const int MAP_SHIFT=3;
+const int MAP_MASK=63;
+// The cache belongs to the entire ordered search, not to individual lanes
+// or macroblocks. Load and flush its exact persistent 128 words once/frame.
+shared uint cache_keys[64];
+shared int cache_scores[64];
+shared int cache_written[64];
+shared int cache_unsafe[64];
+shared int sad_parts[EPZS_WORKGROUP_SIZE];
+shared ivec3 statistic_parts[EPZS_WORKGROUP_SIZE];
+uint generation;
+ivec2 origin;
+ivec2 lower;
+ivec2 upper;
+ivec2 predictor;
+int penalty_factor;
+int search_fcode;
+int mb_width;
+int mb_height;
+int mb_count;
+bool unsafe_search;
+
+// Generation steps are 2^22 apart. If every evaluated coordinate number lies
+// strictly within (-2^21,2^21), different generations cannot share a key.
+// The native generation wrap clears keys. Out-of-envelope candidates keep the
+// full original search range, but select the exact raster repair path.
+bool unsafe_coordinate(ivec2 mv) {
+    int number=mv.y*2048+mv.x;
+    return number<=-2097152 || number>=2097152;
+}
+
+int parallel_base() {return HISTORY_BASE+2*mb_count;}
+int scratch_base() {return parallel_base()+129;}
+
+int reduce_sad(int value) {
+    uint lane=gl_LocalInvocationIndex;
+    sad_parts[lane]=value;
+    barrier();
+    for(uint stride=EPZS_WORKGROUP_SIZE/2u;stride!=0u;stride>>=1u) {
+        if(lane<stride)sad_parts[lane]+=sad_parts[lane+stride];
+        barrier();
+    }
+    int result=sad_parts[0];
+    // All lanes must consume element zero before a subsequent candidate
+    // overwrites the scratch array. The final tree barrier alone does not
+    // protect that read from a fast lane entering the next reduction.
+    barrier();
+    return result;
+}
+
+ivec3 reduce_statistics(ivec3 value) {
+    uint lane=gl_LocalInvocationIndex;
+    statistic_parts[lane]=value;
+    barrier();
+    for(uint stride=EPZS_WORKGROUP_SIZE/2u;stride!=0u;stride>>=1u) {
+        if(lane<stride)statistic_parts[lane]+=statistic_parts[lane+stride];
+        barrier();
+    }
+    ivec3 result=statistic_parts[0];
+    barrier();
+    return result;
+}
+
+int mv_penalty(int value) {
+    if(value==0)return 1;
+    int residual_bits=search_fcode-1;
+    int code=((abs(value)-1)>>residual_bits)+1;
+    int bits=code==1 ? 2 : code==2 ? 3 : code==3 ? 4 : code==4 ? 6 :
+             code<8 ? 7 : code<11 ? 9 : 10;
+    return code<17 ? bits+1+residual_bits : 12+residual_bits;
+}
+
+int predict(ivec2 p,ivec2 mv) {
+    int relative_row=p.y-origin.y;
+    p+=mv>>1;
+    int i=p.y*coded_shape.x+p.x;
+    int a=reference[i];
+    ivec2 fraction=mv&1;
+    if(fraction.x==0 && fraction.y==0)return a;
+    if(fraction.y==0)return (a+reference[i+1]+1)>>1;
+    if(fraction.x==0)return (a+reference[i+coded_shape.x]+1)>>1;
+    if(native_sad!=0) {
+        // ff_sad16_approx_xy2_sse2: pairwise rounded averages, with a
+        // saturated -1 correction alternating by CURRENT macroblock row.
+        // Its row parity is measured before the candidate motion offset.
+        int top=(a+reference[i+1]+1)>>1;
+        int bottom=(reference[i+coded_shape.x]+reference[i+coded_shape.x+1]+1)>>1;
+        if((relative_row&1)==0)bottom=max(bottom-1,0);else top=max(top-1,0);
+        return (top+bottom+1)>>1;
+    }
+    return (a+reference[i+1]+reference[i+coded_shape.x]+reference[i+coded_shape.x+1]+2)>>2;
+}
+
+int sad(ivec2 half_mv) {
+    int result=0;
+    // A uniform-dependent bound keeps drivers from expanding every SAD
+    // call site into 256 copies. Valid coded dimensions are at least 16x16.
+    int count=min(256,coded_shape.x*coded_shape.y);
+    for(int i=int(gl_LocalInvocationIndex);i<count;i+=EPZS_WORKGROUP_SIZE) {
+        ivec2 p=origin+ivec2(i&15,i>>4);
+        result+=abs(current[p.y*coded_shape.x+p.x]-predict(p,half_mv));
+    }
+    return reduce_sad(result);
+}
+
+int cache_index(ivec2 mv) {
+    return int(((uint(mv.y)<<MAP_SHIFT)+uint(mv.x))&uint(MAP_MASK));
+}
+
+uint cache_key(ivec2 mv) {
+    unsafe_search=unsafe_search || unsafe_coordinate(mv);
+    return (uint(mv.y)<<MV_BITS)+uint(mv.x)+generation;
+}
+
+// The native map is a direct-mapped cache, NOT a set of all evaluated MVs.
+// Hash collisions replace entries; revisiting a displaced candidate must
+// evaluate it again. Ties never replace the current winner.
+bool check_candidate(ivec2 candidate,inout ivec2 best,inout int best_score) {
+    int index=cache_index(candidate);
+    uint key=cache_key(candidate);
+    if(cache_keys[index]==key)return false;
+    int raw=sad(candidate*2);
+    if(gl_LocalInvocationIndex==0u) {
+        cache_keys[index]=key;
+        cache_scores[index]=raw;
+        cache_written[index]=1;
+        cache_unsafe[index]=unsafe_coordinate(candidate)?1:0;
+    }
+    barrier();
+    ivec2 delta=candidate*2-predictor;
+    int score=raw+(mv_penalty(delta.x)+mv_penalty(delta.y))*penalty_factor;
+    if(score<best_score) {
+        best=candidate;
+        best_score=score;
+        return true;
+    }
+    return false;
+}
+
+ivec2 spatial(int x,int y) {
+    if(x<0 || x>=mb_width || y<0 || y>=mb_height)return ivec2(0);
+    if(iso_callback_predictors!=0)return ivec2(0);
+    return vectors[y*mb_width+x].xy;
+}
+
+ivec2 temporal(int x,int y) {
+    if(x<0 || x>=mb_width || y<0 || y>=mb_height)return ivec2(0);
+    int offset=HISTORY_BASE+2*(y*mb_width+x);
+    // (last_mv * 32768 + 32768) >> 16, including negative half-pixel MVs.
+    // Spatial candidates use floor(mv/2), but this rounds toward +infinity.
+    return (ivec2(state[offset],state[offset+1])+1)>>1;
+}
+
+ivec2 median3(ivec2 a,ivec2 b,ivec2 c) {
+    return max(min(a,b),min(max(a,b),c));
+}
+
+void small_diamond(inout ivec2 best,inout int best_score) {
+    // Refinement reads neighboring raw SAD values from this exact map.
+    int index=cache_index(best);
+    uint key=cache_key(best);
+    if(cache_keys[index]!=key) {
+        int raw=sad(best*2);
+        if(gl_LocalInvocationIndex==0u) {
+            cache_scores[index]=raw;
+            cache_keys[index]=key;
+            cache_written[index]=1;
+            cache_unsafe[index]=unsafe_coordinate(best)?1:0;
+        }
+        barrier();
+    }
+    int next_dir=-1;
+    for(;;) {
+        int dir=next_dir;
+        ivec2 center=best;
+        next_dir=-1;
+        const ivec2 offsets[4]=ivec2[4](ivec2(-1,0),ivec2(0,-1),ivec2(1,0),ivec2(0,1));
+        // Preserve left, up, right, down order. Keep the expensive SAD and
+        // workgroup reduction at one call site; the dynamic bound is four
+        // for every supported picture (coded dimensions are at least 16).
+        int directions=min(4,coded_shape.x);
+        for(int i=0;i<directions;i++) {
+            ivec2 candidate=center+offsets[i];
+            bool inside=i==0 ? center.x>lower.x : i==1 ? center.y>lower.y :
+                        i==2 ? center.x<upper.x : center.y<upper.y;
+            if(dir==(i+2)%4 || !inside)continue;
+            if(check_candidate(candidate,best,best_score))next_dir=i;
+        }
+        if(next_dir==-1)return;
+    }
+}
+
+void epzs(int mb_x,int mb_y,out ivec2 best,out int best_score,out int skipped) {
+    ivec2 left=spatial(mb_x-1,mb_y);
+    left.x=min(left.x,upper.x*2);
+    predictor=left; // MPEG-2 uses LEFT; the median is only a search candidate.
+    ivec2 top=ivec2(0),top_right=ivec2(0);
+    if(mb_y!=0) {
+        top=spatial(mb_x,mb_y-1);
+        top_right=spatial(mb_x+1,mb_y-1);
+        top.y=min(top.y,upper.y*2);
+        top_right.x=max(top_right.x,lower.x*2);
+        top_right.y=min(top_right.y,upper.y*2);
+    }
+
+    generation+=GENERATION_STEP;
+    if(generation==0u) {
+        generation=GENERATION_STEP;
+        for(int i=int(gl_LocalInvocationIndex);i<64;i+=EPZS_WORKGROUP_SIZE)
+            {cache_keys[i]=0u;cache_unsafe[i]=0;}
+        barrier();
+    }
+    best=ivec2(0);
+    // Native MPEG-2 P initialization deliberately does NOT charge zero MV
+    // a predictor penalty unless the separate +mv0 flag is enabled.
+    best_score=sad(ivec2(0));
+    if(gl_LocalInvocationIndex==0u) {
+        cache_keys[0]=generation;
+        cache_scores[0]=best_score;
+        cache_written[0]=1;
+        cache_unsafe[0]=0;
+    }
+    barrier();
+    skipped=0;
+
+    // Cache collisions and ties make the visit order observable. Stage the
+    // original candidates in order, then run one candidate-scoring call site.
+    // The threshold for neighbors is evaluated only after the primary list.
+    ivec2 candidates[11];
+    int count=0;
+    if(mb_y==0) {
+        candidates[count++]=left>>1;
+        candidates[count++]=clamp(temporal(mb_x,mb_y),lower,upper);
+    } else {
+        if(best_score<256 && all(equal(left|top|top_right,ivec2(0)))) {
+            skipped=1;
+            return;
+        }
+        ivec2 middle=median3(left,top,top_right)>>1;
+        candidates[count++]=middle;
+        candidates[count++]=clamp(middle+ivec2(0,-1),lower,upper);
+        candidates[count++]=clamp(middle+ivec2(0,1),lower,upper);
+        candidates[count++]=clamp(middle+ivec2(-1,0),lower,upper);
+        candidates[count++]=clamp(middle+ivec2(1,0),lower,upper);
+        candidates[count++]=clamp(temporal(mb_x,mb_y),lower,upper);
+        candidates[count++]=left>>1;
+        candidates[count++]=top>>1;
+        candidates[count++]=top_right>>1;
+    }
+    int primary=count;
+    candidates[count++]=clamp(temporal(mb_x+1,mb_y),lower,upper);
+    if(mb_y+1<mb_height)candidates[count++]=clamp(temporal(mb_x,mb_y+1),lower,upper);
+    for(int i=0;i<count;i++) {
+        if(i==primary && best_score<=16*16*4)break;
+        check_candidate(candidates[i],best,best_score);
+    }
+    small_diamond(best,best_score);
+}
+
+void check_half(ivec2 center,ivec2 offset,inout ivec2 best,inout int best_score) {
+    ivec2 candidate=center+offset;
+    // This PLUS is intentional: sad_hpel_motion_search uses pred + mv,
+    // unlike the full-pixel stage. Changing it breaks native behavior.
+    ivec2 pen=predictor+candidate;
+    int score=sad(candidate)+(mv_penalty(pen.x)+mv_penalty(pen.y))*penalty_factor;
+    if(score<best_score) {
+        best=candidate;
+        best_score=score;
+    }
+}
+
+ivec2 refine_half(ivec2 full_mv,int skipped,inout int score) {
+    ivec2 center=full_mv*2;
+    ivec2 best=center;
+    if(skipped!=0 || halfpel==0)return best;
+    if(any(lessThanEqual(full_mv,lower)) || any(greaterThanEqual(full_mv,upper)))return best;
+    int index=cache_index(full_mv);
+    int t=cache_scores[(index-8)&MAP_MASK];
+    int l=cache_scores[(index-1)&MAP_MASK];
+    int r=cache_scores[(index+1)&MAP_MASK];
+    int b=cache_scores[(index+8)&MAP_MASK];
+    // Build the native ordered list before scoring. The offsets depend only
+    // on the four cached scores. Ties still keep the first best candidate.
+    ivec2 offsets[4];
+    if(t<=b) {
+        offsets[0]=ivec2(0,-1);
+        if(l<=r) {
+            offsets[1]=ivec2(-1,-1);
+            offsets[2]=t+r<=b+l ? ivec2(1,-1) : ivec2(-1,1);
+            offsets[3]=ivec2(-1,0);
+        } else {
+            offsets[1]=ivec2(1,-1);
+            offsets[2]=t+l<=b+r ? ivec2(-1,-1) : ivec2(1,1);
+            offsets[3]=ivec2(1,0);
+        }
+    } else {
+        if(l<=r) {
+            offsets[0]=t+l<=b+r ? ivec2(-1,-1) : ivec2(1,1);
+            offsets[1]=ivec2(-1,0);
+            offsets[2]=ivec2(-1,1);
+        } else {
+            offsets[0]=t+r<=b+l ? ivec2(1,-1) : ivec2(-1,1);
+            offsets[1]=ivec2(1,0);
+            offsets[2]=ivec2(1,1);
+        }
+        offsets[3]=ivec2(0,1);
+    }
+    for(int i=0;i<min(4,coded_shape.x);i++)check_half(center,offsets[i],best,score);
+    return best;
+}
+
+void process_mb(int mb) {
+    int lane=int(gl_LocalInvocationIndex);
+    int range=me_range>>1;
+    if(range==0 || range>2048)range=2048;
+    unsafe_search=false;
+    int mb_x=mb%mb_width;
+    int mb_y=mb/mb_width;
+    origin=ivec2(mb_x,mb_y)*16;
+    lower=max(-origin,ivec2(-range));
+    upper=min(coded_shape-16-origin,ivec2(range));
+    ivec2 full_mv;
+    int full_score,skipped;
+    epzs(mb_x,mb_y,full_mv,full_score,skipped);
+    // Native mc_mb_var is the full-pixel winner SSE, before refinement.
+    int sse=0,sum=0,norm=0;
+    int pixel_count=min(256,coded_shape.x*coded_shape.y);
+    for(int pixel=lane;pixel<pixel_count;pixel+=EPZS_WORKGROUP_SIZE) {
+        ivec2 p=origin+ivec2(pixel&15,pixel>>4);
+        int value=current[p.y*coded_shape.x+p.x];
+        int difference=value-predict(p,full_mv*2);
+        sse+=difference*difference;
+#ifndef ISO_LEAN_PRODUCTION
+        sum+=value;
+        norm+=value*value;
+#endif
+    }
+#ifdef ISO_LEAN_PRODUCTION
+    // SSE drives encoder_skip and remains required; sum/norm only feed trace.
+    sse=reduce_sad(sse);
+#else
+    ivec3 statistics=reduce_statistics(ivec3(sse,sum,norm));
+    sse=statistics.x;sum=statistics.y;norm=statistics.z;
+#endif
+    int half_score=full_score;
+    bool selected_intra=false;
+    if(iso_refresh!=0) {
+        int selection=refresh_selection[mb];
+        double magnitude=double(full_mv.x)*double(full_mv.x)+double(full_mv.y)*double(full_mv.y);
+        selected_intra=(selection&1)!=0 || ((selection&2)!=0 && source_flags.y==0 &&
+            source_numbers.z>=0.0 && magnitude>=source_numbers.z);
+    }
+    ivec2 half_mv=selected_intra?full_mv:refine_half(full_mv,skipped,half_score);
+    if(lane==0) {
+        if(iso_refresh!=0)refresh_selection[mb]=(refresh_selection[mb]&3)|(selected_intra?4:0);
+        fullpel_variance[mb]=(sse+128)>>8;
+        vectors[mb]=ivec4(half_mv,0,0);
+        if(schedule_phase!=2) {
+            state[HISTORY_BASE+2*mb]=half_mv.x;
+            state[HISTORY_BASE+2*mb+1]=half_mv.y;
+        }
+#ifndef ISO_LEAN_PRODUCTION
+        if(trace_enabled!=0) {
+        int i=16*mb;
+        trace[i+0]=full_mv.x; trace[i+1]=full_mv.y;
+        trace[i+2]=full_score; trace[i+3]=skipped;
+        trace[i+4]=half_mv.x; trace[i+5]=half_mv.y;
+        trace[i+6]=half_score; trace[i+7]=penalty_factor;
+        trace[i+8]=predictor.x; trace[i+9]=predictor.y;
+        trace[i+10]=lower.x; trace[i+11]=upper.x;
+        trace[i+12]=lower.y; trace[i+13]=upper.y;
+        // Native uses unsigned sum*sum; maximal sum^2 exceeds INT_MAX.
+        trace[i+14]=(norm-int((uint(sum)*uint(sum))>>8)+500+128)>>8;
+        trace[i+15]=(sum+128)>>8;
+        }
+#endif
+    }
+    // The next macroblock's spatial and temporal predictors consume
+    // the leader's just-published values. Every access is coherent;
+    // the memory barrier and execution barrier make publication visible
+    // to all lanes before any of them starts the next ordered search.
+    memoryBarrierBuffer();
+    barrier();
+}
+
+void finish_vector(int mb) {
+    int coding_range=8<<clamp(f_code,1,5);
+    if(me_range!=0)coding_range=min(coding_range,me_range);
+    ivec2 mv=clamp(vectors[mb].xy,ivec2(-coding_range),ivec2(coding_range-1));
+    bool selected_intra=iso_refresh!=0 && (refresh_selection[mb]&4)!=0;
+    if(selected_intra || (iso_refresh==0 && refresh_mask[mb]!=0)) {
+        mv=ivec2(0);
+        if(iso_refresh==0)fullpel_variance[mb]=0;
+    }
+    vectors[mb]=ivec4(mv,0,0);
+    state[HISTORY_BASE+2*mb]=mv.x;
+    state[HISTORY_BASE+2*mb+1]=mv.y;
+}
+
+void raster_search(bool publish_history) {
+    int lane=int(gl_LocalInvocationIndex);
+    generation=uint(state[0]);
+    for(int i=lane;i<64;i+=EPZS_WORKGROUP_SIZE) {
+        cache_keys[i]=uint(state[2+i]);
+        cache_scores[i]=state[66+i];
+        cache_unsafe[i]=state[parallel_base()+i];
+        cache_written[i]=0;
+    }
+    barrier();
+    for(int mb=0;mb<mb_count;mb++)process_mb(mb);
+    // Temporal clipping follows all searches, exactly as in the native encoder.
+    if(publish_history)
+        for(int mb=lane;mb<mb_count;mb+=EPZS_WORKGROUP_SIZE)finish_vector(mb);
+    for(int i=lane;i<64;i+=EPZS_WORKGROUP_SIZE) {
+        state[2+i]=int(cache_keys[i]);
+        state[66+i]=cache_scores[i];
+        state[parallel_base()+i]=cache_unsafe[i];
+    }
+    if(lane==0) {
+        state[0]=int(generation);
+        state[1]=clamp(f_code,1,5);
+    }
+}
+
+void main() {
+    int lane=int(gl_LocalInvocationIndex);
+    int group=int(gl_WorkGroupID.x+gl_WorkGroupID.y*gl_NumWorkGroups.x);
+    int id=group*EPZS_WORKGROUP_SIZE+lane;
+    mb_width=coded_shape.x/16;
+    mb_height=coded_shape.y/16;
+    mb_count=mb_width*mb_height;
+    int base=parallel_base();
+
+    if(schedule_phase==0 && force_intra!=0) {
+        // I pictures are independent writes. A normal I preserves native
+        // cache/generation/f_code; an explicit reset clears those headers.
+        if(reset_history!=0 && id<HISTORY_BASE)state[id]=0;
+        if(reset_history!=0 && id<64)state[base+id]=0;
+        if(id<mb_count) {
+            vectors[id]=ivec4(0);
+            fullpel_variance[id]=0;
+            state[HISTORY_BASE+2*id]=0;
+            state[HISTORY_BASE+2*id+1]=0;
+#ifndef ISO_LEAN_PRODUCTION
+            if(trace_enabled!=0)for(int i=0;i<16;i++)trace[16*id+i]=0;
+#endif
+        }
+        return;
+    }
+    if(schedule_phase==4) {
+        if(id<mb_count)finish_vector(id);
+        return;
+    }
+    if(schedule_phase==1) {
+        if(group!=0)return;
+        for(int i=lane;i<64;i+=EPZS_WORKGROUP_SIZE)state[base+65+i]=-1;
+        if(lane==0) {
+            int hazard=0;
+            for(int i=0;i<64;i++)hazard|=state[base+i];
+            state[base+64]=hazard!=0?1:0;
+        }
+        return;
+    }
+
+    search_fcode=state[1]==0?1:state[1];
+    penalty_factor=(qscale_code*118)>>7;
+    if(schedule_phase==2) {
+        if(group>=mb_count)return;
+        // All temporal values remain the previous picture until phase 4.
+        // The exact native generation for this raster position is retained.
+        generation=(((uint(state[0])>>22)+uint(group))%1023u)<<22;
+        for(int i=lane;i<64;i+=EPZS_WORKGROUP_SIZE) {
+            cache_keys[i]=0u;cache_scores[i]=0;
+            cache_written[i]=0;cache_unsafe[i]=0;
+        }
+        barrier();
+        process_mb(group);
+        // One completed write per slot and macroblock. Selecting the highest
+        // raster writer reconstructs the exact persistent cache; scores remain
+        // intact when generation wrap clears only keys.
+        for(int i=lane;i<64;i+=EPZS_WORKGROUP_SIZE)if(cache_written[i]!=0) {
+            int at=scratch_base()+128*group+2*i;
+            state[at]=int(cache_keys[i]);state[at+1]=cache_scores[i];
+            atomicMax(state[base+65+i],group);
+        }
+        if(lane==0 && unsafe_search)atomicOr(state[base+64],2);
+        return;
+    }
+    if(group!=0)return;
+    if(schedule_phase==3) {
+        if(state[base+64]!=0) {
+            // Speculation never wrote initial cache/history. Its refresh
+            // choices retain the original low two selection bits, so this
+            // repair repeats the original search from the identical inputs.
+            raster_search(false);
+        } else {
+            uint steps=uint(state[0])>>22;
+            uint last=steps+uint(mb_count)-1u;
+            int cleared_at=last>=1023u?int((last/1023u)*1023u)-int(steps):-1;
+            // Order device reads before lane zero publishes the next header.
+            memoryBarrierBuffer();
+            barrier();
+            for(int i=lane;i<64;i+=EPZS_WORKGROUP_SIZE) {
+                int writer=state[base+65+i];
+                if(writer>=0) {
+                    int at=scratch_base()+128*writer+2*i;
+                    state[2+i]=state[at];state[66+i]=state[at+1];
+                }
+                if(cleared_at>=0 && writer<cleared_at)state[2+i]=0;
+                state[base+i]=0;
+            }
+            if(lane==0) {
+                state[0]=int(((last%1023u)+1u)<<22);
+                state[1]=clamp(f_code,1,5);
+            }
+        }
+        return;
+    }
+    // Reference schedule, also used by the standalone stock-predictor profile.
+    if(reset_history!=0) {
+        for(int i=lane;i<base+64;i+=EPZS_WORKGROUP_SIZE)state[i]=0;
+        memoryBarrierBuffer();barrier();
+        search_fcode=1;
+    }
+    raster_search(true);
+}
