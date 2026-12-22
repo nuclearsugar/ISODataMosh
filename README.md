@@ -3,9 +3,9 @@ This FFGL plugin datamoshes your visuals in real-time to create glitchy smearing
 <br><br>
 
 ## Download the FFGL plugin
+- https://www.patreon.com/c/isoscelesVJ
 - Available for Windows & Mac
 - Minimum version of Resolume required: v7.03.0
-- https://www.patreon.com/c/isoscelesVJ
 <br><br>
 
 ## Behind the scenes
