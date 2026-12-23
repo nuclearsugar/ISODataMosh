@@ -56,7 +56,7 @@ python3 -B scripts/generate_help.py --check
 ```
 
 The [parameter reference](docs/help/attribute_contract.txt) preserves the original IDs and labels used by the generator to check Help routing. The generator maps them to the current layout. Rebuilding the embedded Metal shaders after changing shader code also requires `glslangValidator`, `spirv-val`, and `spirv-cross`.
+<br><br>
 
 ## License
-
 ISO DataMosh is licensed under [LGPL-2.1-or-later](LICENSE). See [third-party licenses and acknowledgments](THIRD_PARTY_LICENSES.md) for component licenses and credits.
