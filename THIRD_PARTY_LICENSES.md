@@ -16,23 +16,21 @@ includes the GCC Runtime Library Exception and GPL version 3.
 
 - [01 · Credits and sources](#section-01)
 - [02 · FFglitch and FFmpeg](#section-02)
-- [03 · MPEG-4 - ISO MPEG4 Shader Lab](#section-03)
-- [04 · MPEG-2 - FFglitch Shader Lab](#section-04)
-- [05 · FFglitch Scripts](#section-05)
-- [06 · FFGL SDK](#section-06)
-- [07 · GLEW](#section-07)
-- [08 · Khronos](#section-08)
-- [09 · Independent JPEG Group](#section-09)
-- [10 · QuickJS](#section-10)
-- [11 · zlib](#section-11)
-- [12 · MinGW-w64](#section-12)
-- [13 · GCC Runtime](#section-13)
-- [14 · glslang](#section-14)
-- [15 · SPIRV-Tools](#section-15)
-- [16 · SPIRV-Cross](#section-16)
-- [17 · GNU Lesser General Public License 2.1](#section-17)
-- [18 · Apache License 2.0](#section-18)
-- [19 · Source records and checksums](#section-19)
+- [03 · FFglitch Scripts](#section-03)
+- [04 · FFGL SDK](#section-04)
+- [05 · GLEW](#section-05)
+- [06 · Khronos](#section-06)
+- [07 · Independent JPEG Group](#section-07)
+- [08 · QuickJS](#section-08)
+- [09 · zlib](#section-09)
+- [10 · MinGW-w64](#section-10)
+- [11 · GCC Runtime](#section-11)
+- [12 · glslang](#section-12)
+- [13 · SPIRV-Tools](#section-13)
+- [14 · SPIRV-Cross](#section-14)
+- [15 · GNU Lesser General Public License 2.1](#section-15)
+- [16 · Apache License 2.0](#section-16)
+- [17 · Source records and checksums](#section-17)
 
 <a name="section-01"></a>
 
@@ -42,16 +40,16 @@ includes the GCC Runtime Library Exception and GPL version 3.
 
 | Role | Components |
 | --- | --- |
-| CPU processing | [FFglitch and FFmpeg](#section-02), [QuickJS](#section-10), [zlib](#section-11) |
-| Host interface and graphics | [FFGL SDK](#section-06), [GLEW](#section-07), [Khronos headers](#section-08) |
-| GPU processing | [MPEG-4](#section-03), [MPEG-2](#section-04), [Independent JPEG Group](#section-09) |
-| Mod algorithms | [FFglitch Scripts and dd_GlitchAssist](#section-05) |
-| Windows runtime | [MinGW-w64 and winpthreads](#section-12), [GCC runtime](#section-13) |
-| Offline Metal shader generation | [glslang](#section-14), [SPIRV-Tools](#section-15), [SPIRV-Cross](#section-16) |
+| CPU processing | [FFglitch and FFmpeg](#section-02), [QuickJS](#section-08), [zlib](#section-09) |
+| Host interface and graphics | [FFGL SDK](#section-04), [GLEW](#section-05), [Khronos headers](#section-06) |
+| GPU processing | [MPEG-4](shaders/mpeg4), [MPEG-2](shaders/mpeg2), [Independent JPEG Group](#section-07) |
+| Mod algorithms | [FFglitch Scripts and dd_GlitchAssist](#section-03) |
+| Windows runtime | [MinGW-w64 and winpthreads](#section-10), [GCC runtime](#section-11) |
+| Offline Metal shader generation | [glslang](#section-12), [SPIRV-Tools](#section-13), [SPIRV-Cross](#section-14) |
 
 ### Shared GPU transform credits
 
-Both shader ports below adapt FFglitch and FFmpeg routines under [LGPL-2.1-or-later](#section-17).
+Both shader ports below adapt FFglitch and FFmpeg routines under [LGPL-2.1-or-later](#section-15).
 
 - [Forward DCT](shaders/common/fdct_sse2.comp) adapts the SSE2 implementation in `libavcodec/x86/fdct.c`. GCC port copyright (c) 2001 Fabrice Bellard. Cleanup and optimizations copyright (c) 2002–2004 Michael Niedermayer. SSE2 optimization copyright (c) 2004 Denes Balatoni.
 - [Inverse DCT](shaders/common/idct_simd.comp) adapts `simple_idct10.asm` and `simple_idct10_template.asm`. Copyright (c) 2001 Michael Niedermayer, (c) 2011 Ronald S. Bultje and (c) 2015 Christophe Gisquet.
@@ -62,18 +60,17 @@ The original ISO DataMosh code is licensed under [LGPL-2.1-or-later](LICENSE). T
 
 ### Host interface and graphics
 
-- [Resolume FFGL](https://github.com/resolume/ffgl) at revision `5b6e07840277df9ec35a228b9eb067636316350f` provides the FFGL 2.2 host interface. The [SDK library](third_party/ffgl/source/lib) has two local changes. [FFGLUtilities.cpp](third_party/ffgl/source/lib/ffglex/FFGLUtilities.cpp) uses lowercase `windows.h` for case-sensitive builds. [FFGLPluginManager.h](third_party/ffgl/source/lib/ffgl/FFGLPluginManager.h) makes four parameter element and event methods virtual. Use the bundled SDK headers and implementation together. See the [SDK modification record](third_party/ffgl/PROVENANCE.json) and [BSD 3-Clause notice](#section-06).
-- [GLEW 2.2.0](https://github.com/nigels-com/glew) supplies the Windows OpenGL loader. The [source and headers](third_party/glew) retain the [GLEW, Mesa, and Khronos notices](#section-07). The MPEG-4 backend also includes [Khronos headers](src/gpu/mpeg4/include/PROVENANCE.json) with [MIT notices](src/gpu/mpeg4/licenses/KHRONOS-MIT.txt).
-- The GPU codec implementations originate in ISO MPEG4 Shader Lab 0.3.0 and FFglitch Shader Lab 0.4.0. Their LGPL-2.1-or-later codec code and shader adaptations identify the original FFmpeg authors and files. See the retained [MPEG-4 notices](src/gpu/mpeg4/licenses) and [MPEG-2 notices](src/gpu/mpeg2/licenses). References to standalone tools or archives in those upstream notices describe the original projects.
+- [Resolume FFGL](https://github.com/resolume/ffgl) at revision `5b6e07840277df9ec35a228b9eb067636316350f` provides the FFGL 2.2 host interface. The [SDK library](third_party/ffgl/source/lib) has two local changes. [FFGLUtilities.cpp](third_party/ffgl/source/lib/ffglex/FFGLUtilities.cpp) uses lowercase `windows.h` for case-sensitive builds. [FFGLPluginManager.h](third_party/ffgl/source/lib/ffgl/FFGLPluginManager.h) makes four parameter element and event methods virtual. Use the bundled SDK headers and implementation together. See the [SDK modification record](third_party/ffgl/PROVENANCE.json) and [BSD 3-Clause notice](#section-04).
+- [GLEW 2.2.0](https://github.com/nigels-com/glew) supplies the Windows OpenGL loader. The [source and headers](third_party/glew) retain the [GLEW, Mesa, and Khronos notices](#section-05). The MPEG-4 backend also includes [Khronos headers](src/gpu/mpeg4/include/PROVENANCE.json) with [MIT notices](src/gpu/mpeg4/licenses/KHRONOS-MIT.txt).
 - The scalar forward transform derives from the Independent JPEG Group. **This software is based in part on the work of the Independent JPEG Group.** See the [IJG notice](src/gpu/mpeg2/licenses/IJG-notice.txt) and [IJG README](src/gpu/mpeg4/licenses/IJG-README.txt).
 
-The [Metal registry](src/gpu/metal) is generated offline from the shader sources. Tool notices cover [glslang](#section-14), [SPIRV-Tools](#section-15), and [SPIRV-Cross](#section-16), including the [MIT notice for generated helper code](#section-16) and [Apache 2.0 text](#section-18). The macOS build uses system frameworks including Metal, IOSurface, Foundation, and OpenGL. Apple SDKs and shader compiler binaries are external tools.
+The [Metal registry](src/gpu/metal) is generated offline from the shader sources. Tool notices cover [glslang](#section-12), [SPIRV-Tools](#section-13), and [SPIRV-Cross](#section-14), including the [MIT notice for generated helper code](#section-14) and [Apache 2.0 text](#section-16). The macOS build uses system frameworks including Metal, IOSurface, Foundation, and OpenGL. Apple SDKs and shader compiler binaries are external tools.
 
 ### FFglitch, FFmpeg, and QuickJS
 
 The [vendored source](third_party/ffglitch) is a build subset of [FFglitch 0.10.2](https://ffglitch.org/pub/src/ffglitch-0.10.2.tar.xz) by Ramiro Polla and contributors, based on FFmpeg. Its [source record](third_party/ffglitch.lock.json) lists the upstream archive hash and the [local patches](patches). The source already includes the changes. Do not reapply the patches.
 
-The CPU engine links static `libavcodec` and `libavutil` for MPEG-4 Part 2 and MPEG-2. The build disables GPL, version-3, nonfree, network, and automatic external library selection. This configuration reports LGPL version 2.1 or later. See the [upstream licensing overview](third_party/ffglitch/LICENSE.md) and [LGPL 2.1 text](#section-17). The [JSON implementation](third_party/ffglitch/libavutil/json.c) and [header](third_party/ffglitch/libavutil/json.h) retain Ramiro Polla’s MIT permission notice. FFglitch’s embedded [QuickJS](third_party/ffglitch/libavutil/quickjs) retains the [QuickJS MIT license](#section-10).
+The CPU engine links static `libavcodec` and `libavutil` for MPEG-4 Part 2 and MPEG-2. The build disables GPL, version-3, nonfree, network, and automatic external library selection. This configuration reports LGPL version 2.1 or later. See the [upstream licensing overview](third_party/ffglitch/LICENSE.md) and [LGPL 2.1 text](#section-15). The [JSON implementation](third_party/ffglitch/libavutil/json.c) and [header](third_party/ffglitch/libavutil/json.h) retain Ramiro Polla’s MIT permission notice. FFglitch’s embedded [QuickJS](third_party/ffglitch/libavutil/quickjs) retains the [QuickJS MIT license](#section-08).
 
 The repository includes the source, headers, build scripts, and generated inputs needed to rebuild and relink the plugin with modified libraries. FFglitch reads some upstream Makefiles under `tests`, `tools`, and `doc` during normal library builds. The subset supports the plugin configuration in [the build instructions](README.md#build-from-source).
 
@@ -97,8 +94,8 @@ The [source inventory](third_party/ffglitch-scripts.lock.json) records hashes fo
 
 ### zlib and runtime libraries
 
-- The [zlib 1.4 library](third_party/zlib) by Jean-loup Gailly and Mark Adler is built statically. See its [permission notice](#section-11) and [archive provenance](third_party/zlib/PROVENANCE.json). The Windows dependency script copies `libzs.a` to `libz.a` for FFglitch’s linker probe.
-- The Windows build uses the MinGW-w64 POSIX toolchain and statically links compiler runtime components. See the [MinGW-w64 and winpthreads notices](#section-12), [GCC runtime notices and exception](#section-13), and [GPL 3 text](#section-13). Operating system libraries are provided by the host.
+- The [zlib 1.4 library](third_party/zlib) by Jean-loup Gailly and Mark Adler is built statically. See its [permission notice](#section-09) and [archive provenance](third_party/zlib/PROVENANCE.json). The Windows dependency script copies `libzs.a` to `libz.a` for FFglitch’s linker probe.
+- The Windows build uses the MinGW-w64 POSIX toolchain and statically links compiler runtime components. See the [MinGW-w64 and winpthreads notices](#section-10), [GCC runtime notices and exception](#section-11), and [GPL 3 text](#section-11). Operating system libraries are provided by the host.
 
 
 
@@ -108,10 +105,8 @@ The [source inventory](third_party/ffglitch-scripts.lock.json) records hashes fo
 
 ## 02 · FFglitch and FFmpeg
 
-The `ffedit` tool and codec hooks discussed in the upstream notices belong to [FFglitch](https://github.com/ramiropolla/ffglitch-core). [Edesem/FFedit](https://github.com/Edesem/FFedit), mentioned in the project README, is a separate GPL-3.0 project. The dependency inventory for 1.54.61 identifies FFglitch 0.10.2. It does not establish that code from the separate project was incorporated.
-
 ~~~~~~~~text
-The full LGPL 2.1 text appears in section 17.
+The full LGPL 2.1 text appears in section 15.
 
 FFGLITCH_FFMPEG_LICENSE.md
 
@@ -280,353 +275,7 @@ JSON-MIT.txt
 
 <a name="section-03"></a>
 
-## 03 · MPEG-4 - ISO MPEG4 Shader Lab
-
-**Historical upstream notice.** The original paths, test assets, reference tools and licensing statements below describe the Shader Lab project at the time of that release. See [the current inventory](#section-01) for ISO DataMosh and [section 17](#section-17) for the LGPL text.
-
-~~~~~~~~text
-The full LGPL 2.1 text appears in section 17.
-
-UPSTREAM-THIRD-PARTY-NOTICES.md
-
-# Third-party notices and source provenance
-
-## Project licensing
-
-The project is distributed under **GNU LGPL version 2.1 or, at your option, any later version**. The complete LGPL-2.1 text is in `LICENSE`.
-
-The MPEG-4 reconstruction shaders adapt algorithms and constants from FFglitch/FFmpeg. Their source headers identify the upstream files and authors; the original corresponding source is included in the archive below. Original upstream notices must be retained when redistributing these components.
-
-## FFglitch 0.10.2 / FFmpeg
-
-- Project: https://ffglitch.org/
-- Source: https://ffglitch.org/pub/src/ffglitch-0.10.2.tar.xz
-- Repository: https://github.com/ramiropolla/ffglitch-core/tree/ffedit-0.10
-- Included archive: `third_party/ffglitch-0.10.2.tar.xz`
-- Source archive SHA-256: `7aecbbd4ce1b042846e43038be8b4cab16616505279d5310d33d16aa425ba46e`
-- FFglitch copyright: Ramiro Polla and contributors.
-- FFmpeg copyright: the FFmpeg developers; individual original files contain their author notices.
-
-The native parser executables are built from the included source with the delivered hook, path-identity helper, runner and patches. GPL, version-3 and nonfree components are disabled in the minimal bridge configuration. Their original build commands, compiler versions, source hashes and final binary hashes are included in `reports/v0.1.0/build-*`. The delivered sources and build script allow rebuilding and modifying the executable and relinking its LGPL components.
-
-The full source archive contains optional components under their own upstream terms; consult the original `LICENSE.md` and file headers. Presence in the source archive does not mean those optional components are compiled into the minimal parser bridge.
-
-Key adapted files include `simple_idct_template.c`, `mpegvideo.c`, `mpegvideo_motion.c`, `hpeldsp.c`, `hpel_template.c` and related helpers. The independent test oracles retain selected original files and hashes under `tests/reference_mc/upstream/`.
-
-## External reference executables
-
-Official FFglitch 0.10.2 Linux `ffgac` and `ffedit` were used as independent reference tools. Their official distribution is GPL-enabled and includes optional dependencies. Those official executables are **not redistributed** in this project. They can be obtained directly from the [official download page](https://ffglitch.org/download/).
-
-The downloaded Linux archive used during verification had SHA-256:
-
-`28dd39eee7d5be6d6f6b3f126e25563118eb0b47dc174941509f64f90a09bd40`
-
-Individual executable hashes are recorded in fixture metadata and verification reports.
-
-## EPZS motion search and native encoder oracles
-
-`live_epzs.comp` adapts the MPEG-4 motion-estimation algorithms in
-`libavcodec/motion_est.c`, `motion_est_template.c`, `ituh263enc.c` and
-`h263data.c`. Original motion-estimation copyright includes Michael
-Niedermayer (2002–2004), under LGPL-2.1-or-later. The pinned complete original
-source is included in `third_party/ffglitch-0.10.2.tar.xz`.
-
-`tests/reference_epzs/` supplies source, exact instrumentation, original ISO
-motion patches, rebuild tools, build manifests, and Linux/Windows observed
-and unobserved native encoder helpers. Observation hooks copy decisions and
-buffers without replacing the algorithm; independent byte-identical control
-streams verify that instrumentation does not change encoding. GPL, version-3
-and nonfree components are disabled in these minimal builds.
-
-The ISO profile applies the unchanged user-supplied 1.52.30
-`ffglitch-motion-search-bias.patch` and
-`ffglitch-integer-motion-quality.patch`. The oracle exercises the original
-all-inter selection branch through FFglitch's existing script interface; it
-does not claim a compiled ISO plugin callback ABI or host execution.
-Patch and inspected plugin-source hashes are recorded with the fixtures and
-native build evidence. The plugin source and plugin binary are not modified.
-
-The Windows oracle helpers are cross-built and PE-inspected; their reports
-explicitly distinguish this from execution on Windows. Their source builder
-allows recompilation and relinking against the included original source.
-
-## Independent JPEG Group integer forward DCT
-
-The live forward DCT shader `mp4shader/shaders/live_fdct.comp` translates
-FFglitch's `ff_jpeg_fdct_islow_8`, originally the Independent JPEG Group's
-integer DCT. Copyright (C) 1991-1996, Thomas G. Lane. The unchanged copyright,
-no-warranty notice, permission terms and required acknowledgement are included
-in `third_party/IJG-README.txt`. The original source and hashes are also retained
-under `third_party/ffglitch_fdct/` and in the full FFglitch source archive.
-
-This software is based in part on the work of the Independent JPEG Group.
-
-Changes from the original are the GLSL compute-language translation, parallel
-row/column scheduling within each block, SSBO input/output, and explicit signed
-16-bit narrowing. The original integer constants, rounding and transform scale
-are retained. These original IJG terms and notices continue to apply to the
-derived forward DCT component.
-
-## ISO DataMosh modifier validation snapshot
-
-`tests/reference_live_modifiers/upstream/` contains unchanged copies of
-`MoshDecoder.cpp`, `MoshDecoder.h` and `MoshControls.h` from the user-supplied
-ISO DataMosh 1.52.30 source. These files provide an independent validation
-oracle for the shader's coefficient modifiers. The source provenance and
-SHA-256 values are recorded in the native and Windows build manifests.
-No ISO DataMosh plugin source or plugin binary was modified by this project.
-The test-only `AVCodecContext` declaration is an adapter for the two callback
-members accessed by this source; it is not a compatible FFmpeg ABI and is never
-used by the live pipeline.
-
-## Native GPU host and Khronos headers
-
-The standalone C++ GPU host uses unmodified official Khronos OpenGL headers.
-Their sources and SHA-256 values are in `native_gpu/include/PROVENANCE.json`;
-the MIT notices are retained in the headers and `native_gpu/licenses/KHRONOS-MIT.txt`.
-The Windows host statically links GCC and C++ runtime components under their
-runtime exception. The corresponding notices are in
-`native_gpu/licenses/GCC_RUNTIME_NOTICES.txt`. Its build has no separately
-required MinGW runtime DLL. Linux and Windows source/build manifests and all
-host source are included under `native_gpu/`.
-
-## Python runtime dependencies
-
-The host uses NumPy, ModernGL, glcontext and Pillow. Pytest is used for verification. These packages are installed separately from their normal distributions and retain their respective licenses. Versions used or requested are recorded in `requirements.txt`, environment reports and the performance diagnostic. This project does not bundle a Python interpreter or graphics driver.
-
-## Test imagery
-
-The primary pattern corpus is generated by `mp4shader/patterns.py` using explicit integer formulas and fixed random seeds. The supplementary AC-prediction clip was generated with FFglitch's `testsrc2` filter. The displayed comparison images are actual rendered test results. They do not contain downloaded stock photography or generated illustrative approximations.
-
-
-
-
-~~~~~~~~
-
-[Back to contents](#contents)
-
-<a name="section-04"></a>
-
-## 04 · MPEG-2 - FFglitch Shader Lab
-
-**Historical upstream notice.** The original paths, test assets, reference tools and licensing statements below describe the Shader Lab project at the time of that release. See [the current inventory](#section-01) for ISO DataMosh and [section 17](#section-17) for the LGPL text.
-
-~~~~~~~~text
-The full LGPL 2.1 text appears in section 17.
-
-UPSTREAM_THIRD_PARTY_NOTICES.md
-
-# Third-party code and reference tools
-
-## FFglitch / FFmpeg 0.10.2 source
-
-Upstream: [FFglitch](https://ffglitch.org/) and
-[ffglitch-core, ffedit-0.10](https://github.com/ramiropolla/ffglitch-core/tree/ffedit-0.10).
-
-Official source archive:
-[ffglitch-0.10.2.tar.xz](https://ffglitch.org/pub/src/ffglitch-0.10.2.tar.xz)
-
-SHA-256:
-`7aecbbd4ce1b042846e43038be8b4cab16616505279d5310d33d16aa425ba46e`
-
-The complete corresponding upstream source archive is included at
-`reference/upstream/ffglitch-0.10.2.tar.xz`. The source contains its own notices,
-authors, and license texts. It is retained intact; three unrelated Android
-symlinks are omitted only when the build helper extracts working files.
-
-The codec compute shaders derive integer IDCT, forward quantization, inverse
-quantization, EPZS motion selection, residual-suppression decisions and motion reconstruction
-arithmetic from the LGPL portions of FFmpeg/FFglitch. Their headers preserve
-the relevant notices. In particular,
-`simple_idct_template.c` is credited to Michael Niedermayer and acknowledges
-the earlier work of Aaron Holtzman. MPEG codec files retain the original
-Fabrice Bellard and Michael Niedermayer notices. Full license text is in
-`LICENSE` and `licenses/COPYING.LGPLv2.1`.
-
-The new standalone host/core code and LGPL-derived codec shader ports are
-supplied under LGPL-2.1-or-later. The original IJG transform notice and the
-user-supplied ISO color-source provenance are separately retained below; this
-project does not replace the terms of those original files.
-
-The earlier native reference adapters `reference/import_oracle.c`,
-`reference/encoder_oracle.c`, and `reference/iso_color/adapter.cpp` are
-MIT-licensed. `reference/LICENSE-MIT` applies to that adapter glue, not to the
-codec libraries or the borrowed ISO implementation called by an adapter.
-
-The included import and encoder-math oracles link actual LGPL 2.1+ codec
-subsets built with GPL, version3 and nonfree options disabled. The complete
-corresponding codec source archive, adapter sources, build helpers,
-configuration and evidence accompany them. `reference/source_manifest.json`,
-`reference/encoder_source_manifest.json`, and the encoder build receipt in
-`reference/evidence` record their source and binary provenance. The live C++
-core does not link either oracle or any FFmpeg/FFglitch library.
-
-### EPZS selection and observed native encoder
-
-`shaders/epzs_motion.comp` derives the scalar MPEG-2 motion-selection behavior
-from `libavcodec/motion_est.c` and `libavcodec/motion_est_template.c` in the
-included FFglitch archive. The original motion-estimation source credits
-Fabrice Bellard, copyright (c) 2000, 2001, and Michael Niedermayer, copyright
-(c) 2002–2004; the EPZS/template implementation is credited to Michael
-Niedermayer. The related MPEG motion-code penalty tables and encoding order
-come from `libavcodec/mpeg12enc.c` and `libavcodec/mpegvideo_enc.c`, which
-retain the same original authors' notices. These sources are LGPL-2.1-or-later.
-
-The port changes the storage and execution interface to GLSL buffers and a
-GPU invocation that preserves native raster ordering. It retains native
-candidate ordering, penalties, cache behavior, half-pixel decisions, and
-integer motion statistics. The shader carries its LGPL SPDX declaration and
-source attribution; the complete original source and license notices remain
-in the bundled archive. `docs/EPZS_ALGORITHM.md` identifies the corresponding
-native routines.
-
-The new `reference/epzs_oracle.c` driver is explicitly LGPL-2.1-or-later. This
-is separate from the MIT licensing of the earlier adapter glue listed above.
-The observation changes to native translation units retain their upstream
-LGPL terms. The complete corresponding source, reproducible helper
-`reference/build_epzs_oracle.py`, and data adapter
-`reference/epzs_reference.py` accompany the observed and unmodified native
-oracle executables in `reference/bin/linux-x86_64/`.
-
-The observed oracle adds three calls that record existing native values in
-separate copies of `motion_est.c` and `mpegvideo_enc.c`. It does not replace
-the search or codec arithmetic. The unmodified oracle links the same driver
-against the original static libraries. Their build uses the restricted
-LGPL codec configuration described above, with GPL, version3, and nonfree
-options disabled. These executables are independent validation tools and are
-not linked into the live GPU host library.
-
-The following files retain the new oracle's provenance and applicable notices:
-
-- `reference/evidence/epzs_oracle_build/observation.patch`: complete native
-  observation changes, applied only to separate working copies.
-- `reference/evidence/epzs_oracle_build/receipt.json` and the accompanying
-  compiler logs: source, patch, driver, and binary hashes and exact commands.
-- `reference/evidence/epzs_native_proof/proof.json`: observed/unmodified/official
-  native stream comparisons, with commands and original fixtures beside it.
-- `reference/evidence/EPZS_NATIVE_NOTES.md`: build procedure, captured data,
-  and the limits of the reference profile.
-- `reference/upstream/ffglitch-0.10.2.tar.xz`, `LICENSE`,
-  `licenses/COPYING.LGPLv2.1`, and `reference/licenses/COPYING.LGPLv2.1`:
-  corresponding upstream source and retained license text.
-
-## Independent JPEG Group integer forward transform
-
-**This software is based in part on the work of the Independent JPEG Group.**
-
-`shaders/forward_dct.comp` ports the integer transform in FFglitch's
-`libavcodec/jfdctint_template.c`, copyright (C) 1991–1996 Thomas G. Lane. Its
-complete original permission and no-warranty notice is retained unchanged in
-`reference/licenses/IJG-notice.txt`. The original source is also present in
-the complete FFglitch source archive.
-
-The GLSL port changes the buffer interface and execution model and makes
-native int16 narrowing explicit. The original arithmetic constants, scaling,
-rounding and attribution are retained. The other codec components keep their
-own FFmpeg/FFglitch notices; this acknowledgement is specific to the forward
-transform and does not replace those notices.
-
-## ISO DataMosh color conversion
-
-The user supplied `ISODataMosh-1.52.31-Windows-x64.zip` as existing project
-source. Two original files are copied **without changes** into
-`reference/iso_color` solely for native validation:
-
-| Original Source path | Retained copy | SHA-256 |
-|---|---|---|
-| `src/codec/ColorConversion.cpp` | `reference/iso_color/ColorConversion.cpp` | `6d419942bf7a3b00a6e7941457f97fea604bd39e89e30d14dabdae9ef1d81754` |
-| `include/ColorConversion.hpp` | `reference/iso_color/ColorConversion.hpp` | `e383d2e6d85154327aba16b1ce18141c022c6b031f31fd93d446fe03838d5bdc` |
-
-Their provenance is recorded in `reference/iso_color/provenance.json`. The
-GPU color shaders implement the same fixed-point BT.709 limited-range
-conversion and alpha behavior; the copied CPU files are not linked into the
-live pipeline.
-
-The original files contain no individual SPDX or license header, and the
-supplied plugin's `Source/THIRD_PARTY_NOTICES.md` states that no additional
-project-wide license is introduced. Accordingly, these unmodified copies
-retain the original project's existing terms; this notice does **not** label
-them MIT, LGPL, or public domain. The MIT declaration on the new test adapter
-applies only to that adapter.
-
-The earlier full ISO source audit is retained as historical evidence in
-`evidence/v0.2.0/preservation.json`. It records comparison of 10,719 regular
-source files with the supplied plugin ZIP and separately accounts for three
-unmaterialized Android/RtMidi symlink entries. That full ISO archive/source
-audit was not rerun during the v0.3.0 or v0.4.0 EPZS continuations.
-
-The current `evidence/preservation.json` has a different, explicit scope: it
-freshly checks the preserved Shader Lab v0.2.0 baseline against its recorded
-snapshot and retains the hashes of the two ISO color-source copies above.
-The continuation used the saved Shader Lab release as its starting point; no
-ISO DataMosh checkout was edited and no plugin merge was performed. Historical
-full-source preservation and current baseline preservation are reported
-separately.
-
-## Official FFglitch executables
-
-The downloaded `ffedit` and `ffgac` executables are independent reference
-programs. They are not redistributed inside this project archive. The fetch
-helper retrieves their official archives and verifies these observed hashes:
-
-| Archive | SHA-256 |
-|---|---|
-| FFglitch 0.10.2 Linux x86-64 | `28dd39eee7d5be6d6f6b3f126e25563118eb0b47dc174941509f64f90a09bd40` |
-| FFglitch 0.10.2 Windows x86-64 | `e5190462eafe9c28428d39f8392a6be93dfd6ac2d59ce08848edec79acf965ca` |
-
-Their upstream readme and licensing apply. The project's shader renderer does
-not link those executables or translate their JavaScript engine.
-
-## Native Windows compiler runtime
-
-The supplied standalone Windows core DLL was cross-compiled with MinGW-w64
-GCC 14-posix and statically links the compiler-runtime portions used by that
-build. It is a host library for the shaders, not an FFGL plugin.
-
-`native/licenses/GCC_RUNTIME_NOTICES.txt` retains the toolchain's notice
-inventory and the full GCC Runtime Library Exception 3.1. The MinGW-w64,
-winpthreads and associated notices are retained in
-`native/licenses/MINGW_W64_NOTICES.txt`; the referenced GPL version 3 text is
-provided in `native/licenses/GPL-3.txt`. The source locations and hashes of
-these notice copies are recorded in `native/licenses/provenance.json`.
-
-The retained build and PE inspection records identify the actual compiler,
-flags, exports and imported system DLLs. The Windows system libraries are
-imported from the host operating system and are not redistributed. The
-corresponding C++ source, headers and build scripts are included so the core
-can be rebuilt with a suitable compiler. The full component license texts
-govern their respective terms.
-
-For the current v0.4.0 DLL, `evidence/native_build_windows.json` and
-`evidence/native_binary_windows.json` record the new cross-build and actual
-PE export/import inspection. `evidence/native_toolchain_windows.json` and its
-signature log preserve the official Debian repository signatures and package
-hash checks from acquisition of the same local MinGW toolchain. The retained
-GCC and MinGW notice copies matched those packages byte-for-byte; the toolchain
-was reused for this build. These build/inspection records do not claim Windows or
-Resolume execution.
-
-## Runtime dependencies
-
-NumPy and Pillow are installed separately and are not bundled. The Linux GL
-bootstrap calls the installed EGL/OpenGL implementation; the Windows bootstrap
-calls the operating system's WGL/OpenGL interfaces. Mesa llvmpipe was used for
-the recorded shader execution. None of those implementations is redistributed
-as part of this source project.
-
-The optional comparison MP4 was encoded with the environment's FFmpeg/libx264.
-It is an illustrative rendering of test results; exact parity is measured on
-raw YUV samples, before RGB conversion and video compression.
-
-
-
-~~~~~~~~
-
-[Back to contents](#contents)
-
-<a name="section-05"></a>
-
-## 05 · FFglitch Scripts
+## 03 · FFglitch Scripts
 
 Daz Disley created [dd_GlitchAssist](https://dazdisley.co.uk/dd_GlitchAssist/). The [FFglitch port](third_party/ffglitch-scripts/free-for-all/dd-glitch-assist-scriptsv10/Readme.md) credits that collection. The Unlicense below comes from Ramiro Polla’s [ffglitch-scripts repository](https://github.com/ramiropolla/ffglitch-scripts). This attribution makes no separate licensing claim about the original dd_GlitchAssist distribution.
 
@@ -664,9 +313,9 @@ For more information, please refer to <https://unlicense.org>
 
 [Back to contents](#contents)
 
-<a name="section-06"></a>
+<a name="section-04"></a>
 
-## 06 · FFGL SDK
+## 04 · FFGL SDK
 
 ~~~~~~~~text
 FFGL_BSD_3_CLAUSE.txt
@@ -687,9 +336,9 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS “AS IS” 
 
 [Back to contents](#contents)
 
-<a name="section-07"></a>
+<a name="section-05"></a>
 
-## 07 · GLEW
+## 05 · GLEW
 
 ~~~~~~~~text
 GLEW_NOTICES.txt
@@ -774,9 +423,9 @@ MATERIALS OR THE USE OR OTHER DEALINGS IN THE MATERIALS.
 
 [Back to contents](#contents)
 
-<a name="section-08"></a>
+<a name="section-06"></a>
 
-## 08 · Khronos
+## 06 · Khronos
 
 ~~~~~~~~text
 KHRONOS-MIT.txt
@@ -809,9 +458,9 @@ MATERIALS OR THE USE OR OTHER DEALINGS IN THE MATERIALS.
 
 [Back to contents](#contents)
 
-<a name="section-09"></a>
+<a name="section-07"></a>
 
-## 09 · Independent JPEG Group
+## 07 · Independent JPEG Group
 
 The [MPEG-2](shaders/mpeg2/forward_dct.comp) and [MPEG-4](shaders/mpeg4/live_fdct.comp) forward transforms adapt Thomas G. Lane’s integer DCT for GPU execution. The MPEG-2 port adds a GLSL buffer interface, explicit 16-bit narrowing and processing of one block per invocation.
 
@@ -923,9 +572,9 @@ IJG-notice.txt
 
 [Back to contents](#contents)
 
-<a name="section-10"></a>
+<a name="section-08"></a>
 
-## 10 · QuickJS
+## 08 · QuickJS
 
 ~~~~~~~~text
 QUICKJS_MIT.txt
@@ -959,9 +608,9 @@ THE SOFTWARE.
 
 [Back to contents](#contents)
 
-<a name="section-11"></a>
+<a name="section-09"></a>
 
-## 11 · zlib
+## 09 · zlib
 
 ~~~~~~~~text
 ZLIB_LICENSE.txt
@@ -995,9 +644,9 @@ Copyright notice:
 
 [Back to contents](#contents)
 
-<a name="section-12"></a>
+<a name="section-10"></a>
 
-## 12 · MinGW-w64
+## 10 · MinGW-w64
 
 The notices below match the copyright files in Debian’s `mingw-w64-common` and `mingw-w64-x86-64-dev` packages, version 12.0.0-5. They include winpthreads and describe the broader package contents.
 
@@ -2081,13 +1730,13 @@ License: NCSA-LLVM
 
 [Back to contents](#contents)
 
-<a name="section-13"></a>
+<a name="section-11"></a>
 
-## 13 · GCC Runtime
+## 11 · GCC Runtime
 
 The Windows x64 build uses GCC 14 with MinGW-w64 POSIX threads. The notice below matches Debian’s `gcc-mingw-w64-x86-64-posix-runtime` package, version `14.2.0-19+27+b1`, which shares its copyright file with `gcc-mingw-w64-base`. References to GCC 9 identify the source of Debian’s historical copyright text. The compiler used for this build was GCC 14.
 
-The following material includes the GCC Runtime Library Exception 3.1 and GNU GPL version 3. The exception applies to qualifying runtime components. See [section 17](#section-17) for ISO DataMosh’s own license.
+The following material includes the GCC Runtime Library Exception 3.1 and GNU GPL version 3. The exception applies to qualifying runtime components. See [section 15](#section-15) for ISO DataMosh’s own license.
 
 ~~~~~~~~text
 GCC_RUNTIME_NOTICES.txt
@@ -4491,12 +4140,12 @@ Public License instead of this License.  But first, please read
 
 [Back to contents](#contents)
 
-<a name="section-14"></a>
+<a name="section-12"></a>
 
-## 14 · glslang
+## 12 · glslang
 
 ~~~~~~~~text
-The full Apache 2.0 text appears in section 18.
+The full Apache 2.0 text appears in section 16.
 
 GLSLANG_TOOLS_TOOL_NOTICES.txt
 
@@ -4675,12 +4324,12 @@ License: Apache-2.0
 
 [Back to contents](#contents)
 
-<a name="section-15"></a>
+<a name="section-13"></a>
 
-## 15 · SPIRV-Tools
+## 13 · SPIRV-Tools
 
 ~~~~~~~~text
-The full Apache 2.0 text appears in section 18.
+The full Apache 2.0 text appears in section 16.
 
 SPIRV_TOOLS_TOOL_NOTICES.txt
 
@@ -4710,12 +4359,12 @@ License: Apache-2.0
 
 [Back to contents](#contents)
 
-<a name="section-16"></a>
+<a name="section-14"></a>
 
-## 16 · SPIRV-Cross
+## 14 · SPIRV-Cross
 
 ~~~~~~~~text
-The full Apache 2.0 text appears in section 18.
+The full Apache 2.0 text appears in section 16.
 
 SPIRV_CROSS_MIT.txt
 
@@ -4832,16 +4481,14 @@ License: Expat
 
 [Back to contents](#contents)
 
-<a name="section-17"></a>
+<a name="section-15"></a>
 
-## 17 · GNU Lesser General Public License 2.1
+## 15 · GNU Lesser General Public License 2.1
 
 **Codebases using LGPL 2.1 or later**
 
 - **ISO DataMosh** — the original plugin code. See the repository [LICENSE](LICENSE).
 - [FFglitch and FFmpeg](#section-02) — the modified CPU codec libraries used by both builds.
-- [ISO MPEG4 Shader Lab](#section-03) — the MPEG-4 Part 2 GPU codec and shader adaptations.
-- [FFglitch Shader Lab](#section-04) — the MPEG-2 GPU codec and shader adaptations.
 
 These components allow version 2.1 or any later version. Individual third-party files retain their own notices.
 
@@ -5355,15 +5002,15 @@ That's all there is to it!
 
 [Back to contents](#contents)
 
-<a name="section-18"></a>
+<a name="section-16"></a>
 
-## 18 · Apache License 2.0
+## 16 · Apache License 2.0
 
 **Shader tools with Apache 2.0 notices**
 
-- [glslang](#section-14) — the Apache 2.0 notice covers `update_glslang_sources.py`. Other files have separate terms.
-- [SPIRV-Tools](#section-15) — the tool sources listed under Apache 2.0 in the component notices.
-- [SPIRV-Cross](#section-16) — the code generator is available under Apache 2.0 or MIT. ISO DataMosh uses the MIT option for generated helper code where applicable.
+- [glslang](#section-12) — the Apache 2.0 notice covers `update_glslang_sources.py`. Other files have separate terms.
+- [SPIRV-Tools](#section-13) — the tool sources listed under Apache 2.0 in the component notices.
+- [SPIRV-Cross](#section-14) — the code generator is available under Apache 2.0 or MIT. ISO DataMosh uses the MIT option for generated helper code where applicable.
 
 These tools support offline Metal shader generation. ISO DataMosh itself uses LGPL 2.1 or later.
 
@@ -5577,9 +5224,9 @@ These tools support offline Metal shader generation. ISO DataMosh itself uses LG
 
 [Back to contents](#contents)
 
-<a name="section-19"></a>
+<a name="section-17"></a>
 
-## 19 · Source records and checksums
+## 17 · Source records and checksums
 
 ~~~~~~~~text
 FFglitch and FFmpeg/ffglitch.lock.json
