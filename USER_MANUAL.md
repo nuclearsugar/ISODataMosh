@@ -5,10 +5,10 @@ This FFGL plugin begins by analyzing the incoming video using either the MPEG-4 
 
 ## Tips
 - **Low frame rate?** Open up the "Engine" section. Make sure you're using "Engine Type: GPU". Then reduce the "Engine Rez" slider until your frame rate stabilizes. Then reduce to "Motion Quality: Fast".
-- **Visuals getting too datamoshed?** Open up the "Live Refresh" section. The Stale sliders will refresh any pixels which zero movement. The Detect sliders will refresh any pixels which have movement. The Blocks slider will refresh chunks randomly. The Frame slider will refresh the whole canvas. The Slice slider will sweep the canvas to refresh it.
+- **Visuals getting too datamoshed?** Open up the "Live Refresh" section. The Stale sliders will refresh any pixels with zero movement. The Detect sliders will refresh any pixels which have movement. The Blocks slider will refresh chunks randomly. The Frame slider will refresh the whole canvas. The Slice slider will sweep the canvas to refresh it.
 - **Want even more glitches?** Set to "Engine FPS: Manual" and then tweak the "Manual Max FPS: 30". This will limit how many frames are fed into the datamosh engine, which makes more artifacts appear in the visuals.
 - **Want to refresh the mosh to the beat?** Set to "Behavior: On Trigger" and then tap the "Reset + Trigger" button to the beat.
-- **Want a clip to melt into the next clip?** Put this plugin on the layer that plays both clips. Then the "Cut Dectection" feature allows for this classic datamosh effect. Occasionally this feature can be triggered by flashing or super fast visuals, and in that case you can lower the "Detect Diff" slider or disable the "Detect Cut" checkbox.
+- **Want a clip to melt into the next clip?** Put this plugin on the layer that plays both clips. Then the "Cut Detection" feature allows for this classic datamosh effect. Occasionally this feature can be triggered by flashing or super fast visuals, and in that case you can lower the "Detect Diff" slider or disable the "Detect Cut" checkbox.
 - **Want to know more about a slider?** Open up the "Help" section. A description will be shown for the last slider which was moved.
 <br><br>
 
