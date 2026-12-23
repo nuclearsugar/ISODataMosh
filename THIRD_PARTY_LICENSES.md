@@ -4800,6 +4800,15 @@ License: Expat
 
 ## 17 · GNU Lesser General Public License 2.1
 
+**Codebases using LGPL 2.1 or later**
+
+- **ISO DataMosh** — the original plugin code. See the repository [LICENSE](LICENSE).
+- [FFglitch and FFmpeg](#section-02) — the modified CPU codec libraries used by both builds.
+- [ISO MPEG4 Shader Lab](#section-03) — the MPEG-4 Part 2 GPU codec and shader adaptations.
+- [FFglitch Shader Lab](#section-04) — the MPEG-2 GPU codec and shader adaptations.
+
+These components allow version 2.1 or any later version. Individual third-party files retain their own notices.
+
 ~~~~~~~~text
                   GNU LESSER GENERAL PUBLIC LICENSE
                        Version 2.1, February 1999
@@ -5313,6 +5322,14 @@ That's all there is to it!
 <a name="section-18"></a>
 
 ## 18 · Apache License 2.0
+
+**Shader tools with Apache 2.0 notices**
+
+- [glslang](#section-14) — the Apache 2.0 notice covers `update_glslang_sources.py`. Other files have separate terms.
+- [SPIRV-Tools](#section-15) — the tool sources listed under Apache 2.0 in the component notices.
+- [SPIRV-Cross](#section-16) — the code generator is available under Apache 2.0 or MIT. ISO DataMosh uses the MIT option for generated helper code where applicable.
+
+These tools support offline Metal shader generation. ISO DataMosh itself uses LGPL 2.1 or later.
 
 ~~~~~~~~text
 
