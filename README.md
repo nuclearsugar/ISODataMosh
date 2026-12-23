@@ -3,7 +3,7 @@ This FFGL plugin datamoshes your visuals in real-time to create glitchy smearing
 <br><br>
 
 ## Download the FFGL plugin
-- https://www.patreon.com/c/isoscelesVJ
+- https://www.patreon.com/cw/isoscelesVJ
 - Available for Windows & Mac
 - Minimum version of Resolume required: v7.03.0
 <br><br>
@@ -56,3 +56,7 @@ python3 -B scripts/generate_help.py --check
 ```
 
 The [parameter reference](docs/help/attribute_contract.txt) preserves the original IDs and labels used by the generator to check Help routing. The generator maps them to the current layout. Rebuilding the embedded Metal shaders after changing shader code also requires `glslangValidator`, `spirv-val`, and `spirv-cross`.
+
+## License
+
+ISO DataMosh is licensed under [LGPL-2.1-or-later](LICENSE). See [third-party licenses and acknowledgments](THIRD_PARTY_LICENSES.md) for component licenses and credits.
