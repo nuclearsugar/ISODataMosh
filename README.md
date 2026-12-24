@@ -11,7 +11,7 @@ This FFGL plugin datamoshes your visuals in real-time to create glitchy smearing
 ## Behind the scenes
 It’s been a long-term dream of mine to create a real-time datamoshing tool for VJing. I had a ton of ideas that I experimented with throughout the development of this FFGL plugin. I built this plugin on [FFglitch](https://github.com/ramiropolla/ffglitch-core), which is based on [FFmpeg](https://github.com/ffmpeg/ffmpeg). For many years I've used [dd_GlitchAssist](https://dazdisley.co.uk/dd_GlitchAssist/) in my [VJ packs](https://www.jasonfletcher.info/vjloops/datamosh-madness.html) and I was thrilled to discover that [Daz Disley's scripts](https://github.com/ramiropolla/ffglitch-scripts/tree/main/free-for-all/dd-glitch-assist-scriptsv10) had been open-sourced. Those scripts served as a springboard for creating a collection of 143 Mosh Mods. Over the course of 39 days and 267 iterations, I used ChatGPT 6.3 Astra Pro to develop this codebase, refine its features, fix bugs, and optimize the GPU engine.
 
-Many thanks to the team of beta testers: _CB1116, Christian Craigen, Dragoo, Firecat, Gpot, Kevin Von Krol, Optic Tempo, Panopticon.Party, RexAffects, RooTxVisualS, SnacknPack, Visional, zzyzz_
+Many thanks to the team of beta testers: _CB1116, Christian Craigen, Departure 3D, Dragoo, Firecat, Gpot, Kevin Von Krol, Optic Tempo, Panopticon.Party, RexAffects, RooTxVisualS, SnacknPack, Visional, zzyzz_
 <br><br>
 
 ## Build from source
